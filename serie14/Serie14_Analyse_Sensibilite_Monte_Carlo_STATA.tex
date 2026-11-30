@@ -1,0 +1,1011 @@
+\documentclass{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[french]{babel}
+\usetikzlibrary{arrows,arrows.meta,shapes,shapes.geometric,positioning,trees,calc}
+\usepackage{icomma}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{etoolbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\pgfplotsset{every axis/.append style={/pgf/number format/use comma,/pgf/number format/1000 sep={\,},tick label style={font=\scriptsize},label style={font=\scriptsize},legend style={font=\tiny}}}
+
+\usetheme{Singapore}
+\usecolortheme{orchid}
+
+\definecolor{agricolor}{RGB}{76,153,0}
+\definecolor{eaucolor}{RGB}{0,102,204}
+\definecolor{terrecolor}{RGB}{153,102,51}
+\definecolor{alertcolor}{RGB}{204,51,0}
+\setbeamercolor{title}{fg=agricolor}
+\setbeamercolor{frametitle}{fg=agricolor}
+\setbeamerfont{section in head/foot}{size=\tiny}
+\setbeamerfont{frametitle}{size=\large}
+\newcommand{\serre}{\setlength\abovedisplayskip{3pt}\setlength\belowdisplayskip{3pt}\setlength\abovedisplayshortskip{1pt}\setlength\belowdisplayshortskip{1pt}}
+\appto\normalsize{\serre}\appto\small{\serre}\appto\footnotesize{\serre}\appto\scriptsize{\serre}
+\setbeamersize{text margin left=0.45cm, text margin right=0.45cm}
+\addtobeamertemplate{block begin}{\setlength{\parskip}{0pt}}{}
+\setlength{\leftmargini}{1.1em}
+\tikzset{gbox/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!10, thick, text width=2.15cm, align=center, font=\tiny, minimum height=0.95cm}}
+\tikzset{gflow/.style={rectangle, rounded corners=2pt, draw=#1, fill=#1!10, thick, text width=3.6cm, align=center, font=\tiny, minimum height=0.6cm}}
+\tikzset{gexc/.style={rectangle, rounded corners=2pt, draw=alertcolor, fill=alertcolor!8, thick, text width=3.0cm, align=left, font=\tiny, minimum height=0.6cm}}
+
+\tikzset{troot/.style={rectangle,rounded corners=2pt,draw=terrecolor,fill=terrecolor!12,thick,font=\tiny,align=center,minimum height=0.5cm}}
+\tikzset{tnest/.style={rectangle,rounded corners=2pt,draw=#1,fill=#1!12,thick,font=\tiny,align=center,text width=1.55cm,minimum height=0.55cm}}
+\tikzset{topt/.style={rectangle,draw=#1,fill=white,font=\fontsize{4.8}{5.4}\selectfont,align=center,text width=1.08cm,minimum height=0.62cm}}
+\title{\textnormal{\tiny[Série-Outils d'analyse N°14]} \\ OUTILS D'ANALYSE QUANTITATIVE EN ECONOMIE AGRICOLE\\Analyse de sensibilité et simulation de Monte Carlo dans l'étude de faisabilité des projets : modélisation du risque sous STATA}
+\subtitle{\textnormal{\scriptsize Incertitude sur les ventes, les coûts, le taux d'actualisation et les délais ; lois normale, triangulaire, uniforme et log-normale ; distributions de la VAN et du TRI. Cas pratique au Togo : unité de transformation de l'ananas en jus}}
+
+\author{Kossi Nevame AGBENU\\Spécialiste en Agronomie, Économie et Data Science}
+\date{28 novembre 2026}
+\institute{Consultant en Agrobusiness et Politique agricole\\(agbeknekoss@gmail.com)}
+
+\tikzset{blk/.style={rectangle,rounded corners=2pt,draw=#1,fill=#1!12,thick,font=\tiny,align=center}}
+\tikzset{stp/.style={rectangle,rounded corners=2pt,draw=#1,fill=#1!12,thick,font=\tiny,align=center,text width=1.75cm,minimum height=1.05cm}}
+\newcommand{\simnote}{\par\vspace{1pt}{\centering\fontsize{5}{6}\selectfont\textcolor{alertcolor}{Hypothèses et données simulées par l'auteur à des fins pédagogiques ; prix, coûts et paramètres à actualiser par des études de terrain avant toute décision.}\par}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\input{nums}
+\begin{document}
+
+\begin{frame}[shrink=1]
+    \titlepage
+\end{frame}
+
+\begin{frame}
+    \frametitle{Plan de la Présentation}
+    \small
+    \tableofcontents
+\end{frame}
+
+%=====================================================================
+\section[Introduction]{Introduction : décider sous incertitude}
+%=====================================================================
+
+\begin{frame}[shrink=12]
+    \frametitle{Contexte et Problématique}
+    \footnotesize
+    \begin{itemize}
+        \item \textbf{Constat} : au Togo, les projets agro-industriels (transformation de l'ananas, du soja, du manioc, de l'anacarde) sont évalués par une étude de faisabilité qui conclut sur une \textbf{VAN} et un \textbf{TRI} calculés pour un seul jeu d'hypothèses, le « cas de base »
+        \item \textbf{Problème} : les paramètres de ces projets sont incertains
+        \begin{itemize}
+            \item \textbf{Ventes} : taux d'utilisation de la capacité, prix de vente, concurrence des jus importés
+            \item \textbf{Coûts} : prix de la matière première, rendement technique, investissement, charges fixes
+            \item \textbf{Délais} : retards de construction, d'importation des équipements ou de mise en service
+            \item \textbf{Taux d'actualisation} : coût du capital incertain pour le promoteur et le financeur
+        \end{itemize}
+        Une VAN positive dans le cas de base ne dit rien de la \textbf{probabilité de perte}
+        \item \textbf{Questions} : quelles variables pèsent le plus sur la rentabilité ? À partir de quel seuil le projet devient-il non rentable ? Quelle est la probabilité que la VAN soit négative ? Quelles mesures réduisent ce risque ?
+        \item \textbf{Démarche} : modèle de flux de trésorerie, sensibilité déterministe (tornade, valeurs de basculement, scénarios), puis simulation de Monte Carlo avec une loi de probabilité par variable incertaine (normale, triangulaire, uniforme, log-normale), sous STATA
+    \end{itemize}
+    \begin{alertblock}{Message central}
+        \scriptsize L'analyse de risque transforme la question « le projet est-il rentable ? » en « avec quelle probabilité est-il rentable, et que faut-il faire pour augmenter cette probabilité ? »
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Diagramme 1 : modèle logique de l'analyse de risque dans l'étude de faisabilité}
+    \centering
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tikzpicture}[>=Stealth]
+        \node[blk=gray, text width=2.1cm, minimum height=2.1cm] (in) at (0,0) {\textbf{Études amont}\\[2pt]marché ; technique ; organisation ; coûts ; calendrier};
+        \node[blk=eaucolor, text width=2.2cm, minimum height=2.1cm] (mo) at (2.85,0) {\textbf{Modèle de flux}\\[2pt]recettes, charges, investissement, délais $\Rightarrow$ $CF_t(\theta)$};
+        \node[blk=eaucolor, text width=2.2cm, minimum height=2.1cm] (se) at (5.75,0) {\textbf{Sensibilité déterministe}\\[2pt]tornade ; valeurs de basculement ; scénarios};
+        \node[blk=eaucolor, text width=2.2cm, minimum height=2.1cm] (mc) at (8.65,0) {\textbf{Monte Carlo}\\[2pt]lois de probabilité ; corrélations ; $N$ tirages};
+        \node[blk=agricolor, text width=2.3cm, minimum height=2.1cm] (de) at (11.6,0) {\textbf{Décision}\\[2pt]$E(VAN)$, $P(VAN<0)$, CVaR, $P(TRI<r)$ : accepter, reconcevoir, rejeter};
+        \foreach \a/\b in {in/mo,mo/se,se/mc,mc/de} {\draw[->,thick] (\a) -- (\b);}
+        \node[blk=terrecolor, text width=2.9cm] (s1) at (2.85,-2.5) {\textbf{Sortie 1 : hiérarchie}\\variables clés à étudier en priorité};
+        \node[blk=terrecolor, text width=2.9cm] (s2) at (6.2,-2.5) {\textbf{Sortie 2 : seuils}\\variation qui annule la VAN};
+        \node[blk=terrecolor, text width=2.9cm] (s3) at (9.55,-2.5) {\textbf{Sortie 3 : probabilités}\\distribution de la VAN et du TRI};
+        \node[blk=alertcolor, text width=2.4cm] (m) at (12.4,-2.5) {\textbf{Mesures}\\contrats, calendrier, assurance, conception};
+        \draw[->,thick,terrecolor] (se.south) -- (s1.north); \draw[->,thick,terrecolor] (se.south) -- (s2.north); \draw[->,thick,terrecolor] (mc.south) -- (s3.north);
+        \draw[->,thick,dashed,alertcolor] (de.south) -- (m.north);
+        \draw[->,thick,dashed,alertcolor] (m.south) -- ++(0,-0.45) -| node[pos=0.25,below,font=\tiny,text=alertcolor]{boucle : nouvelle conception, nouvelles hypothèses, nouvelle simulation} (in.south);
+    \end{tikzpicture}
+    \end{adjustbox}
+
+    \vspace{0.1cm}
+    \scriptsize Chaque hypothèse critique identifiée (prix, délai, taux d'utilisation) devient un indicateur du dispositif de suivi-évaluation : la valeur de basculement fournit le seuil d'alerte à surveiller pendant l'exploitation
+\end{frame}
+
+%=====================================================================
+\section[Théorie]{Cadre théorique : critères, sensibilité et Monte Carlo}
+%=====================================================================
+
+\begin{frame}[shrink=10]
+    \frametitle{Critères de rentabilité et modèle de flux}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{VAN, TRI et délai de récupération}
+                \scriptsize
+                \[
+                VAN(r)=\sum_{t=0}^{T}\frac{CF_t}{(1+r)^t},\qquad VAN(TRI)=0
+                \]
+                Délai de récupération actualisé : premier $t$ tel que $\sum_{s\le t}CF_s(1+r)^{-s}\ge 0$ (interpolé entre deux années)\\[2pt]
+                Règle : accepter si $VAN>0$, soit $TRI>r$ pour des flux conventionnels (un seul changement de signe)
+            \end{block}
+            \begin{alertblock}{Le projet comme fonction aléatoire}
+                \scriptsize $VAN=g(\theta)$ avec $\theta=(u,p_j,p_a,\rho,I_0,F,d,r)$ : si $\theta$ est aléatoire, la VAN l'est aussi. En général $E[g(\theta)]\ne g(E[\theta])$ (inégalité de Jensen) et surtout $g(\theta_{\text{base}})\ne E[g(\theta)]$ lorsque le cas de base n'est pas la moyenne
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Flux de trésorerie du cas pratique}
+                \scriptsize
+                \[
+                \begin{aligned}
+                Q_t&=K\,u\,\varphi_t(d) &&\text{(t d'ananas)}\\
+                L_t&=\rho\,Q_t &&\text{(litres de jus)}\\
+                CF_t&=p_jL_t-p_aQ_t-c_vL_t-F &&(t\ge1)\\
+                CF_0&=-I_0
+                \end{aligned}
+                \]
+                $\varphi_t(d)=\int_{t-1}^{t}f(s-d)\,ds$ : montée en charge décalée du délai $d$, avec $f=0{,}6$ la 1\textsuperscript{re} année d'exploitation, $0{,}8$ la 2\textsuperscript{e}, puis 1\\[2pt]
+                Fonds de roulement versé en $t=1$ et récupéré en $T$ ; valeur résiduelle de 20~\% de $I_0$ ; analyse avant impôt et hors financement
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=8]
+    \frametitle{Analyse de sensibilité déterministe}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Trois outils complémentaires}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Un facteur à la fois} : faire varier $x_k$ de $\pm\Delta$ (ici $\pm$20~\%), les autres au cas de base ; résultat présenté en \textbf{diagramme en tornade}
+                    \item \textbf{Élasticité de la VAN} :
+                    \[
+                    E_k=\frac{\Delta VAN/VAN}{\Delta x_k/x_k}
+                    \]
+                    \item \textbf{Valeur de basculement} : $x_k^*$ tel que $VAN(x_k^*)=0$, exprimée en écart relatif au cas de base. Pour le taux d'actualisation, $r^*=TRI$
+                    \item \textbf{Scénarios} : jeux cohérents d'hypothèses (pessimiste, base, optimiste), délais et profil $VAN(r)$
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{L{1.7cm}L{1.9cm}L{1.9cm}}
+                \toprule
+                \textbf{Outil} & \textbf{Question} & \textbf{Limite} \\
+                \midrule
+                Tornade & Quelles variables comptent ? & Variation arbitraire de $\pm\Delta$ \\
+                Valeur de basculement & Quelle marge de sécurité ? & Une variable à la fois \\
+                Scénarios & Que se passe-t-il si tout va mal ? & Probabilité inconnue \\
+                Monte Carlo & Quelle probabilité de perte ? & Exige des lois et des corrélations \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \begin{alertblock}{Pourquoi aller au-delà ?}
+                \scriptsize L'analyse déterministe suppose les variables indépendantes et ignore leur vraisemblance : une variable très sensible mais peu incertaine compte moins qu'une variable modérément sensible mais très incertaine. Seule la simulation combine \textbf{sensibilité} et \textbf{incertitude}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=8]
+    \frametitle{Simulation de Monte Carlo : principe et indicateurs de risque}
+    \centering
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tikzpicture}[>=Stealth]
+        \node[stp=eaucolor] (a) at (0,0) {\textbf{1.} Identifier les variables incertaines $\theta_k$};
+        \node[stp=eaucolor] (b) at (2.15,0) {\textbf{2.} Associer une loi $F_k$ (données, experts)};
+        \node[stp=eaucolor] (c) at (4.3,0) {\textbf{3.} Spécifier les corrélations (copule)};
+        \node[stp=terrecolor] (d) at (6.45,0) {\textbf{4.} Tirer $\theta^{(n)}$, $n=1..N$};
+        \node[stp=terrecolor] (e) at (8.6,0) {\textbf{5.} Calculer $VAN^{(n)}$ et $TRI^{(n)}$};
+        \node[stp=agricolor] (f) at (10.75,0) {\textbf{6.} Analyser la distribution et décider};
+        \foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} {\draw[->,thick] (\x) -- (\y);}
+    \end{tikzpicture}
+    \end{adjustbox}
+
+    \vspace{0.1cm}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Tirages corrélés par copule gaussienne}
+                \scriptsize
+                $\varepsilon\sim\mathcal{N}(0,I)$, $Z=L\varepsilon$ avec $LL'=C$ (Cholesky), $U_k=\Phi(Z_k)$, puis $\theta_k=F_k^{-1}(U_k)$ : chaque variable garde sa loi marginale et les variables gardent la dépendance voulue
+            \end{block}
+            \begin{exampleblock}{Précision de la simulation}
+                \scriptsize
+                $\widehat{E}(VAN)=\bar V$, erreur-type $s_V/\sqrt N$ ; $\hat p=\frac1N\sum_n\mathbf 1[V^{(n)}<0]$, erreur-type $\sqrt{\hat p(1-\hat p)/N}$. Pour une erreur-type de 0,5 point sur $\hat p\approx 0{,}5$ : $N\ge 0{,}25/0{,}005^2=10\,000$
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Indicateurs de risque}
+                \scriptsize
+                \begin{itemize}
+                    \item $E(VAN)$, écart-type, coefficient de variation
+                    \item Percentiles $P_5$, $P_{50}$, $P_{95}$ ; probabilité de perte $P(VAN<0)=P(TRI<r)$ (flux conventionnels)
+                    \item Valeur à risque $VaR_{5\%}=P_5$ et perte moyenne au-delà, $CVaR_{5\%}=E[VAN\mid VAN\le P_5]$
+                    \item Sensibilité globale : corrélation de rang de Spearman, coefficients de régression standardisés et part de variance expliquée par chaque variable (ou groupe de variables corrélées)
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=6]
+    \frametitle{Choisir une loi de probabilité pour chaque variable incertaine}
+    \centering
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tikzpicture}
+        \begin{axis}[name=g1,width=4.1cm,height=3.0cm,title={\tiny Normale\\[-1pt]\tiny prix du jus (FCFA/L)},title style={align=center},domain=820:1180,samples=60,ytick=\empty,scaled y ticks=false,ymin=0,xtick={850,1000,1150},axis lines=left]
+            \addplot[thick,eaucolor,fill=eaucolor!15] {exp(-(x-1000)^2/(2*2500))} \closedcycle;
+        \end{axis}
+        \begin{axis}[name=g2,at={(g1.east)},anchor=west,xshift=0.7cm,width=4.1cm,height=3.0cm,title={\tiny Triangulaire\\[-1pt]\tiny investissement (M FCFA)},title style={align=center},ytick=\empty,scaled y ticks=false,ymin=0,ymax=1.1,xtick={740,800,980},axis lines=left,xmin=720,xmax=1000]
+            \addplot[thick,terrecolor,fill=terrecolor!15] coordinates {(740,0) (800,1) (980,0)} \closedcycle;
+        \end{axis}
+        \begin{axis}[name=g3,at={(g2.east)},anchor=west,xshift=0.7cm,width=4.1cm,height=3.0cm,title={\tiny Uniforme\\[-1pt]\tiny délai (mois)},title style={align=center},ytick=\empty,scaled y ticks=false,ymin=0,ymax=1.3,xtick={0,6,12},axis lines=left,xmin=-2,xmax=14]
+            \addplot[thick,agricolor,fill=agricolor!15] coordinates {(0,0) (0,1) (12,1) (12,0)} \closedcycle;
+        \end{axis}
+        \begin{axis}[name=g4,at={(g3.east)},anchor=west,xshift=0.7cm,width=4.1cm,height=3.0cm,title={\tiny Log-normale\\[-1pt]\tiny prix de l'ananas (FCFA/kg)},title style={align=center},domain=45:210,samples=70,ytick=\empty,scaled y ticks=false,ymin=0,xtick={50,100,150,200},axis lines=left]
+            \addplot[thick,alertcolor,fill=alertcolor!12] {exp(-(ln(x)-ln(100))^2/(2*0.0625))/x} \closedcycle;
+        \end{axis}
+    \end{tikzpicture}
+    \end{adjustbox}
+
+    \vspace{0.05cm}
+    \begin{adjustbox}{max width=\textwidth}
+    \scriptsize
+    \begin{tabular}{llL{2.6cm}L{4.4cm}}
+        \toprule
+        \textbf{Loi} & \textbf{Paramètres} & \textbf{Moyenne ; inverse $F^{-1}(U)$} & \textbf{Usage typique} \\
+        \midrule
+        Normale & $\mu,\sigma$ & $\mu$ ; $\mu+\sigma\Phi^{-1}(U)$ & Variables symétriques bien documentées (prix moyen, charges fixes) \\
+        Triangulaire & min $a$, mode $c$, max $b$ & $(a+b+c)/3$ ; formule par morceaux & Avis d'experts « minimum, plus probable, maximum » ; dépassements de coûts asymétriques \\
+        Uniforme & $a,b$ & $(a+b)/2$ ; $a+(b-a)U$ & Seules les bornes sont connues (délai, rendement technique) \\
+        Log-normale & $\mu,\sigma$ de $\ln X$ & $e^{\mu+\sigma^2/2}$ ; $e^{\mu+\sigma\Phi^{-1}(U)}$ & Variables positives à queue droite (prix agricoles, flambées saisonnières) \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+\end{frame}
+
+%=====================================================================
+\section[Cas pratique]{Cas pratique au Togo : unité de transformation de l'ananas en jus}
+%=====================================================================
+
+\begin{frame}[shrink=6]
+    \frametitle{Le projet et ses hypothèses}
+    \begin{columns}[T]
+        \begin{column}{0.36\textwidth}
+            \begin{block}{Description}
+                \scriptsize
+                \begin{itemize}
+                    \item Unité de jus d'ananas pasteurisé dans la région Maritime, bassin de production de l'ananas
+                    \item Capacité : 1\,500~t de fruits par an ; jus vendu ex-usine en bouteilles de 1~L
+                    \item Horizon de 10 ans ; taux d'actualisation de 12~\% ; analyse financière avant impôt et hors financement
+                    \item Montée en charge : 60~\%, 80~\%, puis 100~\% du taux d'utilisation de croisière
+                    \item Coûts fixes engagés dès l'année 1, même en cas de retard
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Dépendance}
+                \scriptsize Corrélation de 0,4 entre prix du jus et prix de l'ananas : les deux suivent le marché des fruits
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.62\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lrll}
+                \toprule
+                \textbf{Variable} & \textbf{Base} & \textbf{Loi} & \textbf{Paramètres} \\
+                \midrule
+                Taux d'utilisation $u$ (ventes) & 0,85 & Triangulaire & (0,70 ; 0,85 ; 0,95) \\
+                Prix du jus $p_j$ (FCFA/L) & 1\,000 & Normale & $\mu=1\,000$ ; $\sigma=50$ \\
+                Prix de l'ananas $p_a$ (FCFA/kg) & 100 & Log-normale & médiane 100 ; $\sigma_{\ln}=0{,}25$ \\
+                Rendement en jus $\rho$ (L/kg) & 0,50 & Uniforme & (0,47 ; 0,53) \\
+                Investissement $I_0$ (M FCFA) & 800 & Triangulaire & (740 ; 800 ; 980) \\
+                Coûts fixes $F$ (M FCFA/an) & 165 & Normale & $\mu=165$ ; $\sigma=12$ \\
+                Délai de mise en service $d$ & 0 & Uniforme & (0 ; 12 mois) \\
+                Taux d'actualisation $r$ & 12~\% & Fixe & variante : U(10~\% ; 14~\%) \\
+                \midrule
+                \multicolumn{4}{l}{\textit{Paramètres fixes} : charges variables $c_v=180$~FCFA/L (emballage, énergie) ;} \\
+                \multicolumn{4}{l}{fonds de roulement 50~M~FCFA ; valeur résiduelle 20~\% de $I_0$} \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+            \vspace{2pt}
+            \scriptsize Le cas de base reprend les valeurs les plus probables ou planifiées. Il n'est pas la moyenne : délai nul alors que l'espérance est de \inDm~mois, investissement de 800 contre une espérance de \inIm~M~FCFA
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=6]
+    \frametitle{Résultats déterministes : le cas de base paraît confortable}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}
+                \begin{axis}[width=7.4cm,height=5.0cm,ybar,bar width=7pt,ymin=-850,ymax=500,xtick={0,...,10},xlabel={Année},ylabel={M FCFA},axis y line*=left,legend style={at={(0.98,0.03)},anchor=south east,draw=none,fill=white}]
+                    \addplot[fill=eaucolor!60,draw=eaucolor] table[x=t,y=cf]{cf.dat};
+                    \addlegendentry{Flux net $CF_t$}
+                    \addplot[sharp plot,alertcolor,thick,mark=*,mark size=1.2pt] table[x=t,y=cum]{cf.dat};
+                    \addlegendentry{Flux actualisés cumulés}
+                    \draw[gray,dashed] (axis cs:-0.5,0) -- (axis cs:10.5,0);
+                \end{axis}
+            \end{tikzpicture}
+            \end{adjustbox}
+            \simnote
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Indicateurs du cas de base}
+                \scriptsize
+                \begin{itemize}
+                    \item VAN à 12~\% : \textbf{\VANb~M~FCFA}
+                    \item TRI : \textbf{\TRIb~\%}
+                    \item Délai de récupération actualisé : \DRAb~ans
+                    \item Année de croisière : recettes \REVcr, charges variables \VCcr, coûts fixes 165, flux net \CFcr~M~FCFA
+                \end{itemize}
+            \end{block}
+            \begin{alertblock}{Lecture}
+                \scriptsize Le flux de l'année 1 est faible (\CFun~M~FCFA) car il cumule la montée en charge et le fonds de roulement ; l'année 10 inclut la valeur résiduelle et la récupération du fonds de roulement (\CFdix~M~FCFA). Sur cette seule base, le projet serait accepté sans hésitation
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=6]
+    \frametitle{Sensibilité un facteur à la fois et valeurs de basculement}
+    \begin{columns}[T]
+        \begin{column}{0.6\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \input{tornado}
+            \end{adjustbox}
+            \simnote
+        \end{column}
+        \begin{column}{0.38\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lrr}
+                \toprule
+                \textbf{Variable} & \textbf{$E_k$} & \textbf{Basculement} \\
+                \midrule
+                Prix du jus & \elPj & \svPj~\% \\
+                Rendement en jus & \elRho & \svRho~\% \\
+                Taux d'utilisation & \elU & \svU~\% \\
+                Coûts fixes & \elF & +\svF~\% \\
+                Investissement & \elI & +\svI~\% \\
+                Prix de l'ananas & \elPa & +\svPa~\% \\
+                Taux d'actualisation & \elR & +\svR~\% \\
+                Délai de mise en service & & \svDelay~mois \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+            \vspace{2pt}
+            \begin{alertblock}{Lecture}
+                \scriptsize Une baisse de \svabsPj~\% du prix du jus ou de \svabsU~\% des ventes suffit à annuler la VAN. Le taux de basculement est le TRI (\svRabs~\%). Un retard de \svDelay~mois efface toute la création de valeur
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=6]
+    \frametitle{Scénarios, délais et taux d'actualisation}
+    \begin{columns}[T]
+        \begin{column}{0.33\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}
+                \begin{axis}[width=5.0cm,height=4.3cm,xlabel={Retard de mise en service (mois)},ylabel={VAN (M FCFA)},xtick={0,3,6,9,12},ymin=-60,ymax=360,title={\tiny (a) Effet du délai}]
+                    \addplot[thick,eaucolor,mark=*,mark size=1pt] table[x=m,y=van]{delay.dat};
+                    \draw[dashed,gray] (axis cs:0,0) -- (axis cs:12,0);
+                \end{axis}
+            \end{tikzpicture}
+            \end{adjustbox}
+        \end{column}
+        \begin{column}{0.33\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}
+                \begin{axis}[width=5.0cm,height=4.3cm,xlabel={Taux d'actualisation (\%)},ylabel={VAN (M FCFA)},xtick={0,10,20,30},title={\tiny (b) Profil VAN$(r)$}]
+                    \addplot[thick,alertcolor] table[x=r,y=van]{profile.dat};
+                    \draw[dashed,gray] (axis cs:0,0) -- (axis cs:30,0);
+                    \draw[dotted,thick] (axis cs:12,-400) -- (axis cs:12,1600);
+                    \node[font=\tiny,anchor=south west] at (axis cs:19.2,0) {TRI};
+                \end{axis}
+            \end{tikzpicture}
+            \end{adjustbox}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lrr}
+                \toprule
+                \textbf{Scénario} & \textbf{VAN} & \textbf{TRI} \\
+                \midrule
+                Pessimiste & \scVPes & \scTPes~\% \\
+                Base & \scVBas & \scTBas~\% \\
+                Optimiste & \scVOpt & \scTOpt~\% \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \vspace{2pt}
+
+            {\fontsize{5}{6}\selectfont Pessimiste : $u=0{,}75$ ; $p_j=930$ ; $p_a=125$ ; $\rho=0{,}48$ ; $I_0=920$ ; $F=180$ ; retard de 9 mois. Optimiste : $u=0{,}92$ ; $p_j=1\,060$ ; $p_a=85$ ; $\rho=0{,}52$ ; $I_0=760$ ; $F=155$\par}
+        \end{column}
+    \end{columns}
+    \simnote
+    \begin{alertblock}{Lecture}
+        \scriptsize Chaque mois de retard coûte en moyenne \dlPerMonth~M~FCFA de VAN : la date de mise en service est une variable de gestion de premier ordre. L'écart entre scénarios extrêmes est considérable, mais leur probabilité est inconnue : il faut passer aux probabilités
+    \end{alertblock}
+\end{frame}
+
+%=====================================================================
+\section[Monte Carlo]{Résultats de la simulation de Monte Carlo}
+%=====================================================================
+
+\begin{frame}[shrink=6]
+    \frametitle{Distribution de la VAN : une probabilité de perte élevée}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}
+                \begin{axis}[width=7.4cm,height=5.0cm,ybar interval,xmin=-500,xmax=600,ymin=0,ymax=5.6,xlabel={VAN à 12~\% (M FCFA)},ylabel={Fréquence (\%)},xtick={-400,-200,0,200,400,600},x tick label as interval=false]
+                    \addplot[fill=eaucolor!45,draw=eaucolor] table[x expr=\thisrow{x}-12.5,y=h]{hist.dat};
+                    \draw[thick,alertcolor] (axis cs:0,0) -- (axis cs:0,4.9) node[above,font=\tiny]{VAN nulle};
+                    \draw[thick,dashed,agricolor] (axis cs:319.8,0) -- (axis cs:319.8,4.9) node[above,font=\tiny]{cas de base};
+                    \draw[thick,dotted] (axis cs:61.5,0) -- (axis cs:61.5,4.0) node[right,font=\tiny,fill=white,inner sep=1pt]{moyenne};
+                \end{axis}
+            \end{tikzpicture}
+            \end{adjustbox}
+            \simnote
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lr}
+                \toprule
+                \textbf{Indicateur ($N=10\,000$)} & \textbf{M FCFA} \\
+                \midrule
+                $E(VAN)$ [IC à 95~\%] & \mcMean~[\mcMlo ; \mcMhi] \\
+                Écart-type & \mcSd \\
+                $P_5$ (VaR à 5~\%) / médiane / $P_{95}$ & \mcPcinq~/ \mcMed~/ \mcPnf \\
+                CVaR à 5~\% & \mcCvar \\
+                $P(VAN<0)$ [IC à 95~\%] & \mcPneg~\% [\mcPlo ; \mcPhi] \\
+                \midrule
+                \multicolumn{2}{l}{\textit{Du cas de base à l'espérance}} \\
+                Cas de base & \VANb \\
+                Délai à sa moyenne (6 mois) & \decD \\
+                Investissement à sa moyenne & \decI \\
+                Taux d'utilisation à sa moyenne & \decU \\
+                Prix de l'ananas à sa moyenne & \decPa \\
+                VAN aux valeurs moyennes & \decEnd \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Lecture}
+        \scriptsize L'espérance de la VAN (\mcMean~M~FCFA) est inférieure de \gap~M~FCFA au cas de base, surtout parce que le cas de base ignore les retards probables. Le projet reste rentable en moyenne, mais il perd de la valeur dans \mcPneg~\% des cas
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[shrink=6]
+    \frametitle{Distribution du TRI et convergence de la simulation}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}
+                \begin{axis}[width=6.4cm,height=4.6cm,xlabel={TRI (\%)},ylabel={Probabilité cumulée},ymin=0,ymax=1,xmin=0,xmax=26,title={\tiny (a) Courbe en S du TRI}]
+                    \addplot[thick,eaucolor] table[x=tri,y=F]{scurve.dat};
+                    \draw[dashed,alertcolor] (axis cs:12,0) -- (axis cs:12,0.409) -- (axis cs:0,0.409);
+                    \node[font=\tiny,anchor=south west,text=alertcolor] at (axis cs:0.5,0.42) {$P(TRI<12\,\%)=\mcPtri\,\%$};
+                \end{axis}
+            \end{tikzpicture}
+            \end{adjustbox}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}
+                \begin{axis}[width=6.4cm,height=4.6cm,xmode=log,xlabel={Nombre de tirages $N$},ylabel={$E(VAN)$ (M FCFA)},axis y line*=left,ymin=-20,ymax=110,title={\tiny (b) Convergence},log basis x=10]
+                    \addplot[name path=hi,draw=none] table[x=n,y=hi]{conv.dat};
+                    \addplot[name path=lo,draw=none] table[x=n,y=lo]{conv.dat};
+                    \addplot[eaucolor!20] fill between[of=hi and lo];
+                    \addplot[thick,eaucolor,mark=*,mark size=1pt] table[x=n,y=m]{conv.dat};
+                \end{axis}
+                \begin{axis}[width=6.4cm,height=4.6cm,xmode=log,axis y line*=right,axis x line=none,ymin=30,ymax=55,ylabel={$P(VAN<0)$ (\%)}]
+                    \addplot[thick,alertcolor,dashed,mark=square*,mark size=1pt] table[x=n,y=p]{conv.dat};
+                \end{axis}
+            \end{tikzpicture}
+            \end{adjustbox}
+        \end{column}
+    \end{columns}
+    \simnote
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{TRI simulé}
+                \scriptsize Moyenne \mcTriMean~\% ; $P_5$ = \mcTriPcinq~\% ; médiane \mcTriMed~\% ; $P_{95}$ = \mcTriPnf~\%. Le TRI du cas de base (\TRIb~\%) se situe vers le 88\textsuperscript{e} percentile de la distribution
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Précision}
+                \scriptsize Avec $N=10\,000$, l'erreur-type est de \mcSe~M~FCFA sur $E(VAN)$ et de \mcSep~point sur $P(VAN<0)$ : au-delà de 5\,000 tirages, les résultats sont stables
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=6]
+    \frametitle{Sensibilité globale : quelles incertitudes font le risque ?}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \begin{tikzpicture}
+                \begin{axis}[xbar,width=6.6cm,height=4.8cm,bar width=6pt,xmin=0,xmax=52,ymin=0.4,ymax=6.6,xlabel={Part de la variance de la VAN (\%)},
+                    ytick={1,...,6},yticklabels={Investissement,Coûts fixes,Rendement en jus,Délai,Taux d'utilisation,{Prix du jus et de l'ananas (groupe)}},
+                    nodes near coords,every node near coord/.append style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=1},y tick label style={font=\tiny}]
+                    \addplot[fill=agricolor!60,draw=agricolor] coordinates {(3.6,1) (7.2,2) (11.2,3) (13.7,4) (20.0,5) (43.7,6)};
+                \end{axis}
+            \end{tikzpicture}
+            \end{adjustbox}
+            \simnote
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lrrr}
+                \toprule
+                \textbf{Variable} & \textbf{Spearman} & \textbf{Coef. std.} & \textbf{Part (\%)} \\
+                \midrule
+                Prix du jus & \spPj & \srcPj & \lnPj \\
+                Prix de l'ananas & \spPa & \srcPa & \lnPa \\
+                \quad \textit{Les deux prix (groupe)} & & & \lnPrix \\
+                Taux d'utilisation & \spU & \srcU & \lnU \\
+                Délai & \spD & \srcD & \lnD \\
+                Rendement en jus & \spRho & \srcRho & \lnRho \\
+                Coûts fixes & \spF & \srcF & \lnF \\
+                Investissement & \spI & \srcI & \lnI \\
+                \midrule
+                $R^2$ de la régression linéaire & \multicolumn{3}{r}{\lnRdeux} \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+        \end{column}
+    \end{columns}
+    \vspace{1pt}
+    {\fontsize{5}{6}\selectfont Part : variance du terme linéaire $b_k\,x_k$ (ou de la somme des termes du groupe) rapportée à la variance de la VAN ; la VAN étant quasi linéaire ($R^2=\lnRdeux$), les parts somment à environ 100~\% avec le groupe des prix.\par}
+    \begin{alertblock}{Lecture : sensibilité $\times$ incertitude}
+        \scriptsize Les prix du marché dominent (\lnPrix~\%) : pris isolément, chaque prix pèserait plus du tiers, mais leur corrélation positive fait qu'ils se compensent en partie. Viennent ensuite le taux d'utilisation (\lnU~\%) et le délai (\lnD~\%). Le rendement en jus, deuxième barre de la tornade, ne pèse que \lnRho~\% car il est peu incertain : la tornade mesure la sensibilité, la simulation combine sensibilité et incertitude
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[shrink=8]
+    \frametitle{Robustesse des hypothèses et mesures d'atténuation}
+    \centering
+    \begin{adjustbox}{max width=\textwidth}
+    \scriptsize
+    \begin{tabular}{lrrrrrrr}
+        \toprule
+        \textbf{Variante ($N=10\,000$)} & \textbf{$E(VAN)$} & \textbf{Écart-type} & \textbf{$P_5$} & \textbf{$P_{95}$} & \textbf{CVaR 5~\%} & \textbf{$P(VAN<0)$} & \textbf{$E(TRI)$} \\
+        \midrule
+        A. Référence (lois mixtes, corrélation 0,4) & \VAmean & \VAsd & \VApcinq & \VApnf & \VAcvar & \VAneg~\% & \VAtri~\% \\
+        B. Indépendance des deux prix & \VBmean & \VBsd & \VBpcinq & \VBpnf & \VBcvar & \VBneg~\% & \VBtri~\% \\
+        C. Toutes les lois normales (mêmes moments) & \VCmean & \VCsd & \VCpcinq & \VCpnf & \VCcvar & \VCneg~\% & \VCtri~\% \\
+        D. Toutes les lois uniformes (mêmes moments) & \VDmean & \VDsd & \VDpcinq & \VDpnf & \VDcvar & \VDneg~\% & \VDtri~\% \\
+        E. Taux d'actualisation aléatoire U(10~\% ; 14~\%) & \VEmean & \VEsd & \VEpcinq & \VEpnf & \VEcvar & \VEneg~\% & \VEtri~\% \\
+        \midrule
+        F. Contrat d'approvisionnement (ananas à 105 FCFA/kg) & \VFmean & \VFsd & \VFpcinq & \VFpnf & \VFcvar & \VFneg~\% & \VFtri~\% \\
+        G. Délai maîtrisé U(0 ; 6 mois) & \VGmean & \VGsd & \VGpcinq & \VGpnf & \VGcvar & \VGneg~\% & \VGtri~\% \\
+        H. Contrat et délai maîtrisé (F + G) & \VHmean & \VHsd & \VHpcinq & \VHpnf & \VHcvar & \VHneg~\% & \VHtri~\% \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \simnote
+    \vspace{2pt}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Enseignements méthodologiques}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Forme des lois} (A, C, D) : à moments égaux, résultats très proches ; la VAN étant quasi linéaire dans les sept variables ($R^2=\lnRdeux$), ce sont surtout les moyennes, les dispersions et les corrélations qui comptent
+                    \item \textbf{Corrélation} (B) : l'ignorer gonfle l'écart-type de \VAsd~à \VBsd~M~FCFA
+                    \item \textbf{Taux aléatoire} (E) : effet négligeable ; mieux vaut un taux fixe et lire $P(TRI<r)$ pour plusieurs seuils
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Mesures d'atténuation}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Agriculture contractuelle} avec les producteurs d'ananas (F) : sécurise prix et volumes ; $P(VAN<0)$ passe à \VFneg~\%
+                    \item \textbf{Maîtrise du calendrier} (G) : commandes anticipées, pénalités de retard ; $P(VAN<0)$ à \VGneg~\%
+                    \item \textbf{Combinées} (H) : $E(VAN)$ de \VHmean~M~FCFA et $P(VAN<0)$ de \VHneg~\%
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%=====================================================================
+\section[STATA]{Mise en \oe uvre sous STATA}
+%=====================================================================
+
+\begin{frame}[fragile]
+    \frametitle{Code STATA (1/3) : modèle de flux, VAN et TRI en Mata}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+        \fontsize{4.8}{5.4}\selectfont
+        \begin{verbatim}
+clear all
+mata:
+// phi_t(d) : montee en charge decalee du delai d
+real rowvector montee(real scalar d, real scalar T)
+{
+    real rowvector out, pts
+    real scalar t, k, j, m, f
+    out = J(1, T, 0)
+    for (t=1; t<=T; t++) {
+        pts = (t-1, t)
+        for (k=0; k<=2; k++) {
+            if (d+k > t-1 & d+k < t) pts = (pts, d+k)
+        }
+        pts = sort(pts', 1)'
+        for (j=1; j<cols(pts); j++) {
+            m = (pts[j] + pts[j+1])/2 - d   // age
+            f = (m<=0 ? 0 : (m<=1 ? 0.6 : (m<=2 ? 0.8 : 1)))
+            out[t] = out[t] + (pts[j+1] - pts[j])*f
+        }
+    }
+    return(out)
+}
+// p = (K, u, pj, pa, rho, cv, F, I0, d, BFR, VR, T)
+real rowvector flux(real rowvector p)
+{
+    real rowvector Q, L, cf
+    real scalar T
+    T  = p[12]
+    Q  = p[1]*p[2]*montee(p[9], T)     // t d'ananas
+    L  = Q*1000*p[5]                   // litres de jus
+    cf = (-p[8], (L*p[3] - Q*1000*p[4] - L*p[6])/1e6 :- p[7])
+    cf[2]   = cf[2] - p[10]            // fonds de roulement
+    cf[T+1] = cf[T+1] + p[10] + p[11]*p[8]
+    return(cf)
+}
+        \end{verbatim}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+        \fontsize{4.8}{5.4}\selectfont
+        \begin{verbatim}
+real scalar van(real rowvector cf, real scalar r)
+{
+    return(sum(cf :/ (1+r):^(0..(cols(cf)-1))))
+}
+// TRI par bissection sur [-90 % ; 150 %]
+real scalar tri(real rowvector cf)
+{
+    real scalar lo, hi, m, i
+    lo = -0.9
+    hi = 1.5
+    if (van(cf, lo)*van(cf, hi) > 0) return(.)
+    for (i=1; i<=100; i++) {
+        m = (lo + hi)/2
+        if (van(cf, lo)*van(cf, m) <= 0) hi = m
+        else lo = m
+    }
+    return((lo + hi)/2)
+}
+end
+        \end{verbatim}
+        \vspace{-4pt}
+        \begin{block}{Logique}
+            \scriptsize Une fonction calcule les flux pour tout vecteur de paramètres $p$ : la même fonction sert au cas de base, à la sensibilité et aux 10\,000 tirages. Le TRI est obtenu par bissection, robuste et sans valeur initiale
+        \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]
+    \frametitle{Code STATA (2/3) : cas de base, tornade, basculement et délais}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+        \fontsize{4.8}{5.4}\selectfont
+        \begin{verbatim}
+mata:
+b   = (1500, 0.85, 1000, 100, 0.50, 180, 165, 800, 0, 50, 0.20, 10)
+cf0 = flux(b)
+printf("VAN = %8.1f  TRI = %6.2f %%\n", van(cf0,0.12), 100*tri(cf0))
+idx = (2, 3, 4, 5, 8, 7)              // u pj pa rho I0 F
+TOR = J(7, 3, .)
+for (k=1; k<=6; k++) {
+    lo = b
+    hi = b
+    lo[idx[k]] = 0.8*b[idx[k]]        // (1) +/- 20 %
+    hi[idx[k]] = 1.2*b[idx[k]]
+    if (idx[k] == 2) hi[2] = min((hi[2], 1))
+    TOR[k,.] = (k, van(flux(lo),0.12), van(flux(hi),0.12))
+    a = 0.2                           // (2) basculement
+    z = 3
+    for (i=1; i<=60; i++) {
+        x = b
+        x[idx[k]] = ((a+z)/2)*b[idx[k]]
+        y = b
+        y[idx[k]] = a*b[idx[k]]
+        if (van(flux(y),0.12)*van(flux(x),0.12) <= 0) z = (a+z)/2
+        else a = (a+z)/2
+    }
+    printf("%g : basculement %6.1f %%\n", k, 100*((a+z)/2-1))
+}
+TOR[7,.] = (7, van(cf0,0.096), van(cf0,0.144))   // taux
+DL = J(13, 2, .)                      // (3) retard 0-12 mois
+for (m=0; m<=12; m++) {
+    x = b
+    x[9] = m/12
+    DL[m+1,.] = (m, van(flux(x), 0.12))
+}
+st_matrix("TOR", TOR)
+st_matrix("DL", DL)
+st_numscalar("van0", van(cf0, 0.12))
+end
+        \end{verbatim}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+        \fontsize{4.8}{5.4}\selectfont
+        \begin{verbatim}
+* Diagramme en tornade
+clear
+svmat TOR, names(c)
+rename (c1 c2 c3) (id bas haut)
+generate double ecart = abs(haut - bas)
+sort ecart
+generate rang = _n
+local noms `" "Utilisation" "Prix du jus" "Prix ananas" "'
+local noms `"`noms' "Rendement" "Investissement" "'
+local noms `"`noms' "Couts fixes" "Taux" "'
+forvalues i = 1/7 {
+    local j = id[`i']
+    local lab : word `j' of `noms'
+    label define rg `i' "`lab'", add
+}
+label values rang rg
+twoway rbar bas haut rang, horizontal ///
+    barwidth(0.6) xline(`=scalar(van0)') ///
+    ylabel(1/7, valuelabel angle(0))     ///
+    xtitle("VAN (M FCFA)") ytitle("")
+* Effet du retard de mise en service
+clear
+svmat DL, names(c)
+line c2 c1, yline(0) xtitle("Retard (mois)") ///
+    ytitle("VAN (M FCFA)")
+        \end{verbatim}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]
+    \frametitle{Code STATA (3/3) : Monte Carlo, indicateurs de risque et sensibilité globale}
+    \begin{columns}[T]
+        \begin{column}{0.62\textwidth}
+        \fontsize{4.8}{5.35}\selectfont
+        \begin{verbatim}
+clear
+set obs 10000
+set seed 2026
+matrix C = I(7)
+matrix C[2,3] = 0.4                 // corr(pj, pa)
+matrix C[3,2] = 0.4
+drawnorm z1-z7, corr(C) double      // copule gaussienne
+generate double U1  = normal(z1)
+generate double u   = cond(U1 < 0.15/0.25, 0.70 + sqrt(U1*0.25*0.15), ///
+                           0.95 - sqrt((1-U1)*0.25*0.10))  // triang.
+generate double pj  = 1000 + 50*z2                  // normale
+generate double pa  = exp(ln(100) + 0.25*z3)        // log-normale
+generate double rho = 0.47 + 0.06*normal(z4)        // uniforme
+generate double U5  = normal(z5)
+generate double I0  = cond(U5 < 60/240, 740 + sqrt(U5*240*60), ///
+                           980 - sqrt((1-U5)*240*180))     // triang.
+generate double F   = 165 + 12*z6                   // normale
+generate double d   = normal(z7)                    // uniforme (an)
+mata:
+X = st_data(., ("u", "pj", "pa", "rho", "I0", "F", "d"))
+V = J(rows(X), 1, .)
+R = V
+for (n=1; n<=rows(X); n++) {
+    p  = (1500, X[n,1], X[n,2], X[n,3], X[n,4], 180)
+    p  = (p, X[n,6], X[n,5], X[n,7], 50, 0.20, 10)
+    cf = flux(p)
+    V[n] = van(cf, 0.12)
+    R[n] = tri(cf)
+}
+st_store(., st_addvar("double", "van"), V)
+st_store(., st_addvar("double", "tri"), R)
+end
+        \end{verbatim}
+        \end{column}
+        \begin{column}{0.37\textwidth}
+        \fontsize{4.8}{5.35}\selectfont
+        \begin{verbatim}
+* Indicateurs de risque
+summarize van tri, detail
+generate byte perte = van < 0
+proportion perte          // P(VAN<0), IC 95 %
+_pctile van, p(5)
+summarize van if van <= r(r1)   // CVaR 5 %
+histogram van, width(25) percent xline(0)
+cumul tri, generate(Ftri)
+line Ftri tri, sort xline(0.12)
+* Sensibilite globale
+spearman van u pj pa rho I0 F d, stats(rho)
+regress van u pj pa rho I0 F d, beta
+* Convergence
+generate n = _n
+generate double moy  = sum(van)/n
+generate double pneg = sum(perte)/n
+line moy n, xscale(log)
+* Variantes
+* F : replace pa = 105 (contrat)
+*     et u triangulaire (0,75;0,85;0,95)
+* G : replace d = 0.5*d (delai maitrise)
+* E : r = 0.10+0.04*runiform(), lu dans X
+*     et utilise a la place de 0.12
+        \end{verbatim}
+        \end{column}
+    \end{columns}
+    \vspace{-3pt}
+    {\fontsize{5.2}{6}\selectfont\textcolor{alertcolor}{\textbf{Reproductibilité} : charger les fonctions Mata (1/3) avant (2/3) et (3/3). Résultats présentés calculés avec une implémentation équivalente du même algorithme (Python, 10\,000 tirages) ; le code STATA, non exécuté ici, donne les mêmes valeurs à l'erreur de Monte Carlo près (générateur aléatoire différent).}\par}
+\end{frame}
+
+%=====================================================================
+\section[Pratique]{Bonnes pratiques et littérature}
+%=====================================================================
+
+\begin{frame}[shrink=4]
+    \frametitle{Encadré méthodologique : bonnes pratiques, erreurs et limites}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Bonnes pratiques}
+                \scriptsize
+                \begin{itemize}
+                    \item Ne simuler que les variables qui comptent : tornade d'abord, Monte Carlo ensuite
+                    \item Fonder chaque loi sur des données (séries de prix, projets comparables) ou sur une élicitation structurée d'experts (minimum, mode, maximum)
+                    \item Modéliser les dépendances (prix d'entrée et de sortie, volumes et prix)
+                    \item Utiliser un taux d'actualisation fixe (coût d'opportunité du capital ou taux social) et lire le risque dans la distribution, sans prime pour les risques déjà simulés
+                    \item Rapporter $E(VAN)$, $P(VAN<0)$, $P_5$, CVaR et les parts de variance, pas seulement la moyenne
+                    \item Vérifier la convergence et fixer la graine pour la reproductibilité
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{alertblock}{Erreurs fréquentes}
+                \scriptsize
+                \begin{itemize}
+                    \item Présenter le cas de base comme la valeur attendue
+                    \item Faire varier toutes les variables de $\pm$20~\% sans tenir compte de leur incertitude réelle
+                    \item Ajouter au taux une prime pour un risque que l'on simule aussi (double comptage)
+                    \item Tirer des variables liées de façon indépendante
+                    \item Utiliser une loi normale pour une variable positive très dispersée (valeurs négatives possibles)
+                \end{itemize}
+            \end{alertblock}
+            \begin{block}{Limites}
+                \scriptsize Le résultat ne vaut que ce que valent les lois et le modèle de flux ; risques extrêmes (crise, rupture d'approvisionnement) mal représentés ; incertitude sur les paramètres des lois elles-mêmes
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=18]
+    \frametitle{Revue de la Littérature et méthodologies}
+    \begin{center}
+    \begin{adjustbox}{max width=\textwidth}
+    \scriptsize
+    \begin{tabular}{L{3.4cm}L{3.9cm}L{6.2cm}}
+        \toprule
+        \textbf{Auteurs} & \textbf{Méthode} & \textbf{Apport principal} \\
+        \midrule
+        Metropolis et Ulam (1949) & Méthode de Monte Carlo & Fondements de la simulation par tirages aléatoires \\
+        Hertz (1964) & Analyse de risque des investissements & Distribution du TRI plutôt qu'une valeur unique \\
+        Reutlinger (1970) ; Pouliquen (1970) & Évaluation de projets sous incertitude & Introduction de l'analyse de risque à la Banque mondiale \\
+        Gittinger (1982) & Analyse des projets agricoles & Sensibilité et valeurs de basculement \\
+        Iman et Conover (1982) & Corrélation de rang induite & Tirages corrélés à lois marginales quelconques \\
+        Savvides (1994) & Analyse de risque de projet & Démarche pratique de simulation et choix des lois \\
+        Belli et al. (2001) & Analyse économique des opérations & Valeurs de basculement et distribution de la VAN \\
+        Vose (2008) ; Morgan et Henrion (1990) & Analyse quantitative du risque & Choix des lois, élicitation des experts, dépendances \\
+        Saltelli et al. (2008) & Sensibilité globale & Contribution à la variance \\
+        Richardson, Klose et Gray (2000) ; Hardaker et al. (2015) & Risque en agriculture & Distributions empiriques multivariées ; décision des exploitations \\
+        Commission européenne (2014) & Guide de l'analyse coûts-avantages & Analyse de risque probabiliste dans l'instruction des projets \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \end{center}
+    \begin{alertblock}{Contribution de cette présentation}
+        \scriptsize Une démarche complète sous STATA (code fourni), du modèle de flux à la décision, appliquée à un projet agro-industriel togolais avec les quatre lois usuelles, les corrélations et les mesures d'atténuation
+    \end{alertblock}
+\end{frame}
+
+%=====================================================================
+\section[Conclusion]{Conclusion et Recommandations}
+%=====================================================================
+
+\begin{frame}[shrink=4]
+    \frametitle{Synthèse des Résultats et Recommandations}
+    \begin{block}{Synthèse}
+        \scriptsize
+        \begin{itemize}
+            \item \textbf{Cas de base} : VAN de \VANb~M~FCFA et TRI de \TRIb~\% ; le projet paraît confortable
+            \item \textbf{Sensibilité} : une baisse de \svabsPj~\% du prix du jus, de \svabsU~\% des ventes ou un retard de \svDelay~mois annulent la VAN
+            \item \textbf{Monte Carlo} : $E(VAN)=\mcMean$~M~FCFA, soit \gap~M~FCFA de moins que le cas de base ; $P(VAN<0)=\mcPneg$~\% ; CVaR à 5~\% de \mcCvar~M~FCFA
+            \item \textbf{Sources du risque} : prix du jus et de l'ananas (\lnPrix~\% de la variance), taux d'utilisation (\lnU~\%), délai (\lnD~\%) ; le rendement en jus, très sensible mais peu incertain, ne pèse que \lnRho~\%
+            \item \textbf{Atténuation} : agriculture contractuelle et maîtrise du calendrier ramènent $P(VAN<0)$ à \VHneg~\%
+        \end{itemize}
+    \end{block}
+    \begin{exampleblock}{Recommandations}
+        \scriptsize
+        \begin{itemize}
+            \item \textbf{Promoteurs et bureaux d'études} : accompagner toute étude de faisabilité d'une tornade, des valeurs de basculement et d'une simulation de Monte Carlo ; documenter l'origine de chaque loi
+            \item \textbf{Financeurs et décideurs} : décider sur $P(VAN<0)$ et la CVaR autant que sur la VAN ; conditionner le financement aux mesures qui réduisent les variables dominantes (contrats d'achat d'ananas et de vente de jus, calendrier)
+            \item \textbf{Suivi-évaluation} : suivre en priorité les variables dominantes (prix du jus et de l'ananas, taux d'utilisation, délais) avec leurs valeurs de basculement comme seuils d'alerte
+        \end{itemize}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Prochaine séance et contact}
+
+    \begin{alertblock}{Prochaine séance}
+        \textbf{Série n°15 - OUTILS D'ANALYSE QUANTITATIVE EN ECONOMIE AGRICOLE:}
+
+        \textbf{Vos suggestions dans les commentaires pour la prochaine thématique à traiter...}
+    \end{alertblock}
+
+    \begin{exampleblock}{Pistes possibles}
+        \small Options réelles et valeur de la flexibilité dans les projets agricoles ; analyse coûts-avantages économique et prix de référence ; décision multicritère sous incertitude
+    \end{exampleblock}
+
+    \begin{center}
+        \large\textbf{Merci pour votre attention !}
+
+        \vspace{0.3cm}
+        \normalsize\textbf{Questions ?}\\[2pt]
+        \small Contact : agbeknekoss@gmail.com\\
+        LinkedIn : \url{https://www.linkedin.com/in/kossi-nevame-agbenu}
+    \end{center}
+\end{frame}
+
+\section[Réf.]{Références}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Références Bibliographiques}
+    \fontsize{5.2}{6.1}\selectfont
+    \begin{enumerate}\setlength{\itemsep}{0pt}
+        \item Belli, P., Anderson, J. R., Barnum, H. N., Dixon, J. A., \& Tan, J.-P. (2001). \textit{Economic analysis of investment operations: Analytical tools and practical applications}. Washington, DC : Banque mondiale.
+        \item Commission européenne (2014). \textit{Guide to cost-benefit analysis of investment projects: Economic appraisal tool for Cohesion Policy 2014-2020}. Bruxelles : DG Politique régionale et urbaine.
+        \item Gittinger, J. P. (1982). \textit{Economic analysis of agricultural projects} (2e éd.). Baltimore : Johns Hopkins University Press.
+        \item Hardaker, J. B., Lien, G., Anderson, J. R., \& Huirne, R. B. M. (2015). \textit{Coping with risk in agriculture: Applied decision analysis} (3e éd.). Wallingford : CABI.
+        \item Hertz, D. B. (1964). Risk analysis in capital investment. \textit{Harvard Business Review}, 42(1), 95-106.
+        \item Iman, R. L., \& Conover, W. J. (1982). A distribution-free approach to inducing rank correlation among input variables. \textit{Communications in Statistics: Simulation and Computation}, 11(3), 311-334.
+        \item Metropolis, N., \& Ulam, S. (1949). The Monte Carlo method. \textit{Journal of the American Statistical Association}, 44(247), 335-341.
+        \item Morgan, M. G., \& Henrion, M. (1990). \textit{Uncertainty: A guide to dealing with uncertainty in quantitative risk and policy analysis}. Cambridge : Cambridge University Press.
+        \item Pouliquen, L. Y. (1970). \textit{Risk analysis in project appraisal}. World Bank Staff Occasional Papers n°11. Baltimore : Johns Hopkins University Press.
+        \item Reutlinger, S. (1970). \textit{Techniques for project appraisal under uncertainty}. World Bank Staff Occasional Papers n°10. Baltimore : Johns Hopkins University Press.
+        \item Richardson, J. W., Klose, S. L., \& Gray, A. W. (2000). An applied procedure for estimating and simulating multivariate empirical (MVE) probability distributions in farm-level risk assessment and policy analysis. \textit{Journal of Agricultural and Applied Economics}, 32(2), 299-315.
+        \item Saltelli, A., Ratto, M., Andres, T., Campolongo, F., Cariboni, J., Gatelli, D., Saisana, M., \& Tarantola, S. (2008). \textit{Global sensitivity analysis: The primer}. Chichester : Wiley.
+        \item Savvides, S. C. (1994). Risk analysis in investment appraisal. \textit{Project Appraisal}, 9(1), 3-18.
+        \item StataCorp (2025). \textit{Stata Statistical Software: Release 19}. College Station, TX : StataCorp LLC.
+        \item Vose, D. (2008). \textit{Risk analysis: A quantitative guide} (3e éd.). Chichester : Wiley.
+    \end{enumerate}
+\end{frame}
+
+\end{document}

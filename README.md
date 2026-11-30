@@ -1,0 +1,15 @@
+# Outils d'analyse quantitative en économie agricole
+
+Série de présentations et de vidéos de **Kossi Nevame AGBENU**, spécialiste en agronomie, économie et data science (Lomé, Togo).
+
+- ORCID : [0009-0008-9729-619X](https://orcid.org/0009-0008-9729-619X)
+- LinkedIn : [kossi-nevame-agbenu](https://www.linkedin.com/in/kossi-nevame-agbenu)
+- Contact : agbeknekoss@gmail.com
+
+## Séries disponibles
+
+| N° | Thème | Dossier |
+|----|-------|---------|
+| 14 | Analyse de sensibilité et simulation de Monte Carlo dans l'étude de faisabilité des projets : modélisation du risque sous STATA (cas pratique au Togo : unité de transformation de l'ananas en jus) | [`serie14/`](serie14/) |
+
+> Les données des cas pratiques sont simulées à des fins pédagogiques et doivent être actualisées par des études de terrain avant toute décision.
