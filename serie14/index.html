@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 14 : sensibilité et Monte Carlo sous STATA</title>
+<meta name="description" content="Vidéo explicative : analyse de sensibilité et simulation de Monte Carlo dans l'étude de faisabilité, cas d'une unité de jus d'ananas au Togo, formules et code STATA.">
+<style>
+  :root { --navy:#1B2A63; --lime:#A6CE39; --ink:#1F2937; --grey:#6B7280; --bg:#F5F7FB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:20px 16px; border-bottom:5px solid var(--lime); }
+  header p { margin:0; color:var(--lime); font-weight:700; font-size:14px; }
+  header h1 { margin:6px 0 0; font-size:clamp(20px,3.2vw,30px); line-height:1.25; }
+  main { max-width:1000px; margin:0 auto; padding:20px 16px 40px; }
+  video { width:100%; border-radius:10px; background:#000; box-shadow:0 6px 24px rgba(0,0,0,.15); }
+  .meta { color:var(--grey); font-size:14px; margin:10px 0 20px; }
+  ol { line-height:1.6; padding-left:22px; }
+  a { color:var(--navy); font-weight:600; }
+  footer { font-size:13px; color:var(--grey); border-top:1px solid #E5E7EB; padding-top:14px; margin-top:28px; }
+</style>
+</head>
+<body>
+<header>
+  <p>[Série-Outils d'analyse N°14] · Outils d'analyse quantitative en économie agricole</p>
+  <h1>Analyse de sensibilité et simulation de Monte Carlo : formules et code STATA</h1>
+</header>
+<main>
+  <video controls preload="metadata" playsinline>
+    <source src="Serie14_video_Monte_Carlo.mp4" type="video/mp4">
+    Votre navigateur ne lit pas la vidéo : <a href="Serie14_video_Monte_Carlo.mp4">ouvrir le fichier</a>.
+  </video>
+  <p class="meta">10 min 20 s · voix off en français · cas pratique au Togo : unité de transformation de l'ananas en jus</p>
+  <h2>Au programme</h2>
+  <ol>
+    <li>Le cas de base et ses limites</li>
+    <li>Le modèle de flux de trésorerie et ses équations</li>
+    <li>Le code Mata : flux, VAN et TRI par bissection</li>
+    <li>Sensibilité déterministe : tornade et valeurs de basculement</li>
+    <li>Les lois normale, triangulaire, uniforme et log-normale</li>
+    <li>Méthode de l'inverse et copule gaussienne</li>
+    <li>Code STATA des tirages, boucle de simulation et graphiques</li>
+    <li>Indicateurs de risque, sensibilité globale et mesures d'atténuation</li>
+  </ol>
+  <p>Présentation, do-file STATA et texte de la voix off : <a href="https://github.com/Ricard228/serie-outils-analyse/tree/main/serie14">dossier de la série sur GitHub</a>.</p>
+  <footer>
+    Kossi Nevame AGBENU · <a href="https://orcid.org/0009-0008-9729-619X">ORCID</a> ·
+    <a href="https://www.linkedin.com/in/kossi-nevame-agbenu">LinkedIn</a> · agbeknekoss@gmail.com<br>
+    Données simulées à des fins pédagogiques.
+  </footer>
+</main>
+</body>
+</html>
