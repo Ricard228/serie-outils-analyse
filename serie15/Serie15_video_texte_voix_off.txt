@@ -1,0 +1,111 @@
+[Série-Outils d'analyse N°15] Analyse intégrée des risques des exploitations agricoles et modélisation décisionnelle sous incertitude
+Texte de la voix off de la vidéo explicative (personnages : Afi, analyste ; Kodjo, producteur)
+
+1. Introduction (00:00)
+Bonjour ! Je suis Afi, analyste en économie agricole.
+Bienvenue dans la série quinze des outils d'analyse quantitative en économie agricole.
+Aujourd'hui, nous menons une analyse intégrée des risques d'une exploitation agricole, et nous construisons un modèle de décision sous incertitude, avec les formules et le code STATA.
+Le cas pratique est togolais : une exploitation de dix hectares de maïs et de soja dans la région des Plateaux.
+
+2. Le problème de Kodjo (00:27)
+Voici Kodjo, producteur dans la région des Plateaux.
+Il cultive six hectares de maïs et quatre hectares de soja, et il veut investir cinq millions de francs C F A sur dix ans.
+Avec ses coûts actuels, les charges moyennes atteignent six virgule six millions par an, alors que le produit moyen n'est que de cinq virgule six millions.
+Rendements, prix, coût des engrais et pertes après récolte sont incertains, et ils évoluent ensemble.
+Les questions de Kodjo sont donc : quels risques menacent mon exploitation, quelle est la probabilité de gagner de l'argent, et que dois-je changer ?
+
+3. Vision systémique (01:02)
+Commençons par une vision systémique de l'exploitation.
+L'exploitation est reliée au climat, au sol, aux intrants, au crédit, aux coopératives, au transport et au marché.
+Certaines relations forment des boucles de renforcement : le crédit finance l'engrais, l'engrais augmente le rendement, le rendement augmente le revenu, et le revenu permet de rembourser le crédit.
+D'autres forment des boucles d'équilibrage : quand toute la région produit beaucoup, l'offre augmente, le prix baisse et le revenu recule.
+Un choc climatique se propage donc le long de ces liens : il touche le rendement, puis le revenu, puis l'accès au crédit de la campagne suivante.
+
+4. Registre des risques (01:42)
+Deuxième étape : le registre des risques.
+Nous avons recensé quarante-deux risques, répartis en dix catégories et dix étapes de la chaîne de valeur.
+Pour chaque risque, la perte espérée est le produit de la probabilité annuelle par l'impact, et la criticité est le produit des classes de probabilité et d'impact, de un à vingt-cinq.
+La chenille légionnaire et la chute du prix du maïs à la récolte sont les plus critiques ; la sécheresse a l'impact le plus élevé.
+Au total, la perte espérée atteint un virgule sept million de francs par an ; les instruments d'atténuation la ramènent à un virgule un million, soit trente-cinq pour cent de moins.
+Ces probabilités et ces impacts sont des évaluations expertes indicatives, à actualiser avec des données de terrain.
+
+5. Modèle de flux (02:25)
+Troisième étape : le modèle de flux de trésorerie de l'exploitation.
+La recette de l'année t est la surface de maïs, multipliée par le rendement, le prix, la prime de warrantage et la part non perdue après récolte, plus la recette du soja.
+Les charges regroupent l'engrais, les semences, la main-d'œuvre et l'entretien du matériel.
+Le flux net est la recette moins les charges ; la valeur actuelle nette actualise ces flux, déduit l'investissement, le renouvellement du motoculteur en année cinq, et ajoute la valeur résiduelle du magasin.
+Le taux de rentabilité interne est le taux qui annule la valeur actuelle nette.
+
+6. Lois de probabilité et copule (03:03)
+Chaque variable incertaine reçoit une loi de probabilité.
+Les rendements suivent des lois triangulaires : un virgule huit, deux virgule sept et quatre virgule cinq tonnes par hectare pour le maïs, soit une moyenne de trois tonnes.
+Les prix suivent des lois normales : deux cent vingt mille francs la tonne pour le maïs, trois cent cinquante mille pour le soja.
+Le prix de l'engrais suit une loi log-normale de moyenne trois cent vingt-cinq mille francs ; on centre le logarithme en retranchant sigma carré sur deux.
+Les pertes après récolte suivent une loi bêta, et le taux d'actualisation une loi uniforme entre dix et quatorze pour cent.
+Enfin, une copule gaussienne impose une corrélation négative entre rendement et prix : quand la récolte est abondante, le prix local baisse.
+
+7. Code STATA : tirages (03:48)
+Passons au code STATA des tirages.
+On crée cent mille observations : dix mille simulations multipliées par dix années.
+La commande drawnorm tire cinq variables normales corrélées, selon la matrice de corrélation C.
+La fonction normal transforme chaque normale en uniforme, que l'on inverse pour obtenir la loi triangulaire : la formule change selon que l'uniforme est inférieure ou supérieure au point modal.
+Les prix sont obtenus directement à partir des normales, l'engrais par l'exponentielle, les semences par runiform et les pertes par rbeta.
+Le taux d'actualisation est tiré une seule fois par simulation, puis recopié sur les dix années.
+
+8. Code STATA et Mata : flux, VAN, TRI (04:28)
+Calculons maintenant les flux et la valeur actuelle nette.
+Les deux premières lignes calculent la recette et les charges de chaque année, pour le scénario de gestion intégrée des risques.
+La commande collapse additionne les flux actualisés par simulation : on obtient une valeur actuelle nette pour chacun des dix mille tirages.
+Le taux de rentabilité interne est calculé en Mata par bissection vectorisée, pour tous les tirages à la fois ; il reste manquant si les flux ne changent jamais de signe.
+Les indicateurs de risque viennent ensuite : summarize donne la moyenne et les percentiles, la valeur à risque est le cinquième percentile, et la valeur à risque conditionnelle est la moyenne des tirages situés sous ce seuil.
+
+9. Deux scénarios (05:09)
+Comparons deux scénarios.
+Dans la situation actuelle, l'engrais appliqué à pleine dose sur le soja et la main-d'œuvre manuelle absorbent toute la marge.
+Le scénario de gestion intégrée raisonne la dose d'engrais par culture, mécanise une partie des travaux, stocke le maïs en warrantage et réduit les pertes avec des sacs hermétiques.
+Il économise un virgule un million de francs d'engrais et zéro virgule sept million de main-d'œuvre, et gagne zéro virgule sept million de chiffre d'affaires sur le maïs.
+Le flux annuel passe ainsi de moins un million à plus un virgule quatre million de francs.
+
+10. Résultats des simulations (05:44)
+Lançons les dix mille simulations.
+Dans la situation actuelle, la valeur actuelle nette moyenne est de moins dix virgule huit millions de francs, et elle est négative dans tous les tirages.
+Avec la gestion intégrée des risques, la valeur actuelle nette moyenne devient positive : un virgule neuf million de francs.
+La probabilité de succès atteint quatre-vingt-trois pour cent, et la probabilité de perte tombe à dix-sept pour cent.
+Dans les cinq pour cent pires tirages, la perte moyenne, la valeur à risque conditionnelle, est limitée à deux millions de francs.
+
+11. Courbes cumulatives et rentabilité (06:17)
+Regardons maintenant les courbes cumulatives de risque.
+Pour chaque seuil, la courbe verte est au-dessous de la courbe rouge : la gestion intégrée domine la situation actuelle, quelle que soit l'aversion au risque du producteur.
+Le taux de rentabilité interne moyen atteint vingt virgule sept pour cent, contre un coût du capital de douze pour cent.
+Le retour sur investissement annuel est de vingt-huit pour cent, et le ratio bénéfices sur coûts dépasse un.
+Mais attention : dix pour cent des tirages donnent un taux de rentabilité inférieur à neuf virgule trois pour cent. Le risque résiduel reste réel.
+
+12. Sensibilité (06:52)
+Quelles variables expliquent ce risque ?
+La tornade fait varier chaque variable de plus ou moins vingt pour cent : le rendement et le prix du maïs dominent, suivis du coût des engrais et du soja.
+La valeur de basculement indique la variation qui annule la valeur actuelle nette : une baisse de huit virgule cinq pour cent du revenu du maïs suffit.
+La sensibilité globale confirme ce diagnostic : en régressant la valeur actuelle nette simulée sur les variables aléatoires, le maïs explique soixante-trois pour cent de la variance, et l'engrais dix-sept pour cent.
+Ces variables dominantes deviennent les indicateurs prioritaires du suivi-évaluation, avec leurs valeurs de basculement comme seuils d'alerte.
+
+13. Optimisation (07:33)
+Quel assolement choisir ?
+La programmation linéaire maximise la marge totale sous les contraintes de terre, de rotation, de sécurité alimentaire et de travail.
+La droite d'isoprofit se déplace jusqu'au sommet le plus éloigné : l'optimum est de cinq hectares de maïs et cinq hectares de soja.
+La marge passe de un virgule quarante-trois à un virgule cinquante-sept million de francs par an ; la contrainte de rotation a le prix dual le plus élevé.
+La frontière espérance-variance montre que chaque hectare transféré vers le soja augmente la marge espérée et réduit son écart-type.
+
+14. Analyse multicritère (08:09)
+Enfin, quelles stratégies de gestion des risques privilégier ?
+La méthode AHP attribue des poids aux critères à partir de comparaisons par paires : la réduction du risque reçoit trente-sept pour cent, et le ratio de cohérence est très inférieur à dix pour cent.
+La méthode TOPSIS classe ensuite les stratégies selon leur proximité relative à la solution idéale.
+Le warrantage arrive en tête, devant les contrats d'achat et la diversification maïs-soja ; l'assurance indicielle complète le dispositif contre la sécheresse.
+Kodjo dispose maintenant d'une stratégie complète, fondée sur des probabilités et non sur des moyennes.
+
+15. Conclusion (08:45)
+En résumé, l'analyse intégrée des risques transforme la décision.
+On ne demande plus seulement si l'exploitation est rentable, mais avec quelle probabilité, et avec quelle perte dans les mauvais scénarios.
+Pour les producteurs, les coopératives et les financeurs, il faut décider sur la probabilité de succès et la valeur à risque conditionnelle, autant que sur la moyenne.
+Pour le suivi-évaluation, il faut suivre le rendement et le prix du maïs et le prix des engrais, avec des seuils d'alerte.
+Merci de votre attention ! La présentation, l'infographie et le code STATA sont disponibles sur GitHub. Vos suggestions pour la série seize sont les bienvenues en commentaire.
+
+Hypothèses et données simulées à des fins pédagogiques, à actualiser par des données de terrain. Résultats calculés par une implémentation Python équivalente au code STATA (10 000 tirages).

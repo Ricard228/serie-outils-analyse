@@ -1,0 +1,873 @@
+\documentclass{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[french]{babel}
+\usetikzlibrary{arrows,arrows.meta,shapes,shapes.geometric,positioning,trees,calc}
+\usepackage{icomma}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{etoolbox}
+\usepackage{listings}
+\usepackage{multirow}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\pgfplotsset{every axis/.append style={/pgf/number format/use comma,/pgf/number format/1000 sep={\,},tick label style={font=\scriptsize},label style={font=\scriptsize},legend style={font=\tiny}}}
+
+\usetheme{Singapore}
+\usecolortheme{orchid}
+
+\definecolor{agricolor}{RGB}{76,153,0}
+\definecolor{eaucolor}{RGB}{0,102,204}
+\definecolor{terrecolor}{RGB}{153,102,51}
+\definecolor{alertcolor}{RGB}{204,51,0}
+\setbeamercolor{title}{fg=agricolor}
+\setbeamercolor{frametitle}{fg=agricolor}
+\setbeamerfont{section in head/foot}{size=\tiny}
+\setbeamerfont{frametitle}{size=\large}
+\newcommand{\serre}{\setlength\abovedisplayskip{3pt}\setlength\belowdisplayskip{3pt}\setlength\abovedisplayshortskip{1pt}\setlength\belowdisplayshortskip{1pt}}
+\appto\normalsize{\serre}\appto\small{\serre}\appto\footnotesize{\serre}\appto\scriptsize{\serre}
+\setbeamersize{text margin left=0.45cm, text margin right=0.45cm}
+\addtobeamertemplate{block begin}{\setlength{\parskip}{0pt}}{}
+\setlength{\leftmargini}{1.1em}
+\tikzset{gbox/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!10, thick, text width=2.15cm, align=center, font=\tiny, minimum height=0.95cm}}
+\tikzset{gflow/.style={rectangle, rounded corners=2pt, draw=#1, fill=#1!10, thick, text width=3.6cm, align=center, font=\tiny, minimum height=0.6cm}}
+\tikzset{gexc/.style={rectangle, rounded corners=2pt, draw=alertcolor, fill=alertcolor!8, thick, text width=3.0cm, align=left, font=\tiny, minimum height=0.6cm}}
+
+\tikzset{troot/.style={rectangle,rounded corners=2pt,draw=terrecolor,fill=terrecolor!12,thick,font=\tiny,align=center,minimum height=0.5cm}}
+\tikzset{tnest/.style={rectangle,rounded corners=2pt,draw=#1,fill=#1!12,thick,font=\tiny,align=center,text width=1.55cm,minimum height=0.55cm}}
+\tikzset{topt/.style={rectangle,draw=#1,fill=white,font=\fontsize{4.8}{5.4}\selectfont,align=center,text width=1.08cm,minimum height=0.62cm}}
+\title{\textnormal{\tiny[Série-Outils d'analyse N°15]} \\ OUTILS D'ANALYSE QUANTITATIVE EN ECONOMIE AGRICOLE\\Analyse intégrée des risques des exploitations agricoles et modélisation décisionnelle sous incertitude : application sous STATA}
+\subtitle{\textnormal{\scriptsize Approche systémique, probabiliste et économique : registre et matrice des risques, simulation de Monte Carlo, VaR et CVaR, optimisation linéaire, frontière espérance-variance et analyse multicritère. Cas pratique au Togo : exploitation maïs-soja de 10 hectares dans la région des Plateaux}}
+
+\author{Kossi Nevame AGBENU\\Spécialiste en Agronomie, Économie et Data Science}
+\date{3 décembre 2026}
+\institute{Consultant en Agrobusiness et Politique agricole\\(agbeknekoss@gmail.com)}
+
+\tikzset{blk/.style={rectangle,rounded corners=2pt,draw=#1,fill=#1!12,thick,font=\tiny,align=center}}
+\tikzset{stp/.style={rectangle,rounded corners=2pt,draw=#1,fill=#1!12,thick,font=\tiny,align=center,text width=1.75cm,minimum height=1.05cm}}
+\newcommand{\simnote}{\par\vspace{1pt}{\centering\fontsize{5}{6}\selectfont\textcolor{alertcolor}{Hypothèses et données simulées à des fins pédagogiques (10\,000 itérations) ; prix, coûts, probabilités et impacts à actualiser par des données de terrain avant toute décision.}\par}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\begin{document}
+
+\begin{frame}[shrink=1]
+    \titlepage
+\end{frame}
+
+\begin{frame}
+    \frametitle{Plan de la Présentation}
+    \small
+    \tableofcontents
+\end{frame}
+
+%=====================================================================
+\section[Introduction]{Introduction : l'exploitation agricole face à l'incertitude}
+%=====================================================================
+
+\begin{frame}[shrink=10]
+    \frametitle{Contexte et Problématique}
+    \footnotesize
+    \begin{itemize}
+        \item \textbf{Constat} : dans la région des Plateaux au Togo, les exploitations familiales associent souvent le maïs (aliment de base, marché local) et le soja (culture de rente, débouchés d'exportation et de transformation). Leur revenu dépend simultanément du climat, des ravageurs, des prix des intrants et des produits, de l'accès au crédit et au marché
+        \item \textbf{Problème} : l'analyse classique évalue l'exploitation sur des valeurs moyennes, risque par risque. Or les risques sont \textbf{multiples, corrélés et propagés} le long de la chaîne de valeur : une sécheresse réduit le rendement, mais aussi la capacité de remboursement du crédit et donc l'accès aux engrais de la campagne suivante
+        \item \textbf{Questions} :
+        \begin{itemize}
+            \item Quels risques menacent le plus l'exploitation, et où se situent-ils dans la chaîne de valeur ?
+            \item Quelle est la probabilité que l'investissement soit rentable, et quelle perte peut survenir dans les mauvais scénarios ?
+            \item Quel assolement et quelles stratégies de gestion des risques retenir ?
+        \end{itemize}
+        \item \textbf{Démarche} : registre et matrice des risques, puis modèle de flux de trésorerie simulé par Monte Carlo (10\,000 tirages sur 10 ans), indicateurs de risque (VaR, CVaR), sensibilité, optimisation (programmation linéaire, frontière espérance-variance) et analyse multicritère (AHP, TOPSIS), sous STATA
+    \end{itemize}
+    \begin{alertblock}{Message central}
+        \scriptsize Gérer le risque ne consiste pas à prévoir l'avenir, mais à connaître la distribution des résultats possibles et à choisir les décisions qui améliorent cette distribution : moyenne plus élevée, probabilité de perte plus faible, pertes extrêmes plus limitées
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Diagramme 1 : modèle logique de l'analyse intégrée des risques}
+    \centering
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tikzpicture}[>=Stealth]
+        \node[blk=gray, text width=2.0cm, minimum height=1.9cm] (a) at (0,0) {\textbf{1. Identification}\\[2pt]42 risques, 10 catégories, 10 étapes de la chaîne};
+        \node[blk=eaucolor, text width=2.0cm, minimum height=1.9cm] (b) at (2.6,0) {\textbf{2. Quantification}\\[2pt]probabilité, impact, perte espérée, criticité};
+        \node[blk=eaucolor, text width=2.0cm, minimum height=1.9cm] (c) at (5.2,0) {\textbf{3. Analyse statistique}\\[2pt]lois, corrélations, économétrie};
+        \node[blk=eaucolor, text width=2.0cm, minimum height=1.9cm] (d) at (7.8,0) {\textbf{4. Monte Carlo}\\[2pt]VAN, TRI, VaR, CVaR, probabilité de perte};
+        \node[blk=terrecolor, text width=2.0cm, minimum height=1.9cm] (e) at (10.4,0) {\textbf{5. Optimisation}\\[2pt]PL, espérance-variance, AHP, TOPSIS};
+        \node[blk=agricolor, text width=2.0cm, minimum height=1.9cm] (f) at (13.0,0) {\textbf{6. Choix stratégique}\\[2pt]assolement et instruments de gestion};
+        \foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} {\draw[->,thick] (\x) -- (\y);}
+        \node[blk=agricolor, text width=2.0cm] (g) at (13.0,-2.5) {\textbf{7. Mise en œuvre}\\warrantage, intrants, contrats};
+        \node[blk=agricolor, text width=2.0cm] (h) at (10.4,-2.5) {\textbf{8. Suivi-évaluation}\\indicateurs et seuils d'alerte};
+        \node[blk=agricolor, text width=2.0cm] (i) at (7.8,-2.5) {\textbf{9. Adaptation}\\révision des hypothèses};
+        \node[blk=alertcolor, text width=2.0cm] (j) at (5.2,-2.5) {\textbf{10. Résilience}\\absorber, s'adapter, se transformer};
+        \node[blk=alertcolor, text width=2.0cm] (k) at (2.6,-2.5) {\textbf{11. Valeur durable}\\revenu, sols, sécurité alimentaire};
+        \draw[->,thick] (f) -- (g); \foreach \x/\y in {g/h,h/i,i/j,j/k} {\draw[->,thick] (\x) -- (\y);}
+        \draw[->,thick,dashed,alertcolor] (i.north) -- node[right,font=\tiny,text=alertcolor]{boucle d'apprentissage} (d.south);
+    \end{tikzpicture}
+    \end{adjustbox}
+
+    \vspace{0.15cm}
+    \scriptsize\begin{itemize}
+        \item Les étapes 1 à 6 relèvent de l'analyse \textit{ex ante} ; les étapes 7 à 11 de la gestion \textit{in itinere} et \textit{ex post}
+        \item Chaque variable dominante identifiée par la simulation (rendement et prix du maïs, coût des engrais) devient un indicateur du dispositif de suivi-évaluation, et sa valeur de basculement devient un seuil d'alerte
+    \end{itemize}
+\end{frame}
+
+%=====================================================================
+\section[Théorie]{Cadre théorique : risque, utilité et outils de décision}
+%=====================================================================
+
+\begin{frame}[shrink=8]
+    \frametitle{Risque, incertitude et préférences du décideur}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Risque et incertitude (Knight, 1921)}
+                \scriptsize
+                \begin{itemize}
+                    \item \textbf{Risque} : les états possibles et leurs probabilités sont connus ou estimables (rendements historiques, séries de prix)
+                    \item \textbf{Incertitude} : les probabilités ne sont pas connues ; elles sont alors subjectives (avis d'experts) ou remplacées par des critères robustes (minimax)
+                    \item En pratique agricole, on combine données et jugement d'experts pour construire des lois de probabilité « raisonnables » (Hardaker et al., 2015)
+                \end{itemize}
+            \end{block}
+            \begin{exampleblock}{Perte espérée et criticité}
+                \scriptsize
+                $EL_i=p_i\times I_i$ ; criticité $C_i=c^P_i\times c^I_i\in\{1,\dots,25\}$ avec $c^P,c^I$ les classes (1 à 5) de probabilité et d'impact
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Utilité espérée (Von Neumann et Morgenstern, 1944)}
+                \scriptsize
+                Le décideur choisit l'action $a$ qui maximise
+                \[
+                EU(a)=\sum_s \pi_s\,U\big(W_s(a)\big)
+                \]
+                Avec une utilité CARA $U(W)=-e^{-aW}$ et $W\sim\mathcal N(\mu,\sigma^2)$ :
+                \[
+                EC=\mu-\tfrac{a}{2}\sigma^2,\qquad \text{prime de risque}=\tfrac{a}{2}\sigma^2
+                \]
+                Un producteur averse au risque ($a>0$) accepte une moyenne plus faible si la variance baisse : c'est le fondement de la frontière espérance-variance de Markowitz (1952)
+            \end{alertblock}
+            \begin{block}{Mesures de risque de queue}
+                \scriptsize
+                $VaR_{\alpha}=Q_\alpha(VAN)$ ; $CVaR_\alpha=E[VAN\mid VAN\le Q_\alpha]$ (Rockafellar et Uryasev, 2000), ici avec $\alpha=5~\%$ ; perte maximale probable $PMP=Q_{1\%}$
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=16]
+    \frametitle{Modèles de décision sous incertitude}
+    \centering
+    \begin{adjustbox}{max width=\textwidth}
+    \scriptsize
+    \begin{tabular}{L{2.6cm}L{5.2cm}L{3.9cm}}
+        \toprule
+        \textbf{Modèle} & \textbf{Formulation} & \textbf{Usage dans l'exploitation} \\
+        \midrule
+        Programmation linéaire & $\max Z=\sum_i (P_iY_i-C_i)X_i$ s.c. $AX\le b$, $X\ge0$ & Assolement optimal sous contraintes de terre, travail, rotation \\
+        Programmation stochastique & $\max_x E_\xi[\pi(x,\xi)]$ s.c. $Ax\le b$ & Décision avant la réalisation du climat et des prix \\
+        Programmation dynamique & $V_t(s)=\max_a\{R(s,a)+\beta E[V_{t+1}(s')]\}$ & Stockage, vente différée, renouvellement du matériel \\
+        Optimisation robuste & $\min_x\max_{\xi\in\mathcal U}L(x,\xi)$ & Protection contre le pire scénario plausible \\
+        Espérance-variance & $\min_w w'\Sigma w$ s.c. $w'\mu\ge\mu^*$, $w'\mathbf 1=1$ & Diversification maïs-soja \\
+        Multi-objectifs & $\max_x\,(f_1,\dots,f_k)$, ensemble de Pareto & Productivité, profit, résilience, durabilité \\
+        AMC & AHP : $Aw=\lambda_{\max}w$, $RC=\frac{(\lambda_{\max}-n)/(n-1)}{IA}$ ; TOPSIS : $C_i^*=\frac{d_i^-}{d_i^++d_i^-}$ ; ELECTRE, PROMETHEE & Classement des stratégies de gestion des risques \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+
+    \vspace{0.15cm}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Économétrie et science des données}
+                \scriptsize Estimer les lois et les relations : MCO, panel à effets fixes ou aléatoires (rendements), logit, probit et tobit (adoption d'assurance ou d'engrais), VAR et VECM (transmission des prix), forêts aléatoires, XGBoost et réseaux de neurones (prévision des rendements et des prix, alerte précoce)
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Articulation}
+                \scriptsize L'économétrie fournit les lois et les corrélations ; la simulation produit les distributions de résultats ; l'optimisation et l'AMC transforment ces distributions en décisions (Hazell et Norton, 1986)
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=6]
+    \frametitle{Simulation de Monte Carlo du compte d'exploitation}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Modèle de flux (année $t$, simulation $n$)}
+                \scriptsize
+                \[
+                \begin{aligned}
+                R_t&=a_m Y^m_t P^m_t(1+\delta)(1-\ell_t)+a_s Y^s_t P^s_t\\
+                C_t&=(a_m+\kappa a_s)E_t+(a_m s_m+a_s s_s)\,u_t\\
+                &\quad+(a_m+a_s)w+F\\
+                CF_t&=R_t-C_t\\
+                VAN&=-I_0+\sum_{t=1}^{10}\frac{CF_t-K_t+VR_t}{(1+r)^t}
+                \end{aligned}
+                \]
+                $\delta$ : prime de prix du warrantage ; $\ell_t$ : pertes post-récolte ; $\kappa$ : part de la dose d'engrais appliquée au soja ; $K_t$ : renouvellement du matériel ; $VR$ : valeur résiduelle
+            \end{block}
+            \begin{exampleblock}{Copule gaussienne}
+                \scriptsize $Z=L\varepsilon$, $LL'=C$ (Cholesky), $\mathrm{corr}(Y^m,P^m)=-0{,}3$, $\mathrm{corr}(Y^s,P^s)=-0{,}2$ (effet d'offre local), puis $X_k=F_k^{-1}(\Phi(Z_k))$ ; tirages annuels indépendants
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lll}
+                \toprule
+                \textbf{Variable} & \textbf{Loi} & \textbf{Paramètres} \\
+                \midrule
+                Rendement maïs (t/ha) & Triangulaire & (1,8 ; 2,7 ; 4,5) \\
+                Rendement soja (t/ha) & Triangulaire & (1,0 ; 1,3 ; 2,2) \\
+                Prix maïs (FCFA/t) & Normale & (220\,000 ; 30\,000) \\
+                Prix soja (FCFA/t) & Normale & (350\,000 ; 40\,000) \\
+                Engrais (FCFA/ha) & Log-normale & moyenne 325\,000, CV 20~\% \\
+                Coût des semences & Uniforme & $\pm$10~\% \\
+                Pertes post-récolte & Bêta & (2 ; 18) ou (2 ; 38) \\
+                Taux d'actualisation & Uniforme & (10~\% ; 14~\%) \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+            \vspace{2pt}
+            \begin{alertblock}{Inverse de la loi triangulaire}
+                \scriptsize $F_c=\frac{c-a}{b-a}$ ; si $U<F_c$, $X=a+\sqrt{U(b-a)(c-a)}$, sinon $X=b-\sqrt{(1-U)(b-a)(b-c)}$. Moyennes : $(a+b+c)/3=3{,}0$ et $1{,}5$~t/ha
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%=====================================================================
+\section[Cas pratique]{Cas pratique : exploitation maïs-soja de 10 ha (Plateaux)}
+%=====================================================================
+
+\begin{frame}[shrink=6]
+    \frametitle{Hypothèses : situation actuelle et scénario de gestion intégrée des risques}
+    \centering
+    \begin{adjustbox}{max width=\textwidth}
+    \scriptsize
+    \begin{tabular}{L{3.4cm}L{3.6cm}L{4.6cm}}
+        \toprule
+        \textbf{Poste} & \textbf{Situation actuelle (données de l'énoncé)} & \textbf{Gestion intégrée des risques} \\
+        \midrule
+        Assolement & 6 ha maïs + 4 ha soja & identique (optimisé ensuite par PL) \\
+        Engrais (FCFA/ha) & 325\,000 sur maïs et soja & 325\,000 sur maïs ; 50\,000 sur soja (phosphate et inoculum) \\
+        Semences (FCFA/ha) & 120\,000 & maïs 120\,000 ; soja 60\,000 (semences certifiées recyclées) \\
+        Main-d'œuvre (FCFA/ha) & 220\,000 & 150\,000 (motoculteur) ; entretien et carburant 350\,000/an \\
+        Commercialisation du maïs & vente à la récolte & warrantage : prix $+14~\%$ \\
+        Pertes post-récolte du maïs & Bêta (2 ; 18), moyenne 10~\% & Bêta (2 ; 38), moyenne 5~\% (sacs hermétiques) \\
+        Investissement initial & 5\,000\,000 FCFA & 5\,000\,000 : motoculteur 2,5~M (renouvelé en année 5) et magasin 2,5~M (valeur résiduelle 1,25~M) \\
+        Horizon, actualisation & 10 ans ; 12~\% & identiques ; $r\sim U(10~\%;14~\%)$ dans la simulation \\
+        \bottomrule
+    \end{tabular}
+    \end{adjustbox}
+    \simnote
+    \vspace{3pt}
+    \begin{alertblock}{Pourquoi deux scénarios ?}
+        \scriptsize Avec les données de l'énoncé, les charges moyennes simulées (6,65~M~FCFA/an) dépassent le produit moyen simulé (5,63~M~FCFA/an) : la situation actuelle détruit de la valeur dans tous les tirages. Le scénario de gestion intégrée, documenté poste par poste, montre ce qu'il faut changer pour rendre l'exploitation viable. Les ordres de grandeur visés (probabilité de succès proche de 84~\%, TRI proche de 19~\%) sont approchés par le calcul (83,2~\% et 20,7~\%) et non posés \textit{a priori}
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[shrink=4]
+    \frametitle{Registre des risques : matrice probabilité $\times$ impact et pertes espérées}
+    \centering
+    \includegraphics[height=3.55cm]{fig/f_registre.pdf}
+    \simnote
+    \vspace{2pt}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{adjustbox}{max width=\linewidth}
+            \fontsize{5}{5.6}\selectfont
+            \begin{tabular}{rlrrr}
+                \toprule
+                \textbf{n°} & \textbf{Risque} & \textbf{$p$} & \textbf{Impact (FCFA)} & \textbf{$C$} \\
+                \midrule
+                1 & Chenille légionnaire d'automne & 0,40 & 383\,340 & 16 \\
+                2 & Chute du prix du maïs à la récolte & 0,40 & 383\,340 & 16 \\
+                3 & Sécheresse en cours de cycle & 0,25 & 958\,350 & 15 \\
+                4 & Hausse du prix des engrais & 0,35 & 223\,615 & 12 \\
+                5 & Rupture de contrat (acheteur de soja) & 0,15 & 351\,395 & 12 \\
+                6 & Insuffisance de stockage & 0,25 & 159\,725 & 9 \\
+                7 & Défaut de remboursement du crédit & 0,12 & 319\,450 & 8 \\
+                8 & Maladies du petit bétail & 0,10 & 95\,835 & 4 \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \begin{block}{Lecture}
+                \scriptsize Perte espérée totale : \textbf{1,74~M~FCFA/an}, soit 27~\% du produit brut du scénario de gestion (6,39~M). L'étape de production concentre 0,84~M ; les risques climatiques dominent (0,39~M). Les instruments d'atténuation la ramènent à 1,13~M (\textbf{$-35$~\%})
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=4]
+    \frametitle{Diagramme 2 : propagation des risques le long de la chaîne de valeur}
+    \centering
+    \begin{adjustbox}{max width=\textwidth}
+    \begin{tikzpicture}[>=Stealth]
+        \foreach \n/\lab/\el/\x/\c in {1/Approvi-\\sionnement/242/0/terrecolor, 2/Production/843/1.55/alertcolor, 3/Récolte/48/3.1/agricolor, 4/Post-\\récolte/45/4.65/agricolor, 5/Stockage/45/6.2/agricolor, 6/Transfor-\\mation/10/7.75/agricolor, 7/Transport/62/9.3/agricolor, 8/Distribution/120/10.85/terrecolor, 9/Commercia-\\lisation/281/12.4/alertcolor, 10/Consom-\\mation/43/13.95/agricolor}
+        {\node[blk=\c, text width=1.25cm, minimum height=1.25cm] (s\n) at (\x,0) {\textbf{\lab}\\[1pt]\el~k};}
+        \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,9} {\draw[->,thick] (s\i) -- (s\j);}
+        \node[blk=eaucolor, text width=2.6cm] (cl) at (1.55,2.1) {\textbf{Climat}\\sécheresse, pluies irrégulières};
+        \node[blk=eaucolor, text width=2.6cm] (bi) at (4.65,2.1) {\textbf{Biologiques}\\chenille légionnaire, ravageurs des stocks};
+        \node[blk=eaucolor, text width=2.6cm] (ma) at (11.6,2.1) {\textbf{Marché}\\chute des prix, rupture de contrat};
+        \node[blk=eaucolor, text width=2.6cm] (fi) at (8.0,2.1) {\textbf{Finance}\\liquidité à la soudure, crédit};
+        \draw[->,thick,alertcolor,dashed] (cl) -- (s2); \draw[->,thick,alertcolor,dashed] (bi) -- (s2); \draw[->,thick,alertcolor,dashed] (bi) -- (s5);
+        \draw[->,thick,alertcolor,dashed] (ma) -- (s9); \draw[->,thick,alertcolor,dashed] (ma) -- (s8); \draw[->,thick,alertcolor,dashed] (fi) -- (s1);
+        \draw[->,thick,eaucolor] (s9.south) to[bend left=18] node[below,font=\tiny,text=eaucolor]{revenu $\downarrow$ $\Rightarrow$ remboursement $\downarrow$ $\Rightarrow$ crédit et engrais $\downarrow$ (boucle de renforcement)} (s1.south);
+    \end{tikzpicture}
+    \end{adjustbox}
+    \simnote
+    \vspace{3pt}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Lecture}
+                \scriptsize Les pertes espérées (k~FCFA/an) se concentrent en amont (approvisionnement en engrais), à la production et à la commercialisation. Les étapes intermédiaires pèsent peu, mais transmettent les chocs : une perte au stockage réduit le volume commercialisé et le revenu
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Implication}
+                \scriptsize Trois points de levier : l'accès aux intrants (achats groupés, fumure organique), la protection de la culture (lutte intégrée, variétés précoces) et la mise en marché (warrantage, contrats). Le warrantage agit à la fois sur le prix, les pertes et la liquidité
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=4]
+    \frametitle{Résultats déterministes et composition du compte d'exploitation}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{fig/f_flux.pdf}
+            \simnote
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lrr}
+                \toprule
+                \textbf{Valeurs moyennes des lois} & \textbf{Actuelle} & \textbf{Gestion} \\
+                \midrule
+                Produit brut (M FCFA/an) & 5,66 & 6,39 \\
+                Charges (M FCFA/an) & 6,65 & 4,96 \\
+                Flux d'exploitation (M FCFA/an) & $-0{,}99$ & 1,43 \\
+                VAN à 12~\% (M FCFA) & $-10{,}57$ & 2,06 \\
+                TRI & non défini & 21,1~\% \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+            \vspace{2pt}
+            \begin{alertblock}{Lecture}
+                \scriptsize Dans la situation actuelle, l'engrais appliqué à pleine dose sur le soja (1,30~M) et la main-d'œuvre manuelle (2,20~M) absorbent la marge. Le scénario de gestion économise 1,10~M d'engrais, 0,70~M de main-d'œuvre et 0,24~M de semences, et gagne 0,72~M de chiffre d'affaires sur le maïs (warrantage et pertes réduites)
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%=====================================================================
+\section[Monte Carlo]{Résultats de la simulation et sensibilité}
+%=====================================================================
+
+\begin{frame}[shrink=4]
+    \frametitle{Distributions de la VAN : de la destruction certaine au risque maîtrisé}
+    \centering
+    \includegraphics[height=3.4cm]{fig/f_van.pdf}
+    \simnote
+    \vspace{2pt}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lrr}
+                \toprule
+                \textbf{Indicateur ($N=10\,000$)} & \textbf{Actuelle} & \textbf{Gestion} \\
+                \midrule
+                VAN moyenne (écart-type), M FCFA & $-10{,}76$ (2,01) & 1,87 (1,95) \\
+                $P(VAN>0)$ & 0,0~\% & 83,2~\% \\
+                $P_5$ / médiane / $P_{95}$ (M FCFA) & $-14{,}08$ / $-10{,}72$ / $-7{,}51$ & $-1{,}31$ / 1,85 / 5,09 \\
+                $CVaR_{5\%}$ / PMP ($P_1$), M FCFA & $-14{,}96$ / $-15{,}48$ & $-2{,}04$ / $-2{,}54$ \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Lecture}
+                \scriptsize La courbe de la gestion intégrée domine la situation actuelle au premier ordre : pour tout seuil $v$, $P(VAN\le v)$ est inférieure ou égale, et strictement inférieure sur l'essentiel du domaine. Le risque résiduel reste réel : une probabilité de perte de 16,8~\% et une perte moyenne de 2,04~M~FCFA dans les 5~\% pires tirages
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=4]
+    \frametitle{TRI, rentabilité et facteurs de la VAN}
+    \centering
+    \includegraphics[height=3.3cm]{fig/f_tri.pdf}
+    \simnote
+    \vspace{2pt}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lrr}
+                \toprule
+                \textbf{Indicateur (moyennes)} & \textbf{Actuelle} & \textbf{Gestion} \\
+                \midrule
+                TRI (médiane) & non défini$^a$ & 20,7~\% (20,1~\%) \\
+                ROI (flux annuel / $I_0$) & $-20{,}3$~\% & 27,9~\% \\
+                BCR & 0,75 & 1,06 \\
+                Bénéfice net (M FCFA/an) & $-1{,}52$ & 0,77 \\
+                Années à flux négatif & 83,2~\% & 8,2~\% \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            {\fontsize{5}{6}\selectfont $^a$ pas de racine de la VAN dans $[-90~\%\,;\,200~\%]$ dans 85,2~\% des tirages. BCR : VA des recettes / VA (charges + investissements $-$ valeur résiduelle). Bénéfice net : flux moyen $-$ amortissements\par}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Lecture}
+                \scriptsize Le TRI dépasse 12~\% dans 82,9~\% des tirages (et le taux d'actualisation tiré dans 83,2~\%) ; son intervalle $P_{10}$-$P_{90}$ va de 9,3~\% à 32,6~\%. Le nuage montre que le rendement moyen du maïs explique l'essentiel de la VAN ; à rendement donné, un prix bas (couleur sombre) fait basculer la VAN sous zéro
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=4]
+    \frametitle{Sensibilité déterministe : tornade, araignée et valeurs de basculement}
+    \centering
+    \includegraphics[height=3.4cm]{fig/f_tornado.pdf}
+    \simnote
+    \vspace{2pt}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lr}
+                \toprule
+                \textbf{Variable (scénario de gestion)} & \textbf{Valeur de basculement} \\
+                \midrule
+                Rendement ou prix du maïs & $-8{,}5$~\% \\
+                Coût des engrais & $+16{,}9$~\% \\
+                Rendement ou prix du soja & $-17{,}3$~\% \\
+                Coût de la main-d'œuvre & $+24{,}3$~\% \\
+                Investissement initial & $+41{,}1$~\% \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{alertblock}{Lecture}
+                \scriptsize Le rendement et le prix du maïs entrent de façon multiplicative dans le produit : une variation de $\pm$20~\% de l'un ou de l'autre a le même effet. Une baisse de 8,5~\% suffit à annuler la VAN : la marge de sécurité est étroite, d'où l'intérêt du warrantage et de la protection de la culture
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=4]
+    \frametitle{Sensibilité globale : d'où vient la variance de la VAN ?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lrr}
+                \toprule
+                \textbf{Variable (moyenne sur 10 ans)} & \textbf{CRS} & \textbf{Part de variance} \\
+                \midrule
+                Rendement maïs & 0,76 & \multirow{2}{*}{63,2~\%} \\
+                Prix maïs & 0,57 & \\
+                Coût des engrais & $-0{,}41$ & 16,8~\% \\
+                Rendement soja & 0,34 & \multirow{2}{*}{13,8~\%} \\
+                Prix soja & 0,23 & \\
+                Taux d'actualisation & $-0{,}17$ & 3,0~\% \\
+                Pertes post-récolte & $-0{,}14$ & 2,0~\% \\
+                Coût des semences & $-0{,}05$ & 0,3~\% \\
+                \midrule
+                $R^2$ de la métamodélisation & \multicolumn{2}{r}{0,984} \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+            {\fontsize{5}{6}\selectfont CRS : coefficient de régression standardisé. Parts calculées sur les termes linéaires, groupées pour les paires rendement-prix corrélées\par}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Méthode}
+                \scriptsize On régresse la VAN simulée sur les moyennes décennales des variables aléatoires. Le métamodèle linéaire explique 98,4~\% de la variance : les CRS et les parts de variance sont donc fiables. La corrélation négative rendement-prix impose de grouper les deux termes
+            \end{block}
+            \begin{alertblock}{Lecture}
+                \scriptsize Le maïs (rendement et prix) explique près des deux tiers de l'incertitude, l'engrais un sixième. La tornade et la sensibilité globale convergent : le revenu du maïs est la variable à protéger et à suivre en priorité
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%=====================================================================
+\section[Décision]{Optimisation et choix des stratégies de gestion des risques}
+%=====================================================================
+
+\begin{frame}[shrink=4]
+    \frametitle{Assolement optimal : programmation linéaire et frontière espérance-variance}
+    \centering
+    \includegraphics[height=3.3cm]{fig/f_lp.pdf}
+    \simnote
+    {\centering\fontsize{5}{6}\selectfont Avec 10~ha cultivés, moins de 4~ha de soja viole la contrainte de travail (points de gauche de la courbe (b) non admissibles). Marge espérée simulée de (5 ; 5) : 1,54~M, contre 1,57~M en valeurs moyennes (corrélation négative rendement-prix)\par}
+    \vspace{2pt}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Programme linéaire}
+                \scriptsize
+                $\max Z=119\,780\,x_m+265\,000\,x_s-350\,000$ (marges brutes après main-d'œuvre, en FCFA/ha, valeurs moyennes ; charges fixes déduites) s.c. $x_m+x_s\le10$ ; $x_s\le5$ (rotation) ; $x_m\ge4$ (autoconsommation) ; $60x_m+50x_s\le560$ jours. Optimum : \textbf{(5 ; 5)}, $Z=1{,}574$~M~FCFA contre 1,429~M pour (6 ; 4) ; prix duaux : terre 119\,780, rotation 145\,220 FCFA/ha
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Lecture}
+                \scriptsize Chaque hectare transféré du maïs vers le soja accroît la marge espérée et réduit son écart-type : le soja domine au sens de Markowitz dans la limite agronomique de la rotation. La contrainte de rotation, au prix dual le plus élevé, est la vraie limite.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=4]
+    \frametitle{Analyse multicritère des stratégies de gestion des risques (AHP et TOPSIS)}
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lr}
+                \toprule
+                \textbf{Critère (AHP)} & \textbf{Poids} \\
+                \midrule
+                Réduction du risque & 0,370 \\
+                Effet sur le revenu & 0,208 \\
+                Durabilité & 0,183 \\
+                Coût & 0,128 \\
+                Faisabilité & 0,110 \\
+                \midrule
+                $\lambda_{\max}$ ; $RC$ & 5,055 ; 0,012 \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+            \vspace{2pt}
+            {\fontsize{5}{6}\selectfont Matrice de comparaison par paires de Saaty (échelle 1-9) ; $RC=0{,}012<0{,}10$ : jugements cohérents ($IA=1{,}12$ pour $n=5$)\par}
+        \end{column}
+        \begin{column}{0.58\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lcccccr}
+                \toprule
+                \textbf{Stratégie} & \textbf{Risque} & \textbf{Coût} & \textbf{Revenu} & \textbf{Faisab.} & \textbf{Durab.} & \textbf{$C^*$} \\
+                \midrule
+                Warrantage et stockage & 7 & 6 & 8 & 7 & 7 & \textbf{0,576} \\
+                Contrats d'achat & 7 & 8 & 7 & 6 & 6 & 0,555 \\
+                Diversification maïs-soja & 6 & 8 & 6 & 9 & 8 & 0,535 \\
+                Irrigation d'appoint & 9 & 2 & 7 & 3 & 6 & 0,483 \\
+                Assurance indicielle & 8 & 4 & 5 & 6 & 6 & 0,446 \\
+                Mécanisation & 6 & 5 & 8 & 6 & 5 & 0,388 \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+            {\fontsize{5}{6}\selectfont Notes expertes de 1 à 10 (coût : note élevée = coût faible) ; TOPSIS sur la matrice normalisée pondérée par les poids AHP\par}
+        \end{column}
+    \end{columns}
+    \vspace{3pt}
+    \begin{alertblock}{Lecture}
+        \scriptsize Le warrantage arrive en tête car il agit simultanément sur le prix, les pertes et la liquidité. L'irrigation réduit le plus le risque mais son coût la pénalise ; l'assurance indicielle reste un complément pour le risque de sécheresse, non couvert par les autres instruments. Le classement est sensible aux poids : il doit être discuté avec les producteurs
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[shrink=6]
+    \frametitle{Tableau de bord et stratégie intégrée de gestion des risques}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{L{2.5cm}L{3.2cm}L{1.6cm}}
+                \toprule
+                \textbf{Risque dominant} & \textbf{Instrument} & \textbf{Type} \\
+                \midrule
+                Rendement du maïs (sécheresse, chenille) & variétés précoces, lutte intégrée, assurance indicielle & réduction, transfert \\
+                Prix du maïs à la récolte & warrantage, vente différée, contrats & réduction \\
+                Coût des engrais & dose ciblée, achats groupés, fumure organique & réduction \\
+                Pertes post-récolte & sacs hermétiques, magasin & réduction \\
+                Liquidité, crédit & épargne, échéancier adapté & atténuation \\
+                Variance du revenu & 5 ha de soja (rotation) & diversification \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \centering
+            \begin{adjustbox}{max width=\linewidth}
+            \scriptsize
+            \begin{tabular}{lr}
+                \toprule
+                \textbf{Indicateur clé (gestion)} & \textbf{Valeur} \\
+                \midrule
+                VAN moyenne & 1,87~M~FCFA \\
+                TRI moyen & 20,7~\% \\
+                ROI ; BCR & 27,9~\% ; 1,06 \\
+                Bénéfice net annuel & 0,77~M~FCFA \\
+                Résilience $=100\,P(VAN>0)$ & 83/100 \\
+                Probabilité de perte & 16,8~\% \\
+                Perte espérée du registre & 1,74 $\to$ 1,13~M \\
+                Empreinte (IPCC Tier 1) & 133~kg~CO$_2$e/t maïs \\
+                \bottomrule
+            \end{tabular}
+            \end{adjustbox}
+            \simnote
+            {\fontsize{5}{6}\selectfont Empreinte : N$_2$O direct uniquement ($EF_1=0{,}01$, PRG 273, AR6) et CO$_2$ de 100~kg d'urée ; 76~kg~N/ha sur le maïs (46 par l'urée, 30 par 200~kg de NPK 15-15-15 ; hypothèse), soit 399~kg~CO$_2$e/ha pour 3~t/ha de rendement brut\par}
+        \end{column}
+    \end{columns}
+    \vspace{3pt}
+    \begin{alertblock}{Lecture}
+        \scriptsize Aucun instrument ne couvre tous les risques : la stratégie combine réduction (pratiques, stockage), transfert (assurance), diversification (soja) et mise en marché organisée (coopérative, warrantage)
+    \end{alertblock}
+\end{frame}
+
+%=====================================================================
+\section[STATA]{Mise en \oe uvre sous STATA}
+%=====================================================================
+
+\begin{frame}[fragile]
+    \frametitle{Code STATA (1/3) : tirages corrélés et lois marginales}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+        \fontsize{4.7}{5.3}\selectfont
+        \begin{verbatim}
+clear all
+set seed 2026
+global N = 10000
+global T = 10
+set obs `=$N*$T'
+gen long sim = ceil(_n/$T)
+bysort sim: gen byte t = _n
+* copule gaussienne : corr(ym,pm)=-0.3 ; corr(ys,ps)=-0.2
+matrix C = (1,-0.3,0,0,0 \ -0.3,1,0,0,0 \  ///
+            0,0,1,-0.2,0 \ 0,0,-0.2,1,0 \ 0,0,0,0,1)
+drawnorm z1 z2 z3 z4 z5, corr(C)
+gen double u1 = normal(z1)
+gen double u3 = normal(z3)
+* triangulaire (1.8 ; 2.7 ; 4.5) par inversion, F(c)=1/3
+gen double ym = cond(u1 < (2.7-1.8)/(4.5-1.8),          ///
+                1.8 + sqrt(u1*(4.5-1.8)*(2.7-1.8)),      ///
+                4.5 - sqrt((1-u1)*(4.5-1.8)*(4.5-2.7)))
+* triangulaire (1.0 ; 1.3 ; 2.2), F(c)=0.25
+gen double ys = cond(u3 < (1.3-1.0)/(2.2-1.0),          ///
+                1.0 + sqrt(u3*(2.2-1.0)*(1.3-1.0)),      ///
+                2.2 - sqrt((1-u3)*(2.2-1.0)*(2.2-1.3)))
+gen double pm = 220000 + 30000*z2          // normale
+gen double ps = 350000 + 40000*z4          // normale
+gen double fe = exp(ln(325000) - 0.198^2/2 + 0.198*z5)
+gen double sm = runiform(0.9, 1.1)         // semences
+gen double loss = rbeta(2, 38)             // pertes
+bysort sim (t): gen double r = runiform(0.10,0.14) if t==1
+bysort sim (t): replace r = r[1]
+        \end{verbatim}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Logique}
+                \scriptsize Une observation par couple (simulation, année) : 100\,000 lignes. \texttt{drawnorm} produit des normales corrélées ; \texttt{normal()} les transforme en uniformes $U=\Phi(Z)$, que l'on inverse pour obtenir la loi triangulaire. La log-normale est centrée par $\mu=\ln m-\sigma^2/2$ pour que sa moyenne soit exactement 325\,000
+            \end{block}
+            \begin{alertblock}{Vérifications}
+                \scriptsize \texttt{summarize ym ys pm ps fe} : moyennes attendues 3,0 ; 1,5 ; 220\,000 ; 350\,000 ; 325\,000. \texttt{correlate ym pm} : environ $-0{,}30$ (Pearson ; la corrélation de rang vaut $\frac{6}{\pi}\arcsin(-0{,}15)\approx-0{,}29$)
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]
+    \frametitle{Code STATA (2/3) : flux, VAN, TRI et indicateurs de risque}
+    \begin{columns}[T]
+        \begin{column}{0.53\textwidth}
+        \fontsize{4.7}{5.3}\selectfont
+        \begin{verbatim}
+* scenario de gestion : prime 14 %, engrais soja 50 000
+gen double rev  = 6*ym*pm*1.14*(1-loss) + 4*ys*ps
+gen double cost = 6*fe + 4*fe*(50000/325000)          ///
+                + (6*120000 + 4*60000)*sm + 10*150000 + 350000
+gen double cf   = rev - cost
+gen double fl   = cf - 2500000*(t==5) + 1250000*(t==10)
+gen double dfl  = fl/(1+r)^t
+collapse (sum) pv=dfl (mean) cfm=cf ymb=ym pmb=pm      ///
+         ysb=ys psb=ps feb=fe smb=sm lossb=loss r, by(sim)
+gen double van = pv - 5000000
+gen double roi = cfm/5000000
+gen double bn  = cfm - 625000            // amortissements
+* indicateurs de risque
+summarize van, detail                    // moyenne, P1, P5
+local p5 = r(p5)
+summarize van if van <= `p5'             // CVaR 5 %
+count if van > 0                         // P(VAN>0) = r(N)/$N
+        \end{verbatim}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+        \fontsize{4.7}{5.3}\selectfont
+        \begin{verbatim}
+mata:
+real colvector tri_vec(real matrix F)
+{
+  real colvector lo, hi, m, flo, fm, ok, left
+  real rowvector tt
+  real scalar k
+  tt  = (0..cols(F)-1)
+  lo  = J(rows(F),1,-0.9) ; hi = J(rows(F),1,2)
+  flo = rowsum(F :* ((1:+lo):^(-tt)))
+  ok  = (flo :* rowsum(F :* ((1:+hi):^(-tt)))) :< 0
+  for (k=1; k<=80; k++) {
+    m    = (lo+hi)/2
+    fm   = rowsum(F :* ((1:+m):^(-tt)))
+    left = (flo :* fm) :<= 0
+    hi   = left:*m   + (1:-left):*hi
+    lo   = left:*lo  + (1:-left):*m
+    flo  = left:*flo + (1:-left):*fm
+  }
+  m = (lo+hi)/2
+  m = m :/ ok        // TRI manquant si pas de racine
+  return(m)
+}
+end
+        \end{verbatim}
+        \vspace{-4pt}
+        \begin{block}{Logique}
+            \scriptsize Le TRI est calculé pour les 10\,000 tirages à la fois (flux en format large, \texttt{reshape wide}) par bissection vectorisée ; il est manquant si les flux ne changent pas de signe
+        \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]
+    \frametitle{Code STATA (3/3) : sensibilité globale, graphiques et tornade}
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+        \fontsize{4.7}{5.3}\selectfont
+        \begin{verbatim}
+* sensibilite globale : coefficients standardises
+regress van ymb pmb ysb psb feb smb lossb r, beta
+* distributions comparees (scen = "A" ou "B")
+gen double vanM = van/1e6
+twoway (histogram vanM if scen=="A", width(0.5) percent  ///
+          color(red%50))                                 ///
+       (histogram vanM if scen=="B", width(0.5) percent  ///
+          color(green%50)), xline(0, lpattern(dash))     ///
+       legend(order(1 "Actuelle" 2 "Gestion"))
+* courbes cumulatives de risque
+bysort scen (vanM): gen double Fcum = _n/_N
+twoway (line Fcum vanM if scen=="A")                     ///
+       (line Fcum vanM if scen=="B"), xline(0)
+* tornade : VAN deterministe, une variable a +/-20 %
+program define vandet, rclass
+  syntax [, ym(real 3) fe(real 325000) r(real 0.12)]
+  local cf = 6*`ym'*220000*1.14*0.95 + 4*1.5*350000      ///
+           - (6*`fe' + 4*`fe'*50000/325000 + 960000 + 1500000 + 350000)
+  local v = -5000000
+  forvalues t = 1/10 {
+    local v = `v' + `cf'/(1+`r')^`t'
+  }
+  return scalar van = `v' - 2500000/(1+`r')^5            ///
+                    + 1250000/(1+`r')^10
+end
+vandet, ym(`=3*0.8')
+display r(van)          // -2,79 M FCFA
+        \end{verbatim}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \begin{block}{Reproductibilité}
+                \scriptsize Le do-file complet (deux scénarios, boucle, TRI en Mata, graphiques) est fourni avec la présentation. Les résultats affichés proviennent d'une implémentation Python équivalente (mêmes lois, mêmes paramètres, 10\,000 tirages) ; sous STATA, les valeurs diffèrent légèrement selon le générateur aléatoire, de l'ordre de l'erreur de Monte Carlo
+            \end{block}
+            \begin{exampleblock}{Précision}
+                \scriptsize Erreur-type de $\hat p=P(VAN>0)$ : $\sqrt{0{,}832\times0{,}168/10\,000}=0{,}37$ point ; erreur-type de la VAN moyenne : $1{,}95/\sqrt{10\,000}=0{,}02$~M~FCFA
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%=====================================================================
+\section[Conclusion]{Conclusion et Recommandations}
+%=====================================================================
+
+\begin{frame}[shrink=4]
+    \frametitle{Synthèse des Résultats et Recommandations}
+    \begin{block}{Synthèse}
+        \scriptsize
+        \begin{itemize}
+            \item \textbf{Situation actuelle} : avec les coûts de l'énoncé, l'exploitation perd en moyenne 1,02~M~FCFA par an (moyenne simulée) ; la VAN est négative dans 100~\% des tirages ($E(VAN)=-10{,}76$~M~FCFA)
+            \item \textbf{Gestion intégrée des risques} : $E(VAN)=1{,}87$~M~FCFA, $P(VAN>0)=83{,}2$~\%, TRI moyen de 20,7~\%, ROI de 27,9~\% ; perte résiduelle limitée ($CVaR_{5\%}=-2{,}04$~M~FCFA)
+            \item \textbf{Sources de l'incertitude} : le maïs (rendement et prix) explique 63~\% de la variance de la VAN, l'engrais 17~\% ; une baisse de 8,5~\% du revenu du maïs annule la VAN
+            \item \textbf{Décision} : assolement 5 ha de maïs et 5 ha de soja ; priorité au warrantage, aux contrats et à la diversification ; assurance indicielle en complément contre la sécheresse
+        \end{itemize}
+    \end{block}
+    \begin{exampleblock}{Recommandations}
+        \scriptsize
+        \begin{itemize}
+            \item \textbf{Producteurs et coopératives} : raisonner la dose d'engrais par culture, organiser le stockage collectif et le warrantage, contractualiser la vente du soja
+            \item \textbf{Institutions financières et pouvoirs publics} : adosser le crédit agricole au warrantage et à l'assurance indicielle ; décider sur $P(VAN>0)$ et la CVaR autant que sur la VAN moyenne
+            \item \textbf{Suivi-évaluation} : suivre le rendement et le prix du maïs et le prix des engrais avec leurs valeurs de basculement comme seuils d'alerte ; mettre à jour les lois avec les données de campagne (EHCVM, RNA)
+        \end{itemize}
+    \end{exampleblock}
+    {\fontsize{5}{6}\selectfont\textcolor{alertcolor}{Limites : probabilités et impacts du registre fondés sur des évaluations expertes ; tirages annuels indépendants (pas d'autocorrélation des prix) ; analyse financière avant impôt et hors financement.}\par}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Prochaine séance et contact}
+
+    \begin{alertblock}{Prochaine séance}
+        \textbf{Série n°16 - OUTILS D'ANALYSE QUANTITATIVE EN ECONOMIE AGRICOLE:}
+
+        \textbf{Vos suggestions dans les commentaires pour la prochaine thématique à traiter...}
+    \end{alertblock}
+
+    \begin{exampleblock}{Pistes possibles}
+        \small Programmation dynamique stochastique du stockage et de la vente différée ; assurance indicielle et risque de base ; options réelles dans les investissements agricoles
+    \end{exampleblock}
+
+    \begin{center}
+        \large\textbf{Merci pour votre attention !}
+
+        \vspace{0.3cm}
+        \normalsize\textbf{Questions ?}\\[2pt]
+        \small Contact : agbeknekoss@gmail.com\\
+        LinkedIn : \url{https://www.linkedin.com/in/kossi-nevame-agbenu}
+    \end{center}
+\end{frame}
+
+\section[Réf.]{Références}
+
+\begin{frame}[allowframebreaks]
+    \frametitle{Références Bibliographiques}
+    \fontsize{5.2}{6.1}\selectfont
+    \begin{enumerate}\setlength{\itemsep}{0pt}
+        \item Banque mondiale (2016). \textit{Agricultural sector risk assessment: Methodological guidance for practitioners}. Agriculture Global Practice Discussion Paper 10. Washington, DC : Banque mondiale.
+        \item FAO (2021). \textit{The State of Food and Agriculture 2021: Making agrifood systems more resilient to shocks and stresses}. Rome : FAO.
+        \item Hardaker, J. B., Lien, G., Anderson, J. R., \& Huirne, R. B. M. (2015). \textit{Coping with risk in agriculture: Applied decision analysis} (3e éd.). Wallingford : CABI.
+        \item Hazell, P. B. R., \& Norton, R. D. (1986). \textit{Mathematical programming for economic analysis in agriculture}. New York : Macmillan.
+        \item Hwang, C.-L., \& Yoon, K. (1981). \textit{Multiple attribute decision making: Methods and applications}. Berlin : Springer.
+        \item Knight, F. H. (1921). \textit{Risk, uncertainty and profit}. Boston : Houghton Mifflin.
+        \item Markowitz, H. (1952). Portfolio selection. \textit{The Journal of Finance}, 7(1), 77-91.
+        \item OCDE (2009). \textit{Managing risk in agriculture: A holistic approach}. Paris : Éditions OCDE.
+        \item Richardson, J. W., Klose, S. L., \& Gray, A. W. (2000). An applied procedure for estimating and simulating multivariate empirical (MVE) probability distributions in farm-level risk assessment and policy analysis. \textit{Journal of Agricultural and Applied Economics}, 32(2), 299-315.
+        \item Rockafellar, R. T., \& Uryasev, S. (2000). Optimization of conditional value-at-risk. \textit{Journal of Risk}, 2(3), 21-41.
+        \item Saaty, T. L. (1980). \textit{The analytic hierarchy process}. New York : McGraw-Hill.
+        \item Saltelli, A., Ratto, M., Andres, T., Campolongo, F., Cariboni, J., Gatelli, D., Saisana, M., \& Tarantola, S. (2008). \textit{Global sensitivity analysis: The primer}. Chichester : Wiley.
+        \item StataCorp (2025). \textit{Stata Statistical Software: Release 19}. College Station, TX : StataCorp LLC.
+        \item Von Neumann, J., \& Morgenstern, O. (1944). \textit{Theory of games and economic behavior}. Princeton : Princeton University Press.
+        \item IPCC (2019). \textit{2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories}, vol. 4, chap. 11. Genève : GIEC.
+    \end{enumerate}
+\end{frame}
+
+\end{document}
