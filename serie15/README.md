@@ -18,6 +18,7 @@ Approche systémique, probabiliste et économique : registre et matrice des risq
 | `Serie15_Analyse_integree_risques_STATA.tex` | Source LaTeX de la présentation |
 | `Serie15_infographie_4K.png` / `.pdf` | Infographie scientifique verticale (3840 × 5431 px, format A) en 12 parties |
 | `Serie15_risques_mais_soja.do` | Do-file STATA complet : deux scénarios, tirages corrélés, VAN, TRI (Mata), VaR, CVaR, sensibilité, graphiques |
+| `Serie15_video_risques_mais_soja.mp4` | Vidéo explicative (9 min 24 s) : personnages animés, formules et code STATA |
 | `Serie15_video_texte_voix_off.txt` | Texte de la voix off de la vidéo |
 | `code_python/` | Implémentation Python équivalente ayant produit les résultats affichés (modèle, registre, figures, infographie) |
 
