@@ -1,0 +1,346 @@
+WEBVTT
+
+1
+00:00:00.512 --> 00:00:09.402
+Bienvenue dans ce didacticiel consacré à trois modèles essentiels de l'économétrie des séries temporelles : le VAR, le VECM et l'ARDL.
+
+2
+00:00:10.234 --> 00:00:17.554
+Pour chacun, nous verrons l'idée, l'équation, les commandes Stata, les résultats obtenus, et surtout leur signification.
+
+3
+00:00:19.612 --> 00:00:28.942
+Nous suivrons cinq étapes : les préalables sur la stationnarité, puis le VAR, le VECM, l'ARDL, et enfin le choix du bon modèle.
+
+4
+00:00:29.844 --> 00:00:37.544
+Toutes les applications utilisent une base trimestrielle simulée de cent quarante observations, de 1990 à 2024.
+
+5
+00:00:38.849 --> 00:00:48.219
+Le processus générateur est connu : l'élasticité de long terme de la consommation au revenu vaut 0,8, et la vitesse d'ajustement vaut moins 0,4.
+
+6
+00:00:49.340 --> 00:00:52.580
+Nous pourrons donc vérifier que Stata retrouve les vraies valeurs.
+
+7
+00:00:54.810 --> 00:00:57.090
+Première étape : regarder les séries.
+
+8
+00:00:57.549 --> 00:01:01.449
+En haut, la consommation et le revenu en logarithme montent régulièrement.
+
+9
+00:01:02.123 --> 00:01:05.503
+Leur moyenne change dans le temps : elles ne sont pas stationnaires.
+
+10
+00:01:06.207 --> 00:01:11.327
+En bas, après différenciation, les taux de croissance oscillent autour d'une moyenne stable.
+
+11
+00:01:11.974 --> 00:01:14.484
+La différenciation a supprimé la tendance.
+
+12
+00:01:14.940 --> 00:01:17.810
+On obtient ces graphiques avec la commande tsline.
+
+13
+00:01:20.295 --> 00:01:22.375
+Deuxième outil : les corrélogrammes.
+
+14
+00:01:22.990 --> 00:01:30.620
+L'autocorrélation totale, ou ACF, de la consommation en niveau part de 0,98, et décroît très lentement.
+
+15
+00:01:31.466 --> 00:01:37.246
+L'autocorrélation partielle, ou PACF, montre un seul pic proche de 1 au premier retard.
+
+16
+00:01:37.931 --> 00:01:40.201
+C'est la signature d'une racine unitaire.
+
+17
+00:01:40.670 --> 00:01:46.700
+Après différenciation, l'ACF chute immédiatement vers zéro : la série est devenue stationnaire.
+
+18
+00:01:47.280 --> 00:01:50.590
+Les deux pics de la PACF suggèrent une dynamique courte.
+
+19
+00:01:51.295 --> 00:01:54.085
+Les commandes sont corrgram, ac et pac.
+
+20
+00:01:56.342 --> 00:01:58.362
+On confirme avec les tests formels.
+
+21
+00:01:59.206 --> 00:02:04.166
+Le test ADF et le test de Phillips-Perron ont pour hypothèse nulle la racine unitaire.
+
+22
+00:02:05.249 --> 00:02:15.259
+Pour la consommation en niveau, la statistique ADF vaut moins 1,28, avec une p-valeur de 0,89 : on ne rejette pas la racine unitaire.
+
+23
+00:02:16.108 --> 00:02:24.328
+En différence, elle vaut moins 3,96, avec une p-valeur de 0,002 : la série est stationnaire.
+
+24
+00:02:24.744 --> 00:02:29.434
+Le test KPSS inverse les hypothèses, et confirme le diagnostic.
+
+25
+00:02:29.894 --> 00:02:33.754
+Conclusion : la consommation et le revenu sont intégrés d'ordre un.
+
+26
+00:02:35.969 --> 00:02:37.129
+Passons au modèle VAR.
+
+27
+00:02:37.619 --> 00:02:42.659
+Chaque variable est expliquée par ses propres retards, et par les retards de toutes les autres.
+
+28
+00:02:43.298 --> 00:02:45.008
+Toutes les variables sont endogènes.
+
+29
+00:02:45.470 --> 00:02:50.010
+Le modèle exige des variables stationnaires, et des résidus sans autocorrélation.
+
+30
+00:02:50.507 --> 00:02:54.017
+Il s'estime par les moindres carrés, équation par équation.
+
+31
+00:02:54.632 --> 00:03:00.642
+Le VAR décrit la dynamique de court terme : il n'a ni relation d'équilibre, ni vitesse d'ajustement.
+
+32
+00:03:02.895 --> 00:03:07.645
+Dans Stata, varsoc choisit le nombre de retards : l'AIC en retient deux.
+
+33
+00:03:08.115 --> 00:03:10.435
+La commande var estime ensuite le modèle.
+
+34
+00:03:11.252 --> 00:03:19.282
+Dans l'équation de l'inflation alimentaire, une hausse d'un point du prix mondial au trimestre précédent augmente l'inflation de 0,13 point.
+
+35
+00:03:20.366 --> 00:03:24.146
+Une hausse de la production vivrière la réduit de 0,11 point.
+
+36
+00:03:24.920 --> 00:03:30.020
+Le coefficient de 0,37 sur l'inflation retardée traduit une forte inertie.
+
+37
+00:03:32.642 --> 00:03:34.342
+On contrôle ensuite le modèle.
+
+38
+00:03:35.043 --> 00:03:38.693
+Le test LM de varlmar ne détecte pas d'autocorrélation.
+
+39
+00:03:39.543 --> 00:03:45.533
+Avec varstable, toutes les valeurs propres sont à l'intérieur du cercle unité : le VAR est stable.
+
+40
+00:03:46.232 --> 00:03:54.822
+Enfin, vargranger montre que le prix mondial cause l'inflation au sens de Granger, avec un chi-deux de 52,9 et une p-valeur nulle.
+
+41
+00:03:55.650 --> 00:04:00.850
+Attention : il s'agit d'une précédence prédictive, pas d'une causalité structurelle.
+
+42
+00:04:02.976 --> 00:04:06.716
+Les fonctions de réponse impulsionnelle montrent la propagation des chocs.
+
+43
+00:04:07.834 --> 00:04:13.434
+Un choc d'un écart-type sur le prix mondial augmente l'inflation de 0,23 point dès l'impact.
+
+44
+00:04:14.429 --> 00:04:21.929
+L'effet culmine à 0,56 point au deuxième trimestre, puis s'éteint : le VAR stable revient vers sa moyenne.
+
+45
+00:04:22.580 --> 00:04:29.500
+La décomposition de la variance indique qu'après un an, près de la moitié des fluctuations de l'inflation viennent du prix mondial.
+
+46
+00:04:32.545 --> 00:04:37.545
+Quand les variables sont intégrées d'ordre un et cointégrées, on utilise le VECM.
+
+47
+00:04:38.291 --> 00:04:41.371
+La matrice pi se décompose en alpha fois bêta prime.
+
+48
+00:04:42.126 --> 00:04:44.326
+Bêta contient la relation de long terme.
+
+49
+00:04:45.050 --> 00:04:49.740
+Le terme de correction d'erreur mesure l'écart à cet équilibre à la période précédente.
+
+50
+00:04:50.445 --> 00:04:54.055
+Alpha mesure la fraction de cet écart corrigée à chaque période.
+
+51
+00:04:56.276 --> 00:05:00.886
+Le test de Johansen, avec vecrank, détermine le nombre de relations.
+
+52
+00:05:01.775 --> 00:05:11.255
+Pour un rang nul, la statistique de trace vaut 34,9, au-dessus de la valeur critique de 15,4 : on rejette l'absence de cointégration.
+
+53
+00:05:12.279 --> 00:05:17.859
+Pour un rang égal à un, elle vaut 1,1, sous la valeur critique de 3,76.
+
+54
+00:05:18.616 --> 00:05:21.246
+Il existe donc une relation de cointégration.
+
+55
+00:05:23.543 --> 00:05:25.413
+La commande vec estime le modèle.
+
+56
+00:05:26.107 --> 00:05:31.667
+Le vecteur de cointégration donne : la consommation égale 0,80 fois le revenu.
+
+57
+00:05:32.443 --> 00:05:35.973
+C'est l'élasticité de long terme, identique à la vraie valeur.
+
+58
+00:05:36.821 --> 00:05:46.821
+Dans l'équation de la consommation, alpha vaut moins 0,362, avec un z de moins 5 : 36 pour cent du déséquilibre est corrigé chaque trimestre.
+
+59
+00:05:47.980 --> 00:05:54.690
+Le délai moyen de retour vaut un sur alpha, soit 2,8 trimestres, et la demi-vie 1,5 trimestre.
+
+60
+00:05:55.498 --> 00:06:00.148
+L'alpha du revenu n'est pas significatif : le revenu est faiblement exogène.
+
+61
+00:06:02.276 --> 00:06:04.476
+Troisième modèle : l'ARDL.
+
+62
+00:06:04.965 --> 00:06:12.905
+La variable expliquée dépend de ses retards, et des valeurs courantes et passées des régresseurs, qui peuvent mélanger des variables I zéro et I un.
+
+63
+00:06:13.793 --> 00:06:18.633
+Le coefficient de long terme est la somme des bêta, divisée par un moins la somme des phi.
+
+64
+00:06:19.472 --> 00:06:25.012
+Par exemple, 0,32 divisé par 0,4 donne 0,8.
+
+65
+00:06:25.608 --> 00:06:32.458
+Sous forme à correction d'erreur, lambda est la vitesse d'ajustement, thêta le long terme, et delta l'effet immédiat.
+
+66
+00:06:34.830 --> 00:06:38.720
+Dans Stata, la commande communautaire ardl estime le modèle.
+
+67
+00:06:39.582 --> 00:06:43.092
+L'option ec1 affiche directement la forme à correction d'erreur.
+
+68
+00:06:44.484 --> 00:06:50.544
+Lambda vaut moins 0,348 : 35 pour cent de l'écart est corrigé chaque trimestre.
+
+69
+00:06:51.415 --> 00:06:55.965
+Le long terme vaut 0,80, exactement comme dans le VECM.
+
+70
+00:06:56.744 --> 00:07:03.394
+L'effet immédiat du revenu vaut 0,41 : la moitié de l'effet total se produit dès le premier trimestre.
+
+71
+00:07:06.110 --> 00:07:13.320
+Le test des bornes de Pesaran, Shin et Smith, avec estat ectest, vérifie l'existence de la relation.
+
+72
+00:07:14.939 --> 00:07:24.349
+La statistique F vaut 17,6, au-dessus de la borne supérieure de 6,5 au seuil de 1 pour cent, et la statistique t vaut moins 7,2.
+
+73
+00:07:25.383 --> 00:07:27.553
+On conclut à une relation de long terme.
+
+74
+00:07:28.188 --> 00:07:37.808
+Les diagnostics sont satisfaisants : pas d'autocorrélation, pas d'hétéroscédasticité, et la courbe CUSUM reste dans son corridor : les paramètres sont stables.
+
+75
+00:07:40.002 --> 00:07:43.482
+Pour traduire la vitesse d'ajustement en durée, deux formules.
+
+76
+00:07:44.022 --> 00:07:46.812
+Le délai moyen vaut un sur la valeur absolue d'alpha.
+
+77
+00:07:47.610 --> 00:07:52.950
+La demi-vie vaut logarithme de 0,5, divisé par logarithme de un plus alpha.
+
+78
+00:07:53.651 --> 00:08:03.901
+Avec alpha égal à moins 0,4, le délai moyen est de 2,5 périodes, et la demi-vie de 1,4 période, dans l'unité de fréquence des données.
+
+79
+00:08:06.284 --> 00:08:07.044
+Comment choisir ?
+
+80
+00:08:07.497 --> 00:08:11.067
+Si toutes les variables sont stationnaires, on utilise le VAR.
+
+81
+00:08:11.684 --> 00:08:16.314
+Si elles sont toutes intégrées d'ordre un et cointégrées, on utilise le VECM.
+
+82
+00:08:17.084 --> 00:08:23.124
+Si les ordres d'intégration sont mélangés, ou si l'échantillon est court, l'ARDL est préférable.
+
+83
+00:08:23.621 --> 00:08:32.541
+Ici, le VECM et l'ARDL donnent la même élasticité de 0,80, et des vitesses voisines : les résultats sont robustes.
+
+84
+00:08:34.945 --> 00:08:49.515
+Retenez la démarche : graphiques et corrélogrammes, tests de racine unitaire, choix des retards, test de cointégration, estimation, diagnostics, puis interprétation du court terme, du long terme et de la vitesse d'ajustement.
+
+85
+00:08:50.028 --> 00:08:53.758
+Le do-file complet et le didacticiel écrit accompagnent cette vidéo.
+
+86
+00:08:54.444 --> 00:08:55.894
+Merci de votre attention.
+

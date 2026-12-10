@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Série 16 : modèles VAR, VECM et ARDL sous STATA</title>
+<meta name="description" content="Vidéo, didacticiel PDF, base de données, do-file et log STATA : modèles VAR, VECM et ARDL, court terme, long terme et vitesse d'ajustement.">
+<style>
+  :root { --navy:#1B2A63; --lime:#A6CE39; --ink:#1F2937; --grey:#6B7280; --bg:#F5F7FB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:20px 16px; border-bottom:5px solid var(--lime); }
+  header p { margin:0; color:var(--lime); font-weight:700; font-size:14px; }
+  header h1 { margin:6px 0 0; font-size:clamp(20px,3.2vw,30px); line-height:1.25; }
+  main { max-width:1000px; margin:0 auto; padding:20px 16px 40px; }
+  video { width:100%; border-radius:10px; background:#000; box-shadow:0 6px 24px rgba(0,0,0,.15); }
+  .meta { color:var(--grey); font-size:14px; margin:10px 0 20px; }
+  ol { line-height:1.6; padding-left:22px; }
+  a { color:var(--navy); font-weight:600; }
+  .links a { display:inline-block; margin:4px 10px 4px 0; padding:8px 14px; background:#fff; border:2px solid var(--lime); border-radius:8px; text-decoration:none; }
+  footer { font-size:13px; color:var(--grey); border-top:1px solid #E5E7EB; padding-top:14px; margin-top:28px; }
+</style>
+</head>
+<body>
+<header>
+  <p>[Série-Outils d'analyse N°16] · Outils d'analyse quantitative en économie agricole</p>
+  <h1>Modèles VAR, VECM et ARDL sous STATA : court terme, long terme et vitesse d'ajustement</h1>
+</header>
+<main>
+  <video controls preload="metadata" playsinline>
+    <source src="Serie16_video_VAR_VECM_ARDL_Stata.mp4" type="video/mp4">
+    <track kind="subtitles" src="sous_titres.vtt" srclang="fr" label="Français">
+    Votre navigateur ne lit pas la vidéo : <a href="Serie16_video_VAR_VECM_ARDL_Stata.mp4">ouvrir le fichier</a>.
+  </video>
+  <p class="meta">8 min 58 s · voix off en français · sous-titres disponibles · base trimestrielle simulée 1990-2024 (processus générateur connu)</p>
+  <div class="links">
+    <a href="didacticiel.pdf">📄 Didacticiel (PDF, 46 pages)</a>
+    <a href="base.dta" download="Serie16_base_trimestrielle_VAR_VECM_ARDL.dta">🗃️ Base de données (.dta)</a>
+    <a href="https://github.com/Ricard228/serie-outils-analyse/blob/main/serie16/Serie16_dofile_VAR_VECM_ARDL.do">💻 Do-file STATA</a>
+    <a href="https://github.com/Ricard228/serie-outils-analyse/blob/main/serie16/Serie16_log_execution_Stata_VAR_VECM_ARDL.log">🧾 Log d'exécution STATA</a>
+  </div>
+  <h2>Au programme de la vidéo</h2>
+  <ol>
+    <li>Stationnarité : graphiques, corrélogrammes ACF et PACF, tests ADF, Phillips-Perron et KPSS</li>
+    <li>VAR : choix des retards, estimation, diagnostics, stabilité et causalité de Granger</li>
+    <li>Réponses impulsionnelles et décomposition de la variance : la transmission d'un choc de prix mondial à l'inflation alimentaire</li>
+    <li>VECM : cointégration de Johansen, relation de long terme et vitesse d'ajustement</li>
+    <li>ARDL : forme à correction d'erreur, test des bornes, diagnostics et CUSUM</li>
+    <li>Délai moyen et demi-vie ; quel modèle choisir selon l'ordre d'intégration des variables</li>
+  </ol>
+  <footer>
+    Kossi Nevame AGBENU · Ing. Agronome (UL) · MSc Économiste (UTS) · MSc Data Scientist (HEC Rabat) ·
+    <a href="https://orcid.org/0009-0008-9729-619X">ORCID</a> ·
+    <a href="https://www.linkedin.com/in/kossi-nevame-agbenu">LinkedIn</a> · agbeknekoss@gmail.com<br>
+    Données simulées à des fins pédagogiques, à remplacer par des séries réelles avant toute analyse appliquée.
+  </footer>
+</main>
+</body>
+</html>
