@@ -1,0 +1,55 @@
+Script de la voix off - Vidéo didacticiel VAR, VECM et ARDL sous Stata (8 min 58 s)
+
+Scène 01 [0:00] Ouverture
+Bienvenue dans ce didacticiel consacré à trois modèles essentiels de l'économétrie des séries temporelles : le VAR, le VECM et l'ARDL. Pour chacun, nous verrons l'idée, l'équation, les commandes Stata, les résultats obtenus, et surtout leur signification.
+
+Scène 02 [0:19] Le plan et les données
+Nous suivrons cinq étapes : les préalables sur la stationnarité, puis le VAR, le VECM, l'ARDL, et enfin le choix du bon modèle. Toutes les applications utilisent une base trimestrielle simulée de cent quarante observations, de 1990 à 2024. Le processus générateur est connu : l'élasticité de long terme de la consommation au revenu vaut 0,8, et la vitesse d'ajustement vaut moins 0,4. Nous pourrons donc vérifier que Stata retrouve les vraies valeurs.
+
+Scène 03 [0:54] Étape 1 : regarder les séries
+Première étape : regarder les séries. En haut, la consommation et le revenu en logarithme montent régulièrement. Leur moyenne change dans le temps : elles ne sont pas stationnaires. En bas, après différenciation, les taux de croissance oscillent autour d'une moyenne stable. La différenciation a supprimé la tendance. On obtient ces graphiques avec la commande tsline.
+
+Scène 04 [1:19] Autocorrélations totales (ACF) et partielles (PACF)
+Deuxième outil : les corrélogrammes. L'autocorrélation totale, ou ACF, de la consommation en niveau part de 0,98, et décroît très lentement. L'autocorrélation partielle, ou PACF, montre un seul pic proche de 1 au premier retard. C'est la signature d'une racine unitaire. Après différenciation, l'ACF chute immédiatement vers zéro : la série est devenue stationnaire. Les deux pics de la PACF suggèrent une dynamique courte. Les commandes sont corrgram, ac et pac.
+
+Scène 05 [1:55] Tests de racine unitaire : ADF, PP, KPSS
+On confirme avec les tests formels. Le test ADF et le test de Phillips-Perron ont pour hypothèse nulle la racine unitaire. Pour la consommation en niveau, la statistique ADF vaut moins 1,28, avec une p-valeur de 0,89 : on ne rejette pas la racine unitaire. En différence, elle vaut moins 3,96, avec une p-valeur de 0,002 : la série est stationnaire. Le test KPSS inverse les hypothèses, et confirme le diagnostic. Conclusion : la consommation et le revenu sont intégrés d'ordre un.
+
+Scène 06 [2:35] Le modèle VAR : l'idée
+Passons au modèle VAR. Chaque variable est expliquée par ses propres retards, et par les retards de toutes les autres. Toutes les variables sont endogènes. Le modèle exige des variables stationnaires, et des résidus sans autocorrélation. Il s'estime par les moindres carrés, équation par équation. Le VAR décrit la dynamique de court terme : il n'a ni relation d'équilibre, ni vitesse d'ajustement.
+
+Scène 07 [3:02] Le VAR dans Stata : estimation
+Dans Stata, varsoc choisit le nombre de retards : l'AIC en retient deux. La commande var estime ensuite le modèle. Dans l'équation de l'inflation alimentaire, une hausse d'un point du prix mondial au trimestre précédent augmente l'inflation de 0,13 point. Une hausse de la production vivrière la réduit de 0,11 point. Le coefficient de 0,37 sur l'inflation retardée traduit une forte inertie.
+
+Scène 08 [3:32] Le VAR : diagnostics et causalité de Granger
+On contrôle ensuite le modèle. Le test LM de varlmar ne détecte pas d'autocorrélation. Avec varstable, toutes les valeurs propres sont à l'intérieur du cercle unité : le VAR est stable. Enfin, vargranger montre que le prix mondial cause l'inflation au sens de Granger, avec un chi-deux de 52,9 et une p-valeur nulle. Attention : il s'agit d'une précédence prédictive, pas d'une causalité structurelle.
+
+Scène 09 [4:02] Le VAR : réponses impulsionnelles et décomposition
+Les fonctions de réponse impulsionnelle montrent la propagation des chocs. Un choc d'un écart-type sur le prix mondial augmente l'inflation de 0,23 point dès l'impact. L'effet culmine à 0,56 point au deuxième trimestre, puis s'éteint : le VAR stable revient vers sa moyenne. La décomposition de la variance indique qu'après un an, près de la moitié des fluctuations de l'inflation viennent du prix mondial.
+
+Scène 10 [4:32] Le VECM : long terme et vitesse d'ajustement
+Quand les variables sont intégrées d'ordre un et cointégrées, on utilise le VECM. La matrice pi se décompose en alpha fois bêta prime. Bêta contient la relation de long terme. Le terme de correction d'erreur mesure l'écart à cet équilibre à la période précédente. Alpha mesure la fraction de cet écart corrigée à chaque période.
+
+Scène 11 [4:55] Le test de cointégration de Johansen
+Le test de Johansen, avec vecrank, détermine le nombre de relations. Pour un rang nul, la statistique de trace vaut 34,9, au-dessus de la valeur critique de 15,4 : on rejette l'absence de cointégration. Pour un rang égal à un, elle vaut 1,1, sous la valeur critique de 3,76. Il existe donc une relation de cointégration.
+
+Scène 12 [5:23] Le VECM dans Stata : résultats
+La commande vec estime le modèle. Le vecteur de cointégration donne : la consommation égale 0,80 fois le revenu. C'est l'élasticité de long terme, identique à la vraie valeur. Dans l'équation de la consommation, alpha vaut moins 0,362, avec un z de moins 5 : 36 pour cent du déséquilibre est corrigé chaque trimestre. Le délai moyen de retour vaut un sur alpha, soit 2,8 trimestres, et la demi-vie 1,5 trimestre. L'alpha du revenu n'est pas significatif : le revenu est faiblement exogène.
+
+Scène 13 [6:01] Le modèle ARDL et sa forme à correction d'erreur
+Troisième modèle : l'ARDL. La variable expliquée dépend de ses retards, et des valeurs courantes et passées des régresseurs, qui peuvent mélanger des variables I zéro et I un. Le coefficient de long terme est la somme des bêta, divisée par un moins la somme des phi. Par exemple, 0,32 divisé par 0,4 donne 0,8. Sous forme à correction d'erreur, lambda est la vitesse d'ajustement, thêta le long terme, et delta l'effet immédiat.
+
+Scène 14 [6:34] L'ARDL dans Stata : résultats
+Dans Stata, la commande communautaire ardl estime le modèle. L'option ec1 affiche directement la forme à correction d'erreur. Lambda vaut moins 0,348 : 35 pour cent de l'écart est corrigé chaque trimestre. Le long terme vaut 0,80, exactement comme dans le VECM. L'effet immédiat du revenu vaut 0,41 : la moitié de l'effet total se produit dès le premier trimestre.
+
+Scène 15 [7:05] Test des bornes et diagnostics de l'ARDL
+Le test des bornes de Pesaran, Shin et Smith, avec estat ectest, vérifie l'existence de la relation. La statistique F vaut 17,6, au-dessus de la borne supérieure de 6,5 au seuil de 1 pour cent, et la statistique t vaut moins 7,2. On conclut à une relation de long terme. Les diagnostics sont satisfaisants : pas d'autocorrélation, pas d'hétéroscédasticité, et la courbe CUSUM reste dans son corridor : les paramètres sont stables.
+
+Scène 16 [7:39] Traduire la vitesse d'ajustement en durée
+Pour traduire la vitesse d'ajustement en durée, deux formules. Le délai moyen vaut un sur la valeur absolue d'alpha. La demi-vie vaut logarithme de 0,5, divisé par logarithme de un plus alpha. Avec alpha égal à moins 0,4, le délai moyen est de 2,5 périodes, et la demi-vie de 1,4 période, dans l'unité de fréquence des données.
+
+Scène 17 [8:05] Quel modèle choisir ?
+Comment choisir ? Si toutes les variables sont stationnaires, on utilise le VAR. Si elles sont toutes intégrées d'ordre un et cointégrées, on utilise le VECM. Si les ordres d'intégration sont mélangés, ou si l'échantillon est court, l'ARDL est préférable. Ici, le VECM et l'ARDL donnent la même élasticité de 0,80, et des vitesses voisines : les résultats sont robustes.
+
+Scène 18 [8:34] La démarche à retenir
+Retenez la démarche : graphiques et corrélogrammes, tests de racine unitaire, choix des retards, test de cointégration, estimation, diagnostics, puis interprétation du court terme, du long terme et de la vitesse d'ajustement. Le do-file complet et le didacticiel écrit accompagnent cette vidéo. Merci de votre attention.

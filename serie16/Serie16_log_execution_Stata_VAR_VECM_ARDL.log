@@ -1,0 +1,1468 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  D:\Bureau\didacticiel_var_vecm_ardl\tutoriel_var_vecm_ardl.log
+  log type:  text
+ opened on:  10 Dec 2026, 05:19:20
+
+. * Installation des commandes communautaires (une seule fois)
+. capture which kpss
+
+. if _rc ssc install kpss
+
+. capture which ardl
+
+. if _rc ssc install ardl
+
+. 
+. * Chargement de la base et déclaration de la structure temporelle
+. use "base_var_vecm_ardl.dta", clear
+(Base simulee didacticiel VAR-VECM-ARDL)
+
+. generate t = yq(annee, trim)
+
+. format t %tq
+
+. tsset t
+
+Time variable: t, 1990q1 to 2024q4
+        Delta: 1 quarter
+
+. * Différences premières (en points de pourcentage de croissance)
+. generate dlc = 100*D.lc
+(1 missing value generated)
+
+. generate dly = 100*D.ly
+(1 missing value generated)
+
+. label variable dlc "Croissance de la consommation (D.lc x 100)"
+
+. label variable dly "Croissance du revenu (D.ly x 100)"
+
+. * Description des variables
+. describe
+
+Contains data from base_var_vecm_ardl.dta
+ Observations:           140                  Base simulee didacticiel VAR-VECM-ARDL
+    Variables:            10                  10 Dec 2026 00:40
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+annee           long    %12.0g                Annee
+trim            long    %12.0g                Trimestre
+lc              double  %10.0g                ln consommation par tete (FCFA constants, simulee)
+ly              double  %10.0g                ln revenu disponible par tete (FCFA constants, simule)
+dpw             double  %10.0g                Variation trimestrielle prix mondial cereales (%)
+gq              double  %10.0g                Croissance trimestrielle production vivriere (%)
+infl            double  %10.0g                Inflation alimentaire trimestrielle (%)
+t               float   %tq                   
+dlc             float   %9.0g                 Croissance de la consommation (D.lc x 100)
+dly             float   %9.0g                 Croissance du revenu (D.ly x 100)
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Sorted by: t
+     Note: Dataset has changed since last saved.
+
+. summarize lc ly dlc dly dpw gq infl
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+          lc |        140    13.31794     .296343   12.86515   13.72777
+          ly |        140    13.60883    .3710888   13.03583    14.1026
+         dlc |        139    .5957388    .9914104    -2.0035     2.4672
+         dly |        139     .747564    1.305437     -2.442     3.9543
+         dpw |        140    1.126261    3.448745  -8.377832   11.51817
+-------------+---------------------------------------------------------
+          gq |        140    1.134458    1.602414  -3.730064   4.617913
+        infl |        140    1.076672    1.274988  -1.430936   4.517174
+
+. * Style graphique sobre (fond blanc)
+. set scheme s1color
+
+. 
+. * Séries en niveau (avant différenciation) : tendance stochastique visible
+. tsline lc, title("lc en niveau") ytitle("") xtitle("") tlabel(1990q1 2000q1 2010q1 2020q1) ylabel(#4, angle(0) format(%4.1f)) name(g_lc, replace) nodraw
+
+. tsline ly, title("ly en niveau") ytitle("") xtitle("") tlabel(1990q1 2000q1 2010q1 2020q1) ylabel(#4, angle(0) format(%4.1f)) name(g_ly, replace) nodraw
+
+. * Séries différenciées (après différenciation) : fluctuations autour d'une moyenne
+. tsline dlc, title("D.lc (x 100)") ytitle("") xtitle("") tlabel(1990q1 2000q1 2010q1 2020q1) ylabel(#4, angle(0) format(%4.1f)) yline(0) name(g_dlc, replace) nodra
+> w
+
+. tsline dly, title("D.ly (x 100)") ytitle("") xtitle("") tlabel(1990q1 2000q1 2010q1 2020q1) ylabel(#4, angle(0) format(%4.1f)) yline(0) name(g_dly, replace) nodra
+> w
+
+. graph combine g_lc g_ly g_dlc g_dly, cols(2) ///
+>     title("Avant et après différenciation") name(g_niv_diff, replace)
+
+. graph export "fig_niveau_difference.png", replace width(2400)
+file fig_niveau_difference.png saved as PNG format
+
+. * Variables stationnaires du bloc VAR
+. tsline dpw, title("dpw") ytitle("") xtitle("") tlabel(1990q1 2005q1 2020q1) ylabel(#4, angle(0) format(%4.1f)) yline(0) name(g_dpw, replace) nodraw
+
+. tsline gq, title("gq") ytitle("") xtitle("") tlabel(1990q1 2005q1 2020q1) ylabel(#4, angle(0) format(%4.1f)) yline(0) name(g_gq, replace) nodraw
+
+. tsline infl, title("infl") ytitle("") xtitle("") tlabel(1990q1 2005q1 2020q1) ylabel(#4, angle(0) format(%4.1f)) yline(0) name(g_infl, replace) nodraw
+
+. graph combine g_dpw g_gq g_infl, cols(3) xsize(9) ysize(3.6) iscale(1.5) ///
+>     title("Variables du bloc VAR (niveau)") name(g_blocvar, replace)
+
+. graph export "fig_series_var.png", replace width(2400)
+file fig_series_var.png saved as PNG format
+
+. 
+. * Corrélogrammes : autocorrélations totales (ACF) et partielles (PACF)
+. corrgram lc, lags(12)
+
+                                          -1       0       1 -1       0       1
+ LAG       AC       PAC      Q     Prob>Q  [Autocorrelation]  [Partial autocor]
+-------------------------------------------------------------------------------
+1        0.9852   0.9991   138.82  0.0000          |-------           |------- 
+2        0.9700  -0.2480   274.37  0.0000          |-------          -|        
+3        0.9546  -0.1991   406.59  0.0000          |-------          -|        
+4        0.9387   0.0082   535.39  0.0000          |-------           |        
+5        0.9231   0.0714   660.87  0.0000          |-------           |        
+6        0.9079  -0.1223   783.16  0.0000          |-------           |        
+7        0.8923  -0.1457   902.17  0.0000          |-------          -|        
+8        0.8758  -0.0095   1017.7  0.0000          |-------           |        
+9        0.8593   0.1190   1129.8  0.0000          |------            |        
+10       0.8410  -0.1892   1237.9  0.0000          |------           -|        
+11       0.8228  -0.0285   1342.3  0.0000          |------            |        
+12       0.8043  -0.0426   1442.7  0.0000          |------            |        
+
+. corrgram dlc, lags(12)
+
+                                          -1       0       1 -1       0       1
+ LAG       AC       PAC      Q     Prob>Q  [Autocorrelation]  [Partial autocor]
+-------------------------------------------------------------------------------
+1        0.2467   0.2480   8.6412  0.0033          |-                 |-       
+2        0.2454   0.1989   17.255  0.0002          |-                 |-       
+3        0.0860  -0.0090   18.321  0.0004          |                  |        
+4       -0.0035  -0.0718   18.323  0.0011          |                  |        
+5        0.1098   0.1225   20.085  0.0012          |                  |        
+6        0.1523   0.1453   23.505  0.0006          |-                 |-       
+7        0.1067   0.0075   25.194  0.0007          |                  |        
+8       -0.0041  -0.1201   25.196  0.0014          |                  |        
+9        0.1401   0.1858   28.157  0.0009          |-                 |-       
+10       0.0416   0.0235    28.42  0.0015          |                  |        
+11       0.1191   0.0364   30.594  0.0013          |                  |        
+12       0.0723  -0.0190     31.4  0.0017          |                  |        
+
+. * Graphiques ACF et PACF, avant et après différenciation
+. foreach v in lc ly {
+  2.     ac `v', lags(20) title("ACF de `v'") ytitle("") ylabel(#5, angle(0) format(%3.1f)) note("") name(ac_`v', replace) nodraw
+  3.     pac `v', lags(20) title("PACF de `v'") ytitle("") ylabel(#5, angle(0) format(%3.1f)) note("") name(pac_`v', replace) nodraw
+  4.     ac d`v', lags(20) title("ACF de D.`v'") ytitle("") ylabel(#5, angle(0) format(%3.1f)) note("") name(ac_d`v', replace) nodraw
+  5.     pac d`v', lags(20) title("PACF de D.`v'") ytitle("") ylabel(#5, angle(0) format(%3.1f)) note("") name(pac_d`v', replace) nodraw
+  6.     graph combine ac_`v' pac_`v' ac_d`v' pac_d`v', cols(2) ///
+>         title("Corrélogrammes de `v' : niveau et différence") name(cg_`v', replace)
+  7.     graph export "fig_acf_pacf_`v'.png", replace width(2400)
+  8. }
+file fig_acf_pacf_lc.png saved as PNG format
+file fig_acf_pacf_ly.png saved as PNG format
+
+. * Corrélogrammes d'une variable stationnaire (inflation alimentaire)
+. ac infl, lags(20) title("ACF de infl") ytitle("") ylabel(#5, angle(0) format(%3.1f)) note("") name(ac_infl, replace) nodraw
+
+. pac infl, lags(20) title("PACF de infl") ytitle("") ylabel(#5, angle(0) format(%3.1f)) note("") name(pac_infl, replace) nodraw
+
+. graph combine ac_infl pac_infl, cols(2) xsize(8) ysize(3.6) iscale(1.3) ///
+>     title("Corrélogrammes de infl (variable stationnaire)") name(cg_infl, replace)
+
+. graph export "fig_acf_pacf_infl.png", replace width(2400)
+file fig_acf_pacf_infl.png saved as PNG format
+
+. 
+. * Tests ADF et PP en niveau avec constante et tendance (variables tendancielles)
+. foreach v in lc ly {
+  2.     dfuller `v', trend lags(4) regress
+  3.     pperron `v', trend lags(4)
+  4.     kpss `v', maxlag(4)
+  5. }
+
+Augmented Dickey–Fuller test for unit root
+
+Variable: lc                              Number of obs  = 135
+                                          Number of lags =   4
+
+H0: Random walk with or without drift
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(t)            -1.280       -4.028       -3.445       -3.145
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.8927.
+
+Regression table
+------------------------------------------------------------------------------
+        D.lc | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          lc |
+         L1. |  -.0208753   .0163057    -1.28   0.203     -.053139    .0113883
+         LD. |   .2038518   .0880356     2.32   0.022     .0296584    .3780452
+        L2D. |    .217706   .0895354     2.43   0.016     .0405449     .394867
+        L3D. |   .0217093   .0900345     0.24   0.810    -.1564393     .199858
+        L4D. |    -.05204   .0887639    -0.59   0.559    -.2276746    .1235946
+             |
+      _trend |    .000145   .0001214     1.19   0.235    -.0000952    .0003853
+       _cons |   .2715764   .2084605     1.30   0.195    -.1408982    .6840511
+------------------------------------------------------------------------------
+
+Phillips–Perron test for unit root       Number of obs   = 139
+Variable: lc                             Newey–West lags =   4
+
+H0: Random walk with or without drift
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(rho)          -3.874      -27.660      -20.856      -17.630
+ Z(t)            -1.343       -4.027       -3.445       -3.145
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.8768.
+ 
+KPSS test for lc
+ 
+Maxlag = 4
+Autocovariances weighted by Bartlett kernel
+ 
+Critical values for H0: lc is trend stationary
+ 
+10%: 0.119  5% : 0.146  2.5%: 0.176  1% : 0.216
+ 
+Lag order    Test statistic
+    0           1.79
+    1            .91
+    2           .616
+    3           .469
+    4           .382
+
+Augmented Dickey–Fuller test for unit root
+
+Variable: ly                              Number of obs  = 135
+                                          Number of lags =   4
+
+H0: Random walk with or without drift
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(t)            -1.029       -4.028       -3.445       -3.145
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.9401.
+
+Regression table
+------------------------------------------------------------------------------
+        D.ly | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          ly |
+         L1. |   -.016684   .0162165    -1.03   0.305    -.0487711    .0154031
+         LD. |   .2704833    .088126     3.07   0.003     .0961109    .4448556
+        L2D. |   .1295637   .0904978     1.43   0.155    -.0495017     .308629
+        L3D. |  -.1239018   .0911115    -1.36   0.176    -.3041815     .056378
+        L4D. |   .1261689    .087913     1.44   0.154    -.0477819    .3001197
+             |
+      _trend |   .0001338   .0001513     0.88   0.378    -.0001655    .0004332
+       _cons |   .2221638   .2098545     1.06   0.292    -.1930692    .6373968
+------------------------------------------------------------------------------
+
+Phillips–Perron test for unit root       Number of obs   = 139
+Variable: ly                             Newey–West lags =   4
+
+H0: Random walk with or without drift
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(rho)          -2.606      -27.660      -20.856      -17.630
+ Z(t)            -0.933       -4.027       -3.445       -3.145
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.9524.
+ 
+KPSS test for ly
+ 
+Maxlag = 4
+Autocovariances weighted by Bartlett kernel
+ 
+Critical values for H0: ly is trend stationary
+ 
+10%: 0.119  5% : 0.146  2.5%: 0.176  1% : 0.216
+ 
+Lag order    Test statistic
+    0           1.94
+    1           .987
+    2           .667
+    3           .508
+    4           .412
+
+. * Tests ADF et PP avec constante seule (variables sans tendance)
+. foreach v in dpw gq infl {
+  2.     dfuller `v', lags(4)
+  3.     pperron `v', lags(4)
+  4.     kpss `v', maxlag(4) notrend
+  5. }
+
+Augmented Dickey–Fuller test for unit root
+
+Variable: dpw                             Number of obs  = 135
+                                          Number of lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(t)            -4.855       -3.498       -2.888       -2.578
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0000.
+
+Phillips–Perron test for unit root       Number of obs   = 139
+Variable: dpw                            Newey–West lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(rho)         -81.751      -19.930      -13.778      -11.052
+ Z(t)            -7.927       -3.497       -2.887       -2.577
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0000.
+ 
+KPSS test for dpw
+ 
+Maxlag = 4
+Autocovariances weighted by Bartlett kernel
+ 
+Critical values for H0: dpw is level stationary
+ 
+10%: 0.347  5% : 0.463  2.5%: 0.574  1% : 0.739
+ 
+Lag order    Test statistic
+    0          .0879
+    1          .0651
+    2          .0609
+    3          .0592
+    4          .0593
+
+Augmented Dickey–Fuller test for unit root
+
+Variable: gq                              Number of obs  = 135
+                                          Number of lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(t)            -5.656       -3.498       -2.888       -2.578
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0000.
+
+Phillips–Perron test for unit root       Number of obs   = 139
+Variable: gq                             Newey–West lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(rho)        -127.288      -19.930      -13.778      -11.052
+ Z(t)            -9.853       -3.497       -2.887       -2.577
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0000.
+ 
+KPSS test for gq
+ 
+Maxlag = 4
+Autocovariances weighted by Bartlett kernel
+ 
+Critical values for H0: gq is level stationary
+ 
+10%: 0.347  5% : 0.463  2.5%: 0.574  1% : 0.739
+ 
+Lag order    Test statistic
+    0           .101
+    1          .0843
+    2          .0706
+    3          .0625
+    4          .0587
+
+Augmented Dickey–Fuller test for unit root
+
+Variable: infl                            Number of obs  = 135
+                                          Number of lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(t)            -3.987       -3.498       -2.888       -2.578
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0015.
+
+Phillips–Perron test for unit root       Number of obs   = 139
+Variable: infl                           Newey–West lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(rho)         -40.144      -19.930      -13.778      -11.052
+ Z(t)            -4.776       -3.497       -2.887       -2.577
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0001.
+ 
+KPSS test for infl
+ 
+Maxlag = 4
+Autocovariances weighted by Bartlett kernel
+ 
+Critical values for H0: infl is level stationary
+ 
+10%: 0.347  5% : 0.463  2.5%: 0.574  1% : 0.739
+ 
+Lag order    Test statistic
+    0           .537
+    1           .314
+    2           .234
+    3           .196
+    4           .175
+
+. * Tests sur les différences premières des variables I(1) présumées
+. foreach v in lc ly {
+  2.     dfuller D.`v', lags(4)
+  3.     pperron D.`v', lags(4)
+  4.     kpss D.`v', maxlag(4) notrend
+  5. }
+
+Augmented Dickey–Fuller test for unit root
+
+Variable: D.lc                            Number of obs  = 134
+                                          Number of lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(t)            -3.964       -3.499       -2.888       -2.578
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0016.
+
+Phillips–Perron test for unit root       Number of obs   = 138
+Variable: D.lc                           Newey–West lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(rho)        -113.216      -19.927      -13.776      -11.051
+ Z(t)            -9.251       -3.497       -2.887       -2.577
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0000.
+ 
+KPSS test for D.lc
+ 
+Maxlag = 4
+Autocovariances weighted by Bartlett kernel
+ 
+Critical values for H0: D.lc is level stationary
+ 
+10%: 0.347  5% : 0.463  2.5%: 0.574  1% : 0.739
+ 
+Lag order    Test statistic
+    0           .404
+    1           .324
+    2            .27
+    3           .243
+    4            .23
+
+Augmented Dickey–Fuller test for unit root
+
+Variable: D.ly                            Number of obs  = 134
+                                          Number of lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(t)            -4.097       -3.499       -2.888       -2.578
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0010.
+
+Phillips–Perron test for unit root       Number of obs   = 138
+Variable: D.ly                           Newey–West lags =   4
+
+H0: Random walk without drift, d = 0
+
+                                       Dickey–Fuller
+                   Test      -------- critical value ---------
+              statistic           1%           5%          10%
+--------------------------------------------------------------
+ Z(rho)        -107.798      -19.927      -13.776      -11.051
+ Z(t)            -9.133       -3.497       -2.887       -2.577
+--------------------------------------------------------------
+MacKinnon approximate p-value for Z(t) = 0.0000.
+ 
+KPSS test for D.ly
+ 
+Maxlag = 4
+Autocovariances weighted by Bartlett kernel
+ 
+Critical values for H0: D.ly is level stationary
+ 
+10%: 0.347  5% : 0.463  2.5%: 0.574  1% : 0.739
+ 
+Lag order    Test statistic
+    0           .412
+    1           .328
+    2           .283
+    3           .266
+    4           .251
+
+. * Variante : DF-GLS avec sélection automatique du retard
+. dfgls lc, maxlag(8)
+
+DF-GLS test for unit root                  Number of obs = 131
+Variable: lc
+Lag selection: User specified              Maximum lag   =   8
+
+                             -------- Critical value ---------
+ [lags]      DF-GLS tau           1%           5%          10%
+--------------------------------------------------------------
+      8          -1.552       -3.532       -2.875       -2.594
+      7          -1.769       -3.532       -2.892       -2.609
+      6          -1.744       -3.532       -2.908       -2.624
+      5          -1.465       -3.532       -2.924       -2.638
+      4          -1.280       -3.532       -2.938       -2.652
+      3          -1.401       -3.532       -2.952       -2.664
+      2          -1.402       -3.532       -2.964       -2.675
+      1          -1.089       -3.532       -2.976       -2.686
+--------------------------------------------------------------
+Opt lag (Ng–Perron seq t) = 6 with RMSE = .0091141
+Min SIC  = -9.237437 at lag 2 with RMSE = .0093298
+Min MAIC = -9.287151 at lag 2 with RMSE = .0093298
+
+. 
+. * Sélection de l'ordre du VAR (bloc stationnaire)
+. varsoc dpw gq infl, maxlag(8)
+
+Lag-order selection criteria
+
+   Sample: 1992q1 thru 2024q4                              Number of obs = 132
+  +---------------------------------------------------------------------------+
+  | Lag |    LL      LR      df    p     FPE       AIC      HQIC      SBIC    |
+  |-----+---------------------------------------------------------------------|
+  |   0 | -812.232                     46.4498    12.352   12.3786   12.4175  |
+  |   1 | -736.226  152.01    9  0.000 16.8302   11.3368   11.4432   11.5988* |
+  |   2 | -721.556  29.338    9  0.001 15.4487*  11.2509*  11.4372*  11.7095  |
+  |   3 |  -716.42  10.273    9  0.329 16.3894   11.3094   11.5756   11.9646  |
+  |   4 | -712.898  7.0439    9  0.633 17.8264   11.3924   11.7385   12.2441  |
+  |   5 | -709.003  7.7906    9  0.555 19.2922   11.4697   11.8957    12.518  |
+  |   6 |  -699.36  19.286*   9  0.023 19.1519     11.46   11.9658   12.7048  |
+  |   7 | -696.268  6.1826    9  0.722 21.0165   11.5495   12.1352   12.9909  |
+  |   8 | -693.829  4.8789    9  0.845 23.3169   11.6489   12.3145   13.2869  |
+  +---------------------------------------------------------------------------+
+   * optimal lag
+   Endogenous: dpw gq infl
+    Exogenous: _cons
+
+. 
+. * Estimation du VAR(2) ; l'ordre des variables fixe l'ordre de Cholesky
+. var dpw gq infl, lags(1/2)
+
+Vector autoregression
+
+Sample: 1990q3 thru 2024q4                      Number of obs     =        138
+Log likelihood =  -749.9213                     AIC               =   11.17277
+FPE            =   14.28775                     HQIC              =   11.35379
+Det(Sigma_ml)  =   10.53595                     SBIC              =   11.61822
+
+Equation           Parms      RMSE     R-sq      chi2     P>chi2
+----------------------------------------------------------------
+dpw                   7     3.20735   0.1610   26.47975   0.0002
+gq                    7     1.55728   0.1051   16.21333   0.0127
+infl                  7     .768619   0.6537   260.4571   0.0000
+----------------------------------------------------------------
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+dpw          |
+         dpw |
+         L1. |   .4277797    .087652     4.88   0.000      .255985    .5995744
+         L2. |  -.1420719   .0937394    -1.52   0.130    -.3257977    .0416539
+             |
+          gq |
+         L1. |  -.2263709   .1749789    -1.29   0.196    -.5693233    .1165815
+         L2. |  -.0098042   .1758813    -0.06   0.956    -.3545252    .3349167
+             |
+        infl |
+         L1. |  -.3389497   .3667671    -0.92   0.355      -1.0578    .3799007
+         L2. |   .1298578   .3204247     0.41   0.685    -.4981631    .7578786
+             |
+       _cons |   1.363338   .4976953     2.74   0.006     .3878728    2.338802
+-------------+----------------------------------------------------------------
+gq           |
+         dpw |
+         L1. |  -.0443623   .0425581    -1.04   0.297    -.1277746      .03905
+         L2. |   .0679855   .0455137     1.49   0.135    -.0212198    .1571908
+             |
+          gq |
+         L1. |   .1648043   .0849584     1.94   0.052     -.001711    .3313196
+         L2. |   .2042498   .0853965     2.39   0.017     .0368758    .3716238
+             |
+        infl |
+         L1. |   .0116605   .1780782     0.07   0.948    -.3373664    .3606874
+         L2. |  -.0616214   .1555774    -0.40   0.692    -.3665474    .2433046
+             |
+       _cons |   .7333777   .2416484     3.03   0.002     .2597556       1.207
+-------------+----------------------------------------------------------------
+infl         |
+         dpw |
+         L1. |   .1285287   .0210052     6.12   0.000     .0873593     .169698
+         L2. |   .0541078    .022464     2.41   0.016     .0100793    .0981364
+             |
+          gq |
+         L1. |  -.1129404   .0419325    -2.69   0.007    -.1951265   -.0307543
+         L2. |   .0009284   .0421487     0.02   0.982    -.0816815    .0835383
+             |
+        infl |
+         L1. |   .3662524   .0878931     4.17   0.000      .193985    .5385197
+         L2. |   .2069728   .0767875     2.70   0.007     .0564721    .3574735
+             |
+       _cons |   .3868596   .1192691     3.24   0.001     .1530965    .6206228
+------------------------------------------------------------------------------
+
+. estimates store var2
+
+. * Autocorrélation des résidus (test LM) et normalité
+. varlmar, mlag(4)
+
+   Lagrange-multiplier test
+  +--------------------------------------+
+  | lag  |      chi2    df   Prob > chi2 |
+  |------+-------------------------------|
+  |   1  |    7.8240     9     0.55198   |
+  |   2  |    9.6753     9     0.37740   |
+  |   3  |   14.4669     9     0.10666   |
+  |   4  |    2.5132     9     0.98053   |
+  +--------------------------------------+
+   H0: no autocorrelation at lag order
+
+. varnorm, jbera
+
+   Jarque-Bera test
+  +--------------------------------------------------------+
+  |           Equation |            chi2   df  Prob > chi2 |
+  |--------------------+-----------------------------------|
+  |                dpw |            2.010   2    0.36604   |
+  |                 gq |            0.137   2    0.93358   |
+  |               infl |            0.347   2    0.84085   |
+  |                ALL |            2.494   6    0.86912   |
+  +--------------------------------------------------------+
+
+. * Stabilité : toutes les valeurs propres doivent être de module inférieur à 1
+. varstable, graph
+
+   Eigenvalue stability condition
+  +----------------------------------------+
+  |        Eigenvalue        |   Modulus   |
+  |--------------------------+-------------|
+  |   .6852909               |   .685291   |
+  |   .2719219 +  .3502567i  |    .44342   |
+  |   .2719219 -  .3502567i  |    .44342   |
+  |   .4357651               |   .435765   |
+  |  -.3814754               |   .381475   |
+  |  -.3245881               |   .324588   |
+  +----------------------------------------+
+   All the eigenvalues lie inside the unit circle.
+   VAR satisfies stability condition.
+
+. graph export "fig_stabilite_var.png", replace width(1600)
+file fig_stabilite_var.png saved as PNG format
+
+. 
+. * Causalité au sens de Granger (tests de Wald équation par équation)
+. vargranger
+
+   Granger causality Wald tests
+  +------------------------------------------------------------------+
+  |          Equation           Excluded |   chi2     df Prob > chi2 |
+  |--------------------------------------+---------------------------|
+  |               dpw                 gq |  1.7426     2    0.418    |
+  |               dpw               infl |   .9773     2    0.613    |
+  |               dpw                ALL |  2.1989     4    0.699    |
+  |--------------------------------------+---------------------------|
+  |                gq                dpw |  2.7445     2    0.254    |
+  |                gq               infl |  .24899     2    0.883    |
+  |                gq                ALL |  2.9081     4    0.573    |
+  |--------------------------------------+---------------------------|
+  |              infl                dpw |  52.886     2    0.000    |
+  |              infl                 gq |    7.42     2    0.024    |
+  |              infl                ALL |  56.385     4    0.000    |
+  +------------------------------------------------------------------+
+
+. * Test équivalent écrit à la main dans l'équation de l'inflation
+. test [infl]L.dpw [infl]L2.dpw
+
+ ( 1)  [infl]L.dpw = 0
+ ( 2)  [infl]L2.dpw = 0
+
+           chi2(  2) =   52.89
+         Prob > chi2 =    0.0000
+
+. 
+. * Moyenne de long horizon : mu = (I - A1 - A2)^(-1) c
+. * Dans e(b), chaque équation range ses coefficients ainsi :
+. * L.dpw L2.dpw L.gq L2.gq L.infl L2.infl _cons
+. mata:
+------------------------------------------------- mata (type end to exit) ------------------------------------------------------------------------------------------
+: b  = st_matrix("e(b)")
+
+: B  = rowshape(b, 3)
+
+: A1 = B[., (1, 3, 5)]
+
+: A2 = B[., (2, 4, 6)]
+
+: c  = B[., 7]
+
+: mu = luinv(I(3) - A1 - A2) * c
+
+: mu
+                 1
+    +---------------+
+  1 |  1.208170386  |
+  2 |  1.118099817  |
+  3 |  1.130045606  |
+    +---------------+
+
+: end
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+. 
+. * Fonctions de réponse impulsionnelle orthogonalisées et décomposition de variance
+. irf create var2, set(irf_var, replace) step(12)
+(file irf_var.irf created)
+(file irf_var.irf now active)
+(file irf_var.irf updated)
+
+. irf graph oirf, impulse(dpw) response(infl gq) name(g_irf1, replace)
+
+. graph export "fig_irf_dpw.png", replace width(2000)
+file fig_irf_dpw.png saved as PNG format
+
+. irf graph oirf, impulse(gq) response(infl) name(g_irf2, replace)
+
+. graph export "fig_irf_gq.png", replace width(2000)
+file fig_irf_gq.png saved as PNG format
+
+. irf table oirf, impulse(dpw) response(infl)
+
+Results from var2
+
+---------------------------------------------
+         |      (1)         (1)         (1)  
+    Step |     oirf       Lower       Upper  
+---------+-----------------------------------
+       0 |    .2255     .103421     .347579
+       1 |  .474634     .327223     .622045
+       2 |  .562967     .390532     .735402
+       3 |  .352648     .178054     .527241
+       4 |  .193529     .024768      .36229
+       5 |  .096002    -.054394     .246399
+       6 |  .057611    -.075248     .190471
+       7 |  .039398    -.070697     .149493
+       8 |  .028832    -.055006     .112669
+       9 |  .020299     -.04001     .080609
+      10 |  .013869    -.029408     .057146
+      11 |  .009296    -.022376     .040969
+      12 |  .006266    -.017234     .029767
+---------------------------------------------
+95% lower and upper bounds reported.
+(1) irfname = var2, impulse = dpw, and response = infl.
+
+. irf table fevd, impulse(dpw gq infl) response(infl) step(12)
+
+Results from var2
+
+-------------------------------------------------------------------------------------------------------------------
+         |      (1)         (1)         (1)         (2)         (2)         (2)         (3)         (3)         (3)  
+    Step |     fevd       Lower       Upper        fevd       Lower       Upper        fevd       Lower       Upper  
+---------+---------------------------------------------------------------------------------------------------------
+       0 |        0           0           0           0           0           0           0           0           0
+       1 |  .090673    -.000696     .182042     .071001    -.007789     .149791     .838326     .725847     .950805
+       2 |  .303847     .161708     .445985     .109422     .015695     .203149     .586731     .447585     .725878
+       3 |  .454775      .29892     .610631     .104711     .009992      .19943     .440514     .302566     .578463
+       4 |  .485649     .316069     .655229     .118094     .002979      .23321     .396257     .254433      .53808
+       5 |  .490327     .311683      .66897     .125976    -.005054     .257006     .383697     .238598     .528796
+       6 |  .489058     .306132     .671984     .131342    -.010001     .272686       .3796     .232976     .526223
+       7 |  .488177      .30335     .673005     .133791    -.012794     .280377     .378031     .230832     .525231
+       8 |  .487729     .302045     .673413     .134994     -.01421     .284198     .377276     .229855     .524698
+       9 |  .487557     .301462     .673653     .135541    -.014939     .286022     .376901     .229368     .524434
+      10 |  .487479     .301179      .67378     .135805    -.015315     .286926     .376715      .22911      .52432
+      11 |  .487442     .301038     .673846     .135931    -.015511     .287372     .376628     .228978     .524277
+      12 |  .487422     .300968     .673877     .135991    -.015612     .287593     .376587     .228913     .524261
+-------------------------------------------------------------------------------------------------------------------
+95% lower and upper bounds reported.
+(1) irfname = var2, impulse = dpw, and response = infl.
+(2) irfname = var2, impulse = gq, and response = infl.
+(3) irfname = var2, impulse = infl, and response = infl.
+
+. * Prévisions dynamiques sur 8 trimestres
+. fcast compute f_, step(8)
+
+. fcast graph f_infl, name(g_fcast, replace)
+
+. graph export "fig_prevision_infl.png", replace width(2000)
+file fig_prevision_infl.png saved as PNG format
+
+. * fcast ajoute 8 trimestres vides à la base : on les retire avant la suite
+. drop if t > tq(2024q4)
+(8 observations deleted)
+
+. 
+. * Ordre du VAR en niveau (les retards du VECM valent p - 1)
+. varsoc lc ly, maxlag(8)
+
+Lag-order selection criteria
+
+   Sample: 1992q1 thru 2024q4                              Number of obs = 132
+  +---------------------------------------------------------------------------+
+  | Lag |    LL      LR      df    p     FPE       AIC      HQIC      SBIC    |
+  |-----+---------------------------------------------------------------------|
+  |   0 |  350.137                     .000018   -5.2748  -5.25705  -5.23112  |
+  |   1 |  861.037  1021.8    4  0.000 8.1e-09  -12.9551  -12.9019* -12.8241* |
+  |   2 |  865.857  9.6409*   4  0.047 8.0e-09* -12.9675* -12.8788  -12.7491  |
+  |   3 |  868.126  4.5378    4  0.338 8.2e-09  -12.9413  -12.8171  -12.6356  |
+  |   4 |   871.33  6.4076    4  0.171 8.3e-09  -12.9292  -12.7695  -12.5361  |
+  |   5 |  873.343  4.0266    4  0.402 8.6e-09  -12.8991  -12.7039  -12.4187  |
+  |   6 |  875.482  4.2771    4  0.370 8.8e-09  -12.8709  -12.6402  -12.3031  |
+  |   7 |  876.258  1.5518    4  0.817 9.3e-09  -12.8221  -12.5558  -12.1669  |
+  |   8 |  877.252  1.9885    4  0.738 9.7e-09  -12.7765  -12.4748   -12.034  |
+  +---------------------------------------------------------------------------+
+   * optimal lag
+   Endogenous: lc ly
+    Exogenous: _cons
+
+. 
+. * Test de cointégration de Johansen (constante non restreinte)
+. vecrank lc ly, lags(2) trend(constant) max levela
+
+Johansen tests for cointegration
+Trend: Constant                                            Number of obs  = 138
+Sample: 1990q3 thru 2024q4                                 Number of lags =   2
+-------------------------------------------------------------------------------
+Maximum                                        Trace     ----Critical value----
+   rank  Params           LL  Eigenvalue   statistic            5%           1%
+      0      6      890.1106                 34.9218         15.41        20.04
+      1      9     907.02159     0.21736      1.0998*1*5      3.76         6.65
+      2      10    907.57149     0.00794
+-------------------------------------------------------------------------------
+Maximum                        ------Eigenvalue-----     ----Critical value----
+   rank  Params           LL                 Maximum            5%           1%
+      0      6      890.1106                 33.8220         14.07        18.63
+      1      9     907.02159     0.21736      1.0998          3.76         6.65
+      2      10    907.57149     0.00794
+-------------------------------------------------------------------------------
+* selected rank
+
+. 
+. * Estimation du VECM avec un vecteur de cointégration
+. vec lc ly, rank(1) lags(2) trend(constant)
+
+Vector error-correction model
+
+Sample: 1990q3 thru 2024q4                      Number of obs     =        138
+                                                AIC               =  -13.01481
+Log likelihood =  907.0216                      HQIC              =  -12.93723
+Det(Sigma_ml)  =  6.70e-09                      SBIC              =   -12.8239
+
+Equation           Parms      RMSE     R-sq      chi2     P>chi2
+----------------------------------------------------------------
+D_lc                  4     .008494   0.4765   121.9605   0.0000
+D_ly                  4     .012529   0.3225   63.78777   0.0000
+----------------------------------------------------------------
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+D_lc         |
+        _ce1 |
+         L1. |  -.3619566    .071876    -5.04   0.000     -.502831   -.2210821
+             |
+          lc |
+         LD. |   .0862445   .0941086     0.92   0.359     -.098205    .2706939
+             |
+          ly |
+         LD. |   .0720836   .0816783     0.88   0.377     -.088003    .2321701
+             |
+       _cons |  -.0004822   .0012147    -0.40   0.691     -.002863    .0018986
+-------------+----------------------------------------------------------------
+D_ly         |
+        _ce1 |
+         L1. |  -.0367014   .1060211    -0.35   0.729    -.2444989    .1710961
+             |
+          lc |
+         LD. |   .2181602   .1388153     1.57   0.116    -.0539128    .4902332
+             |
+          ly |
+         LD. |   .1382542   .1204799     1.15   0.251    -.0978821    .3743906
+             |
+       _cons |   .0047556   .0017918     2.65   0.008     .0012438    .0082675
+------------------------------------------------------------------------------
+
+Cointegrating equations
+
+Equation           Parms    chi2     P>chi2
+-------------------------------------------
+_ce1                  1   31681.03   0.0000
+-------------------------------------------
+
+Identification:  beta is exactly identified
+
+                 Johansen normalization restriction imposed
+------------------------------------------------------------------------------
+        beta | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+_ce1         |
+          lc |          1          .        .       .            .           .
+          ly |  -.7999824   .0044945  -177.99   0.000    -.8087914   -.7911734
+       _cons |  -2.445944          .        .       .            .           .
+------------------------------------------------------------------------------
+
+. estimates store vecm_base
+
+. * Vitesse d'ajustement, délai moyen et demi-vie
+. scalar alpha_c = _b[D_lc:L._ce1]
+
+. display "alpha (lc)          = " %7.4f alpha_c
+alpha (lc)          = -0.3620
+
+. display "délai moyen 1/|a|   = " %7.2f 1/abs(alpha_c) " trimestres"
+délai moyen 1/|a|   =    2.76 trimestres
+
+. display "demi-vie            = " %7.2f ln(0.5)/ln(1+alpha_c) " trimestres"
+demi-vie            =    1.54 trimestres
+
+. * Terme de correction d'erreur estimé
+. predict ect, ce equation(_ce1)
+
+. tsline ect, yline(0) title("Écart à l'équilibre de long terme") ylabel(, angle(0)) xtitle("") ytitle("ECT") name(g_ect, replace)
+
+. graph export "fig_ect.png", replace width(2000)
+file fig_ect.png saved as PNG format
+
+. 
+. * Diagnostics du VECM
+. veclmar, mlag(4)
+
+   Lagrange-multiplier test
+  +--------------------------------------+
+  | lag  |      chi2    df   Prob > chi2 |
+  |------+-------------------------------|
+  |   1  |    5.2657     4     0.26111   |
+  |   2  |    5.7090     4     0.22196   |
+  |   3  |    4.8187     4     0.30641   |
+  |   4  |    4.3941     4     0.35528   |
+  +--------------------------------------+
+   H0: no autocorrelation at lag order
+
+. vecnorm, jbera
+
+   Jarque-Bera test
+  +--------------------------------------------------------+
+  |           Equation |            chi2   df  Prob > chi2 |
+  |--------------------+-----------------------------------|
+  |               D_lc |            0.726   2    0.69550   |
+  |               D_ly |            1.431   2    0.48904   |
+  |                ALL |            2.157   4    0.70694   |
+  +--------------------------------------------------------+
+
+. * Stabilité : k - r = 1 valeur propre unitaire, les autres de module < 1
+. vecstable, graph
+
+   Eigenvalue stability condition
+  +----------------------------------------+
+  |        Eigenvalue        |   Modulus   |
+  |--------------------------+-------------|
+  |          1               |         1   |
+  |   .7305671               |   .730567   |
+  |   .1888879               |   .188888   |
+  | -.02755241               |   .027552   |
+  +----------------------------------------+
+   The VECM specification imposes a unit modulus.
+
+. graph export "fig_stabilite_vecm.png", replace width(1600)
+file fig_stabilite_vecm.png saved as PNG format
+
+. * Corrélogramme du terme de correction d'erreur (doit décroître rapidement)
+. ac ect, lags(20) title("ACF du terme de correction d'erreur") ylabel(, angle(0) format(%3.1f)) name(ac_ect, replace)
+
+. graph export "fig_acf_ect.png", replace width(2000)
+file fig_acf_ect.png saved as PNG format
+
+. 
+. * Test de Wald de la restriction de long terme beta = 0,8
+. * (les paramètres de beta sont stockés dans e(beta) et e(V_beta))
+. matrix bb = e(beta)
+
+. matrix Vb = e(V_beta)
+
+. scalar j_ly = colnumb(bb, "_ce1:ly")
+
+. scalar z_b = (el(bb, 1, j_ly) + 0.8) / sqrt(el(Vb, j_ly, j_ly))
+
+. display "z = " %6.3f z_b "   p = " %6.4f 2*normal(-abs(z_b))
+z =  0.004   p = 0.9969
+
+. * Test d'exogénéité faible du revenu (alpha_y = 0)
+. constraint define 1 [D_ly]L._ce1 = 0
+
+. vec lc ly, rank(1) lags(2) trend(constant) aconstraints(1)
+
+Iteration 1:  Log likelihood =  906.9617
+Iteration 2:  Log likelihood =  906.9617
+Iteration 3:  Log likelihood =  906.9617
+Iteration 4:  Log likelihood =  906.9617
+
+Estimating VAR coefficients
+
+Iteration 1:   tolerance =  .01902712
+Iteration 2:   tolerance =  .00001634
+Iteration 3:   tolerance =  1.377e-08
+Iteration 4:   tolerance =  1.163e-11
+
+Vector error-correction model
+
+Sample: 1990q3 thru 2024q4                      Number of obs     =        138
+                                                AIC               =  -13.02843
+Log likelihood =  906.9617                      HQIC              =  -12.95947
+Det(Sigma_ml)  =  6.71e-09                      SBIC              =  -12.85873
+
+Impact parameters
+
+Equation           Parms    chi2     P>chi2
+-------------------------------------------
+D_lc                  1   37.09881   0.0000
+D_ly                  0          .        .
+-------------------------------------------
+------------------------------------------------------------------------------
+          Pi | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+D_lc         |
+          lc |
+         L1. |   -.346461   .0568819    -6.09   0.000    -.4579475   -.2349744
+             |
+          ly |
+         L1. |   .2772551   .0455197     6.09   0.000     .1880381    .3664722
+-------------+----------------------------------------------------------------
+D_ly         |
+          lc |
+         L1. |          0  (omitted)
+             |
+          ly |
+         L1. |          0  (omitted)
+------------------------------------------------------------------------------
+
+Identification:  beta is underidentified
+
+LR test of identifying restrictions: chi2(1) = .1198       Prob > chi2 = 0.729
+
+. estimates store vecm_exo
+
+. lrtest vecm_base vecm_exo, df(1)
+
+Likelihood-ratio test
+Assumption: vecm_exo nested within vecm_base
+
+ LR chi2(1) =   0.12
+Prob > chi2 = 0.7293
+
+. 
+. * Réponses du VECM : un choc de revenu a un effet permanent sur la consommation
+. estimates restore vecm_base
+(results vecm_base are active now)
+
+. irf create vec1, set(irf_vec, replace) step(20)
+(file irf_vec.irf created)
+(file irf_vec.irf now active)
+(file irf_vec.irf updated)
+
+. irf graph oirf, impulse(ly) response(lc) name(g_irf_vec, replace)
+
+. graph export "fig_irf_vecm.png", replace width(2000)
+file fig_irf_vecm.png saved as PNG format
+
+. 
+. * Sélection automatique des retards par le critère AIC (au plus 4 retards)
+. ardl lc ly infl, maxlags(4) aic
+
+ARDL(1,3,4) regression
+
+Sample: 1991q1 thru 2024q4                            Number of obs =      136
+                                                      F(10, 125)    = 26117.30
+                                                      Prob > F      =   0.0000
+                                                      R-squared     =   0.9995
+                                                      Adj R-squared =   0.9995
+Log likelihood = 495.05151                            Root MSE      =   0.0066
+
+------------------------------------------------------------------------------
+          lc | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          lc |
+         L1. |   .6892111   .0620448    11.11   0.000     .5664167    .8120055
+             |
+          ly |
+         --. |   .4031338   .0464043     8.69   0.000      .311294    .4949736
+         L1. |  -.1541465   .0780899    -1.97   0.051    -.3086961    .0004031
+         L2. |   .1025467   .0748041     1.37   0.173    -.0454998    .2505932
+         L3. |   -.103207   .0501605    -2.06   0.042    -.2024807   -.0039332
+             |
+        infl |
+         --. |  -.0010003   .0006525    -1.53   0.128    -.0022916     .000291
+         L1. |   .0003494   .0007997     0.44   0.663    -.0012333    .0019321
+         L2. |   .0003454    .000796     0.43   0.665      -.00123    .0019208
+         L3. |  -.0010417   .0008106    -1.29   0.201    -.0026459    .0005625
+         L4. |   .0016819   .0006614     2.54   0.012     .0003729    .0029909
+             |
+       _cons |   .7613767   .1540604     4.94   0.000     .4564721    1.066281
+------------------------------------------------------------------------------
+
+. * Variante : critère de Schwarz (SBIC)
+. ardl lc ly infl, maxlags(4) bic
+
+ARDL(1,0,0) regression
+
+Sample: 1991q1 thru 2024q4                            Number of obs =      136
+                                                      F(3, 132)     = 81977.22
+                                                      Prob > F      =   0.0000
+                                                      R-squared     =   0.9995
+                                                      Adj R-squared =   0.9995
+Log likelihood = 487.26146                            Root MSE      =   0.0068
+
+------------------------------------------------------------------------------
+          lc | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          lc |
+         L1. |   .5758471   .0349088    16.50   0.000     .5067941    .6449001
+             |
+          ly |   .3393673   .0279755    12.13   0.000     .2840289    .3947057
+        infl |  -.0006012   .0004687    -1.28   0.202    -.0015282    .0003259
+       _cons |   1.034443   .0874009    11.84   0.000     .8615551     1.20733
+------------------------------------------------------------------------------
+
+. 
+. * ARDL(1,1,1) en niveau et coefficients de long terme par la méthode delta
+. ardl lc ly infl, lags(1 1 1)
+
+ARDL(1,1,1) regression
+
+Sample: 1990q2 thru 2024q4                            Number of obs =      139
+                                                      F(5, 133)     = 53291.30
+                                                      Prob > F      =   0.0000
+                                                      R-squared     =   0.9995
+                                                      Adj R-squared =   0.9995
+Log likelihood = 501.25163                            Root MSE      =   0.0067
+
+------------------------------------------------------------------------------
+          lc | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          lc |
+         L1. |   .6519796   .0482799    13.50   0.000     .5564837    .7474754
+             |
+          ly |
+         --. |    .409944   .0447802     9.15   0.000     .3213706    .4985174
+         L1. |  -.1314192   .0639068    -2.06   0.042    -.2578245    -.005014
+             |
+        infl |
+         --. |  -.0009041   .0006442    -1.40   0.163    -.0021783    .0003701
+         L1. |   .0004536   .0006492     0.70   0.486    -.0008305    .0017376
+             |
+       _cons |   .8478556     .12114     7.00   0.000     .6082454    1.087466
+------------------------------------------------------------------------------
+
+. * Réplication par les MCO pour accéder à tous les tests post-estimation
+. regress lc L.lc ly L.ly infl L.infl
+
+      Source |       SS           df       MS      Number of obs   =       139
+-------------+----------------------------------   F(5, 133)       =  53291.30
+       Model |  12.0246691         5  2.40493382   Prob > F        =    0.0000
+    Residual |  .006002034       133  .000045128   R-squared       =    0.9995
+-------------+----------------------------------   Adj R-squared   =    0.9995
+       Total |  12.0306712       138  .087178777   Root MSE        =    .00672
+
+------------------------------------------------------------------------------
+          lc | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          lc |
+         L1. |   .6519796   .0482799    13.50   0.000     .5564837    .7474754
+             |
+          ly |
+         --. |    .409944   .0447802     9.15   0.000     .3213706    .4985174
+         L1. |  -.1314192   .0639068    -2.06   0.042    -.2578245    -.005014
+             |
+        infl |
+         --. |  -.0009041   .0006442    -1.40   0.163    -.0021783    .0003701
+         L1. |   .0004536   .0006492     0.70   0.486    -.0008305    .0017376
+             |
+       _cons |   .8478556     .12114     7.00   0.000     .6082454    1.087466
+------------------------------------------------------------------------------
+
+. nlcom (theta_ly: (_b[ly] + _b[L.ly]) / (1 - _b[L.lc]))       ///
+>       (theta_infl: (_b[infl] + _b[L.infl]) / (1 - _b[L.lc]))
+
+    theta_ly: (_b[ly] + _b[L.ly]) / (1 - _b[L.lc])
+  theta_infl: (_b[infl] + _b[L.infl]) / (1 - _b[L.lc])
+
+------------------------------------------------------------------------------
+          lc | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+    theta_ly |   .8003115   .0045336   176.53   0.000     .7914258    .8091972
+  theta_infl |  -.0012945   .0014249    -0.91   0.364    -.0040872    .0014982
+------------------------------------------------------------------------------
+
+. 
+. * Forme à correction d'erreur (paramétrisation ec1 : long terme en t-1)
+. ardl lc ly infl, lags(1 1 1) ec1
+
+ARDL(1,1,1) regression
+
+Sample: 1990q2 thru 2024q4                              Number of obs =    139
+                                                        R-squared     = 0.5575
+                                                        Adj R-squared = 0.5409
+Log likelihood = 501.25163                              Root MSE      = 0.0067
+
+------------------------------------------------------------------------------
+        D.lc | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+ADJ          |
+          lc |
+         L1. |  -.3480204   .0482799    -7.21   0.000    -.4435163   -.2525246
+-------------+----------------------------------------------------------------
+LR           |
+          ly |
+         L1. |   .8003115   .0045336   176.53   0.000     .7913442    .8092788
+             |
+        infl |
+         L1. |  -.0012945   .0014249    -0.91   0.365    -.0041129    .0015238
+-------------+----------------------------------------------------------------
+SR           |
+          ly |
+         D1. |    .409944   .0447802     9.15   0.000     .3213706    .4985174
+             |
+        infl |
+         D1. |  -.0009041   .0006442    -1.40   0.163    -.0021783    .0003701
+             |
+       _cons |   .8478556     .12114     7.00   0.000     .6082454    1.087466
+------------------------------------------------------------------------------
+
+. * Vitesse d'ajustement, délai moyen et demi-vie
+. display "lambda            = " %7.4f _b[ADJ:L.lc]
+lambda            = -0.3480
+
+. display "délai moyen 1/|l| = " %7.2f 1/abs(_b[ADJ:L.lc]) " trimestres"
+délai moyen 1/|l| =    2.87 trimestres
+
+. display "demi-vie          = " %7.2f ln(0.5)/ln(1+_b[ADJ:L.lc]) " trimestres"
+demi-vie          =    1.62 trimestres
+
+. * Test des bornes de Pesaran, Shin et Smith (2001)
+. estat ectest
+
+Pesaran, Shin, and Smith (2001) bounds test
+
+H0: no level relationship                                        F =    17.614
+Case 3                                                           t =    -7.208
+
+Finite sample (2 variables, 139 observations, 2 short-run coefficients)
+
+Kripfganz and Schneider (2020) critical values and approximate p-values
+
+   | 10%              | 5%               | 1%               | p-value         
+   |     I(0)     I(1)|     I(0)     I(1)|     I(0)     I(1)|     I(0)     I(1)
+---+------------------+------------------+------------------+-----------------
+ F |   3.196    4.156 |   3.848    4.893 |   5.297    6.496 |   0.000    0.000
+ t |  -2.565   -3.222 |  -2.869   -3.548 |  -3.462   -4.168 |   0.000    0.000
+
+do not reject H0 if
+    either F or t are closer to zero than critical values for I(0) variables
+      (if either p-value  > desired level for I(0) variables)
+reject H0 if
+    both F and t are more extreme than critical values for I(1) variables
+      (if both   p-values < desired level for I(1) variables)
+
+decision: no rejection (.a), inconclusive (.), or rejection (.r) at levels:
+
+             |       10%         5%         1% 
+-------------+--------------------------------
+    decision |        .r         .r         .r 
+
+. 
+. * Vérification manuelle : ECM non restreint estimé par les MCO
+. regress D.lc L.lc L.ly L.infl D.ly D.infl
+
+      Source |       SS           df       MS      Number of obs   =       139
+-------------+----------------------------------   F(5, 133)       =     33.51
+       Model |  .007561912         5  .001512382   Prob > F        =    0.0000
+    Residual |  .006002034       133  .000045128   R-squared       =    0.5575
+-------------+----------------------------------   Adj R-squared   =    0.5409
+       Total |  .013563946       138  .000098289   Root MSE        =    .00672
+
+------------------------------------------------------------------------------
+        D.lc | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+          lc |
+         L1. |  -.3480204   .0482799    -7.21   0.000    -.4435163   -.2525246
+             |
+          ly |
+         L1. |   .2785248    .038522     7.23   0.000     .2023298    .3547198
+             |
+        infl |
+         L1. |  -.0004505   .0004934    -0.91   0.363    -.0014264    .0005253
+             |
+          ly |
+         D1. |    .409944   .0447802     9.15   0.000     .3213706    .4985174
+             |
+        infl |
+         D1. |  -.0009041   .0006442    -1.40   0.163    -.0021783    .0003701
+             |
+       _cons |   .8478556     .12114     7.00   0.000     .6082454    1.087466
+------------------------------------------------------------------------------
+
+. * Statistique F des bornes (nullité jointe des termes en niveau)
+. test L.lc L.ly L.infl
+
+ ( 1)  L.lc = 0
+ ( 2)  L.ly = 0
+ ( 3)  L.infl = 0
+
+       F(  3,   133) =   17.61
+            Prob > F =    0.0000
+
+. * Statistique t des bornes : t de Student du coefficient de L.lc
+. display _b[L.lc] / _se[L.lc]
+-7.2083845
+
+. 
+. * Diagnostics sur le modèle en niveau
+. quietly regress lc L.lc ly L.ly infl L.infl
+
+. estat bgodfrey, lags(1/4)
+
+Breusch–Godfrey LM test for autocorrelation
+---------------------------------------------------------------------------
+    lags(p)  |          chi2               df                 Prob > chi2
+-------------+-------------------------------------------------------------
+       1     |          0.008               1                   0.9272
+       2     |          1.494               2                   0.4737
+       3     |          2.107               3                   0.5504
+       4     |          4.182               4                   0.3820
+---------------------------------------------------------------------------
+                        H0: no serial correlation
+
+. estat hettest
+
+Breusch–Pagan/Cook–Weisberg test for heteroskedasticity 
+Assumption: Normal error terms
+Variable: Fitted values of lc
+
+H0: Constant variance
+
+    chi2(1) =   0.15
+Prob > chi2 = 0.6981
+
+. estat imtest, white
+
+White's test
+H0: Homoskedasticity
+Ha: Unrestricted heteroskedasticity
+
+   chi2(20) =  13.46
+Prob > chi2 = 0.8568
+
+Cameron & Trivedi's decomposition of IM-test
+
+--------------------------------------------------
+              Source |       chi2     df         p
+---------------------+----------------------------
+  Heteroskedasticity |      13.46     20    0.8568
+            Skewness |       5.65      5    0.3414
+            Kurtosis |       0.09      1    0.7593
+---------------------+----------------------------
+               Total |      19.21     26    0.8276
+--------------------------------------------------
+
+. * Normalité des résidus : statistique de Jarque-Bera calculée à la main
+. predict u_ardl, residuals
+(1 missing value generated)
+
+. quietly summarize u_ardl, detail
+
+. scalar jb = r(N)/6 * (r(skewness)^2 + (r(kurtosis) - 3)^2/4)
+
+. display "Jarque-Bera = " %6.3f jb "   p = " %6.4f chi2tail(2, jb)
+Jarque-Bera =  0.131   p = 0.9365
+
+. quietly regress lc L.lc ly L.ly infl L.infl
+
+. estat ovtest
+
+Ramsey RESET test for omitted variables
+Omitted: Powers of fitted values of lc
+
+H0: Model has no omitted variables
+
+F(3, 130) =   1.78
+ Prob > F = 0.1546
+
+. * Corrélogramme des résidus (aucun pic hors de la bande de confiance attendu)
+. ac u_ardl, lags(20) title("ACF des résidus de l'ARDL") ylabel(, angle(0) format(%3.1f)) name(ac_u, replace)
+
+. graph export "fig_acf_residus_ardl.png", replace width(2000)
+file fig_acf_residus_ardl.png saved as PNG format
+
+. * Stabilité des paramètres (CUSUM sur résidus récursifs)
+. estat sbcusum
+
+Cumulative sum test for parameter stability
+
+Sample: 1990q2 thru 2024q4                 Number of obs = 139
+H0: No structural break
+
+                   Test      -------- Critical value ---------
+      Type    statistic           1%           5%          10%
+--------------------------------------------------------------
+ Recursive       0.5881       1.1430       0.9479       0.8499
+--------------------------------------------------------------
+
+. graph export "fig_cusum.png", replace width(2000)
+file fig_cusum.png saved as PNG format
+
+. 
+. log close
+      name:  <unnamed>
+       log:  D:\Bureau\didacticiel_var_vecm_ardl\tutoriel_var_vecm_ardl.log
+  log type:  text
+ closed on:  10 Dec 2026, 05:20:09
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
