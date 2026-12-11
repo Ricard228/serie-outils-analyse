@@ -1,7 +1,11 @@
-LOG D'EXÉCUTION – Série 17 – Pauvreté, inégalités et ciblage des ménages au Togo (EHCVM 2021-2022)
-Généré le 2026-12-11 09:31 – Python 3.12, PyTorch 2.15 (CPU)
+LOG D'EXÉCUTION DE L'ARTICLE
+Pauvreté monétaire, inégalités et ciblage des ménages au Togo (EHCVM 2021-2022)
+Kossi Nevame AGBENU – décembre 2026
+Généré le 2026-12-11 09:46 – Python 3.12, PyTorch 2.15 (processeur)
+Les programmes 01 à 04 (notebooks Jupyter) contiennent leurs sorties d'exécution dans les notebooks eux-mêmes.
 ====================================================================================================
-### 06_robustesse_plan_sondage — 2026-12-11 09:27:51 — python D:\Bureau\Python_Jupyter_Claude\article\analyses\robustesse.py
+
+### Programme 05 – robustesse : plan de sondage et six spécifications
 Togo        P0 = 43.8 [41.3 ; 46.2]  deff=2.11  Gini=0.345 (se 0.005)
 Urbain      P0 = 24.6 [21.3 ; 27.9]  deff=1.71  Gini=0.335 (se 0.007)
 Rural       P0 = 58.2 [55.0 ; 61.4]  deff=2.55  Gini=0.292 (se 0.006)
@@ -16,8 +20,7 @@ R² MCO log-consommation (PMT classique) : 0.486
 OK robustesse
 ### fin : 24 s, code 0
 
-
-### 07_ml_avance_validation_grappes — exécution du 11/12/2026
+### Programme 06 – apprentissage automatique : validation par grappes et ciblage
 LightGBM optimisé (CV grappes) : {'subsample': 0.7, 'reg_lambda': 1, 'num_leaves': 15, 'n_estimators': 400, 'min_child_samples': 10, 'learning_rate': 0.02, 'colsample_bytree': 0.7} 0.8643 84s
   PMT classique (MCO)      AUC aléatoire=0.8604  grappes=0.8587
   Régression logistique    AUC aléatoire=0.8606  grappes=0.8584
@@ -26,11 +29,7 @@ LightGBM optimisé (CV grappes) : {'subsample': 0.7, 'reg_lambda': 1, 'num_leave
   LightGBM                 AUC aléatoire=0.8681  grappes=0.8642
 OK ml_avance en 166s
 
-[exited with code 0]
-
-
-
-### 08_dl_avance_validation_croisee — exécution du 11/12/2026
+### Programme 07 – apprentissage profond : validation croisée et attention
 MLP largeur=64 dropout=0.1 : AUC CV=0.8526  (60s)
 MLP largeur=64 dropout=0.3 : AUC CV=0.8590  (110s)
 MLP largeur=128 dropout=0.1 : AUC CV=0.8527  (131s)
@@ -40,11 +39,7 @@ MLP largeur=256 dropout=0.3 : AUC CV=0.8581  (218s)
 FT-Transformer : AUC CV=0.8562 (1036s)
 OK dl_avance en 1037s
 
-[exited with code 0]
-
-
-
-### 09_synthese_modeles — 2026-12-11 09:28:39 — python D:\Bureau\Python_Jupyter_Claude\article\analyses\synthese.py
+### Programme 08 – synthèse des modèles et intervalles de confiance
 PMT classique (MCO)                  AUC=0.8587 [0.8459;0.8690] excl=26.6
 Régression logistique                AUC=0.8584 [0.8452;0.8694] excl=26.8
 Forêt aléatoire                      AUC=0.8569 [0.8445;0.8674] excl=27.0
@@ -58,8 +53,7 @@ Ensemble (LightGBM + MLP + FT-T.)    AUC=0.8664 [0.8539;0.8758] excl=26.1
 OK synthèse
 ### fin : 32 s, code 0
 
-
-### 10_cartographie_SIG — 2026-12-11 09:29:11 — python D:\Bureau\Python_Jupyter_Claude\article\analyses\cartes.py
+### Programme 09 – cartographie SIG des régions et préfectures
 Préfectures sans données : [] | unités EHCVM non cartographiées : []
 carte : administrative
 carte : carte_01_p0.png
@@ -72,13 +66,7 @@ carte : carte_07_exclusion.png
 carte : préfectures
 ### fin : 26 s, code 0
 
-
-### 11_schemas_reseaux — 2026-12-11 09:29:37 — python D:\Bureau\Python_Jupyter_Claude\article\analyses\schemas_reseaux.py
-OK schémas
-### fin : 5 s, code 0
-
-
-### 12_extraction_resultats_article — 2026-12-11 09:28:15 — python D:\Bureau\Python_Jupyter_Claude\article\extraire_resultats.py
+### Programme 10 – extraction des résultats et modèle logit
 OK : resultats_article.json et figures/logit_effets_marginaux.png
 {
  "echantillon": {
@@ -139,37 +127,3 @@ OK : resultats_article.json et figures/logit_effets_marginaux.png
  }
 }
 ### fin : 24 s, code 0
-
-
-### 14_verification_references — 2026-12-11 09:29:42 — python D:\Bureau\Python_Jupyter_Claude\article\references\verifier_references.py
-Aiken2022                OK  2022 | Machine learning and phone data can improve targeting of humanitarian aid
-Blumenstock2015          OK  2015 | Predicting poverty and wealth from mobile phone metadata
-Breiman2001              OK  2001 | Random Forests
-Brown2018                OK  2018 | A poor means test? Econometric targeting in Africa
-Cameron2015              OK  2015 | A Practitioner’s Guide to Cluster-Robust Inference
-Chen2016                 OK  2016 | XGBoost
-Coady2004                OK  2004 | Targeting of Transfers in Developing Countries
-Deaton1997               OK  1997 | The analysis of household surveys
-Foster1984               OK  1984 | A Class of Decomposable Poverty Measures
-Gorishniy2021            OK  2021 | Revisiting Deep Learning Models for Tabular Data
-Grinsztajn2022           OK  2022 | Why do tree-based models still outperform deep learning on tabular data?
-Grosh1995                OK  1995 | Proxy means tests for targeting social programs
-Guo2016                  OK  2016 | Entity Embeddings of Categorical Variables
-Jean2016                 OK  2016 | Combining satellite imagery and machine learning to predict poverty
-Ke2017                   OK   | LightGBM: A Highly Efficient Gradient Boosting Decision Tree
-Loshchilov2019           OK   | Verifying your browser | OpenReview
-Loshchilov2019_arxiv     OK  2017 | Decoupled Weight Decay Regularization
-Lundberg2017             OK  2017 | A Unified Approach to Interpreting Model Predictions
-Lundberg2017_neurips     OK   | A Unified Approach to Interpreting Model Predictions
-McBride2018              OK  2016 | Retooling Poverty Targeting Using Out-of-Sample Validation and Machine Learning
-Paszke2019               OK  2019 | PyTorch: An Imperative Style, High-Performance Deep Learning Library
-Pedregosa2011            OK   | Scikit-learn: Machine Learning in Python
-Roberts2017              OK  2017 | Cross‐validation strategies for data with temporal, spatial, hierarchical, or phylogenetic
-Smith2019                OK  2019 | Super-convergence: very fast training of neural networks using large learning rates
-Vaswani2017              OK  2017 | Attention Is All You Need
-Wolter2007               OK  2007 | Introduction to Variance Estimation
-Gorishniy2021_neurips    OK   | Revisiting Deep Learning Models for Tabular Data
-Grinsztajn2022_neurips   OK   | Why do tree-based models still outperform deep learning on typical tabular data?
-Vaswani2017_neurips      OK   | Attention is All you Need
-Paszke2019_neurips       OK   | PyTorch: An Imperative Style, High-Performance Deep Learning Library
-### fin : 42 s, code 0
