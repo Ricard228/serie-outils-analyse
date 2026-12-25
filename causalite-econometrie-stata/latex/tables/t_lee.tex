@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering\small
+\caption{Bornes de Lee sur l'effet du bon en présence d'attrition différentielle (kg/ha)}\label{tab:lee}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Élément & Estimation & Erreur type & IC à 95~\% \\
+\midrule
+Ménages répondants (sur 4\,000) & 3\,399 & & \\
+Proportion élaguée dans le groupe avec bon & 12{,}2~\% & & \\
+\midrule
+Différence de moyennes parmi les répondants & 84{,}8 & 20{,}2 & [45{,}2 ; 124{,}4] \\
+Borne inférieure de Lee & $-$53{,}2 & 23{,}3 & [$-$98{,}9 ; $-$7{,}4] \\
+Borne supérieure de Lee & 218{,}6 & 23{,}5 & [172{,}6 ; 264{,}6] \\
+\midrule
+Intervalle de confiance de l'effet (Imbens et Manski) & & & [$-$91{,}6 ; 257{,}2] \\
+\bottomrule
+\multicolumn{4}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commande \texttt{leebounds}. Effet vrai du bon dans l'ensemble de la population : 104{,}1~kg/ha.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

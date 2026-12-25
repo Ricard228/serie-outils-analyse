@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering\small
+\caption{Effet de l'adoption par fonction de contrôle (première étape probit)}\label{tab:cf}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Terme & Coefficient & Erreur type & IC à 95~\% & $p$ \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{A. Fonction de contrôle additive}} \\
+Adoption & 426{,}5 & 60{,}4 & [308{,}1 ; 544{,}9] & $<$ 0{,}001 \\
+Fonction de contrôle & 173{,}9 & 37{,}5 & [100{,}3 ; 247{,}4] & $<$ 0{,}001 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{B. Fonction de contrôle en interaction avec l'adoption}} \\
+Adoption & 394{,}9 & 59{,}9 & [277{,}6 ; 512{,}3] & $<$ 0{,}001 \\
+Fonction de contrôle & 222{,}4 & 46{,}3 & [131{,}6 ; 313{,}2] & $<$ 0{,}001 \\
+Fonction de contrôle $\times$ adoption & $-$89{,}9 & 67{,}4 & [$-$222{,}1 ; 42{,}3] & 0{,}183 \\
+\bottomrule
+\multicolumn{5}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commande \texttt{cfregress}.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Effet du crédit : appariement, sélection par lasso et test de falsification}\label{tab:credit2}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Estimateur & Coefficient & Erreur type & IC à 95~\% & $p$ & Valeur vraie \\
+\midrule
+Appariement sur covariables (4 voisins, biais corrigé) & 216{,}9 & 20{,}2 & [177{,}3 ; 256{,}4] & $<$ 0{,}001 & 198{,}6 \\
+Appariement sur le score de propension & 225{,}5 & 22{,}1 & [182{,}2 ; 268{,}9] & $<$ 0{,}001 & 198{,}6 \\
+Doublement robuste avec lasso (\texttt{telasso}) & 220{,}2 & 19{,}1 & [182{,}7 ; 257{,}7] & $<$ 0{,}001 & 198{,}6 \\
+Double sélection (\texttt{dsregress}) & 216{,}5 & 19{,}1 & [179{,}1 ; 254{,}0] & $<$ 0{,}001 & 198{,}6 \\
+Découpage croisé (\texttt{xporegress}) & 214{,}2 & 19{,}1 & [176{,}8 ; 251{,}5] & $<$ 0{,}001 & 198{,}6 \\
+\midrule
+Falsification : effet sur l'âge (années) & 0{,}25 & 0{,}33 & [$-$0{,}39 ; 0{,}89] & 0{,}451 & 0{,}00 \\
+\bottomrule
+\multicolumn{6}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

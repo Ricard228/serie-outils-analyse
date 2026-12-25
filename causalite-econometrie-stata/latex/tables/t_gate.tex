@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Effet moyen du crédit par groupe d'éducation (scores doublement robustes, découpage croisé)}\label{tab:gate}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Groupe d'éducation & Effectif & Effet moyen & Erreur type & IC à 95~\% & Valeur vraie \\
+\midrule
+0 à 2 années & 986 & 188{,}1 & 38{,}0 & [113{,}6 ; 262{,}6] & 150{,}5 \\
+3 à 4 années & 1\,587 & 180{,}3 & 30{,}2 & [121{,}2 ; 239{,}4] & 189{,}6 \\
+5 années et plus & 1\,427 & 273{,}3 & 32{,}8 & [209{,}0 ; 337{,}6] & 242{,}0 \\
+\midrule
+Effet moyen (ATE) & 4\,000 & 215{,}4 & 19{,}2 & [177{,}8 ; 253{,}0] & 198{,}6 \\
+Pente de la projection sur l'éducation & & 19{,}6 & 9{,}8 & [0{,}4 ; 38{,}9] & 20{,}0 \\
+\midrule
+Test d'égalité des trois effets de groupe & \multicolumn{5}{c}{$\chi^2(2)$ = 4{,}98 ; $p$ = 0{,}083} \\
+Valeur de la règle « crédit à partir de 5 années » & & 1\,743{,}8 & 13{,}5 & [1\,717{,}4 ; 1\,770{,}3] & 1\,740{,}0 \\
+\bottomrule
+\multicolumn{6}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{cate aipw}, \texttt{estat gatetest}, \texttt{estat projection} et \texttt{estat policyeval}.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

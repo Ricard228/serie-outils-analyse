@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering\small
+\caption{Régression sur discontinuité : seuils placebo, test de densité et sensibilité à la fenêtre}\label{tab:rddvalid}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Test de validité & Coefficient & IC robuste à 95~\% & $p$ \\
+\midrule
+Seuil placebo à +0{,}5 (côté éligible) & $-$0{,}008 & [$-$0{,}144 ; 0{,}136] & 0{,}952 \\
+Seuil placebo à $-$0{,}5 (côté non éligible) & $-$0{,}097 & [$-$0{,}241 ; 0{,}052] & 0{,}207 \\
+\midrule
+Test de manipulation de la densité (statistique $T$) & 0{,}939 & & 0{,}348 \\
+\midrule
+Effet du transfert, fenêtre de 0{,}2 & 0{,}450 & [0{,}348 ; 0{,}792] & $<$ 0{,}001 \\
+Effet du transfert, fenêtre de 0{,}4 & 0{,}341 & [0{,}281 ; 0{,}604] & $<$ 0{,}001 \\
+Effet du transfert, fenêtre de 0{,}6 & 0{,}318 & [0{,}219 ; 0{,}495] & $<$ 0{,}001 \\
+\bottomrule
+\multicolumn{4}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{rdrobust} et \texttt{rddensity}.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Effet de l'adoption de semences améliorées sur le rendement (kg/ha)}\label{tab:iv}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Équation ou estimateur & Coefficient & Erreur type & IC à 95~\% & $p$ & Valeur vraie \\
+\midrule
+Première étape : bon $\rightarrow$ adoption & 0{,}254 & 0{,}014 & [0{,}226 ; 0{,}281] & $<$ 0{,}001 & 0{,}257 \\
+Forme réduite : bon $\rightarrow$ rendement & 119{,}3 & 19{,}4 & [81{,}3 ; 157{,}3] & $<$ 0{,}001 & 104{,}1 \\
+\midrule
+Moindres carrés ordinaires & 694{,}5 & 15{,}4 & [664{,}4 ; 724{,}6] & $<$ 0{,}001 & 459{,}9 \\
+Estimateur de Wald & 470{,}5 & 66{,}2 & [340{,}7 ; 600{,}3] & $<$ 0{,}001 & 405{,}0 \\
+Doubles moindres carrés avec covariables & 440{,}7 & 63{,}7 & [315{,}8 ; 565{,}6] & $<$ 0{,}001 & 405{,}0 \\
+Idem, effets fixes de village absorbés & 433{,}3 & 58{,}9 & [318{,}0 ; 548{,}7] & $<$ 0{,}001 & 405{,}0 \\
+\midrule
+Statistique $F$ robuste de la première étape & 326{,}2 & & & $<$ 0{,}001 & \\
+Test d'endogénéité (score robuste) & 18{,}12 & & & $<$ 0{,}001 & \\
+IC d'Anderson-Rubin (avec covariables) & & & [311{,}7 ; 563{,}1] & & \\
+\bottomrule
+\multicolumn{6}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. La valeur vraie est l'effet moyen dans la population pour les moindres carrés ordinaires et l'effet moyen des conformistes pour les estimateurs par instrument.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

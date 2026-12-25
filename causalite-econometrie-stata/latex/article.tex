@@ -1,0 +1,2500 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\setotherlanguage{english}
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage[section]{placeins}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=bleu,citecolor=bleu,urlcolor=bleu]{hyperref}
+
+\definecolor{bleu}{HTML}{1F4E79}
+\definecolor{orange}{HTML}{C8553D}
+\definecolor{vert}{HTML}{4A7C59}
+\definecolor{gris}{HTML}{7F7F7F}
+\definecolor{fondcode}{HTML}{F6F7F9}
+\definecolor{fondbleu}{HTML}{EAF0F6}
+
+\gappto\captionsfrench{\renewcommand{\figurename}{Figure}\renewcommand{\tablename}{Tableau}\renewcommand{\refname}{Références}}
+\setstretch{1.08}
+\setlength{\parskip}{0.35em plus 0.1em}
+\raggedbottom
+\emergencystretch=3em
+\pagestyle{fancy}
+\fancyhf{}
+\newsavebox{\titrecourant}
+\AtBeginDocument{\sbox{\titrecourant}{\normalfont\small\itshape Causalité en économétrie : méthodes et mise en œuvre sous Stata}}
+\fancyhead[L]{\usebox{\titrecourant}}
+\fancyhead[R]{\fontfamily{lmr}\fontseries{m}\fontshape{n}\selectfont\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- résultats numériques produits par scripts/figures.py
+\input{resultats.tex}
+
+% ---------- listings : langage Stata
+\lstdefinelanguage{Stata}{
+  morekeywords={use,clear,all,set,seed,obs,gen,generate,replace,expand,egen,bysort,label,define,values,
+    summarize,tabulate,tabstat,compress,save,regress,ivregress,logit,predict,teffects,telasso,tebalance,
+    teoverlap,permute,power,dtable,foreach,forvalues,of,in,varlist,numlist,local,scalar,display,drop,keep,
+    quietly,capture,program,syntax,marksample,return,end,if,estat,lincom,margins,marginsplot,webuse,sysuse,
+    didregress,xtdidregress,xthdidregress,hdidregress,xtset,tsset,csdid,synth,sdid,rdrobust,rdplot,
+    rddensity,leebounds,sensemakr,psacalc,weakiv,dsregress,xporegress,poivregress,cate,categraph,
+    eteffects,ssc,install,version,levelsof,bootstrap,rclass,by,xi,csdid_plot,synth_runner,effect_graphs,
+    pval_graphs,single_treatment_graphs,ivqregress,lateffects,latebalance,lateoverlap,cfregress,cfprobit,
+    xtswitchdid,xthdidlogit,xthdidpoisson,xthdidfracreg,mediate,gencohort,areg,xtreg,net},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[l]{*\ },
+  morestring=[b]",
+}
+\lstset{
+  language=Stata,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{bleu}\bfseries,
+  commentstyle=\color{vert}\itshape,
+  stringstyle=\color{orange},
+  backgroundcolor=\color{fondcode},
+  frame=l, framerule=1.6pt, rulecolor=\color{bleu},
+  xleftmargin=1.2em, framexleftmargin=0.6em,
+  aboveskip=0.9em, belowskip=0.7em,
+  breaklines=true, breakatwhitespace=true,
+  columns=fullflexible, keepspaces=true,
+  showstringspaces=false, upquote=true,
+  extendedchars=true,
+}
+
+\makeatletter
+\lst@AddToHook{PreInit}{\par\needspace{7\baselineskip}}
+\makeatother
+
+% ---------- encadrés
+\newtcolorbox{application}[1]{enhanced,colback=fondbleu,colframe=bleu,
+  boxrule=0pt,leftrule=2.2pt,arc=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
+  fonttitle=\bfseries\small,coltitle=bleu,colbacktitle=fondbleu,title={Cas d'application. #1},
+  attach title to upper={\par\smallskip},before skip=0.9em,after skip=0.9em}
+\newtcolorbox{lecture}{enhanced,colback=white,colframe=orange,
+  boxrule=0pt,leftrule=2.2pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  before skip=0.8em,after skip=0.9em}
+\newtcolorbox{donnees}{enhanced,colback=white,colframe=gris,boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\scriptsize,fonttitle=\bfseries\scriptsize,coltitle=black,colbacktitle=fondcode,title={Structure de la base de données},before skip=0.8em,after skip=0.5em}
+\newcommand{\comm}[1]{\par\smallskip\noindent\textbf{\color{bleu}Commentaire du tableau~\ref{#1}.}\ }
+\newcommand{\lect}{\textbf{\color{orange}Lecture des résultats.}\ }
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  var/.style={draw=bleu,thick,rounded corners=2pt,fill=white,inner sep=4pt,font=\small,align=center},
+  lat/.style={draw=gris,thick,dashed,circle,fill=white,inner sep=3pt,font=\small,align=center},
+}
+
+\title{\vspace{-1.2cm}\textbf{Causalité en économétrie : du hasard au choix}\\[0.4em]
+\large Synthèse méthodologique de la conférence Nobel de Guido W. Imbens\\ et mise en œuvre des méthodes d'évaluation d'impact sous Stata 19.5}
+\author{Kossi Nevame AGBENU\thanks{Agroéconomiste et data scientist. NEVAME Data House et École Supérieure d'Agronomie, Université de Lomé, Togo.}}
+\date{Novembre 2026}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+{\color{bleu}\rule{\textwidth}{1.6pt}}\\[0.9cm]
+{\Huge\bfseries\color{bleu} Causalité en économétrie}\\[0.35cm]
+{\LARGE\bfseries\color{bleu} du hasard au choix}\\[0.9cm]
+{\large Synthèse méthodologique de la conférence Nobel de Guido W. Imbens\\[0.2em]
+et mise en œuvre des méthodes d'évaluation d'impact sous Stata 19.5}\\[1.0cm]
+\includegraphics[width=\textwidth]{figs/nuage_mots.png}\\[1.0cm]
+{\Large\bfseries Kossi Nevame AGBENU}\\[0.3cm]
+{\normalsize Agroéconomiste et data scientist\\[0.15em]
+NEVAME Data House et École Supérieure d'Agronomie, Université de Lomé, Togo}\\[0.9cm]
+{\large Décembre 2026}
+\vfill
+{\footnotesize\color{gris} Nuage de mots construit à partir du texte du présent document : termes les plus fréquents et mots-clés.}\\[0.3cm]
+{\color{bleu}\rule{\textwidth}{1.6pt}}
+\end{center}
+\end{titlepage}
+\setcounter{page}{1}
+\begin{center}
+{\Large\bfseries Causalité en économétrie : du hasard au choix}\\[0.3em]
+{\normalsize Synthèse méthodologique de la conférence Nobel de Guido W. Imbens\\ et mise en œuvre des méthodes d'évaluation d'impact sous Stata 19.5}
+\end{center}
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent Cet article propose une synthèse méthodologique, en langue française, des idées développées par Guido W. Imbens dans sa conférence Nobel de 2021 sur la causalité en économétrie, puis en donne une traduction opérationnelle. Pour chaque famille de méthodes évoquée (expérimentation randomisée, sélection sur observables, variables instrumentales et effet moyen local du traitement, identification partielle, régression sur discontinuité, différence de différences, contrôle synthétique, interférences, apprentissage automatique causal, médiation causale), il expose le cadre d'identification dans le langage des résultats potentiels, fournit les commandes correspondantes de Stata 19 et de StataNow 19.5, y compris les ajouts les plus récents (\cmd{lateffects}, \cmd{cfregress}, \cmd{cate}, \cmd{xtswitchdid}, \cmd{xthdidlogit}, médiation à deux médiateurs), et discute un cas d'application reproductible. Une base simulée de ménages agricoles, dont les effets vrais sont connus, sert de fil conducteur et permet de confronter chaque estimateur à sa cible. Tous les blocs de code ont été exécutés sous Stata 19.5 et les résultats commentés sont les sorties de cette exécution. Les simulations montrent que les moindres carrés ordinaires surestiment de moitié l'effet d'une adoption endogène, tandis que l'estimateur des variables instrumentales cible l'effet propre aux conformistes, distinct de l'effet moyen dans la population.
+
+\medskip
+\noindent\textbf{Mots-clés :} inférence causale, résultats potentiels, effet moyen local du traitement, évaluation d'impact, Stata.
+
+\noindent\textbf{Classification JEL :} C21, C26, C31, C54, Q12.
+\end{abstract}
+
+\begin{center}\rule{0.5\textwidth}{0.4pt}\end{center}
+
+\begin{otherlanguage}{english}
+\begin{quote}\small
+\textbf{Abstract.} This paper offers a methodological synthesis, written in French, of the ideas set out by Guido W. Imbens in his 2021 Nobel lecture on causality in econometrics, together with an operational companion. For each family of methods, it states the identification framework in potential outcomes notation, provides the corresponding Stata 19 commands, and discusses a reproducible application. A simulated dataset of farm households with known true effects is used throughout to compare each estimator with its target.
+
+\textbf{Keywords:} causal inference, potential outcomes, local average treatment effect, impact evaluation, Stata.
+\end{quote}
+\end{otherlanguage}
+
+\vfill
+\begin{tcolorbox}[colback=fondcode,colframe=gris,boxrule=0.4pt,arc=1pt,fontupper=\small]
+\textbf{Statut du document.} Ce texte est une synthèse originale et non une traduction de la conférence, qui demeure protégée par le droit d'auteur et doit être consultée dans sa version publiée \citep{imbens2022}. Les 24 blocs de code ont été exécutés le 13 novembre 2026 sous Stata 19.5, mise à jour du 4 novembre 2026 incluse, et se terminent tous sans erreur ; les listings reproduisent les do-files exécutés. Les tableaux de résultats transcrivent les sorties de Stata et les graphiques sont, pour la plupart, ceux que Stata a produits. L'annexe décrit la vérification et les corrections qu'elle a entraînées.
+\end{tcolorbox}
+\newpage
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Introduction}
+
+La connaissance des effets causaux conditionne la décision publique comme la décision privée. Savoir si une subvention aux intrants accroît les rendements, si un transfert monétaire réduit la pauvreté ou si une réforme foncière stimule l'investissement suppose de comparer une situation observée à une situation qui ne l'est pas. Cette difficulté, souvent qualifiée de problème fondamental de l'inférence causale, a suscité deux réponses méthodologiques longtemps séparées. La statistique a fait de l'expérimentation randomisée son étalon, tandis que l'économétrie a modélisé le comportement d'agents qui choisissent eux-mêmes leur traitement.
+
+Dans sa conférence Nobel, \citet{imbens2022} retrace la convergence de ces deux traditions et soutient que le cadre de l'effet moyen local du traitement, élaboré avec Joshua Angrist, y a contribué de manière décisive en rendant les hypothèses d'identification lisibles pour des chercheurs de disciplines diverses. Le présent article poursuit deux objectifs. Il restitue d'abord, de manière synthétique et dans nos propres termes, l'architecture conceptuelle de cette conférence. Il en propose ensuite une déclinaison opérationnelle, absente du texte original : pour chaque méthode, les hypothèses, l'estimande, les commandes Stata 19 et un cas d'application.
+
+Trois choix structurent l'exposé. Les méthodes sont présentées selon la source de variation exogène qu'elles mobilisent, et non selon l'ordre chronologique de la conférence. Une base simulée unique de ménages agricoles ouest-africains, décrite à la section~\ref{sec:cadre}, sert de fil conducteur aux sections~\ref{sec:rct} à~\ref{sec:bornes} et aux sections~\ref{sec:ml} et~\ref{sec:mediation} ; la connaissance des effets vrais permet d'y juger chaque estimateur. Enfin, la régression sur discontinuité, peu présente dans la conférence, est ajoutée parce qu'elle relève du même programme de recherche fondé sur des plans d'identification explicites.
+
+% =====================================================================
+\section{Deux traditions et leur convergence}\label{sec:histoire}
+
+La tradition statistique naît des travaux de Neyman et de Fisher sur les essais agronomiques : le traitement y est affecté par le hasard, ce qui garantit la comparabilité des groupes. La tradition économétrique, de Wright et Tinbergen à Haavelmo puis Heckman, part au contraire d'agents qui choisissent leur traitement en fonction de gains anticipés ; l'endogénéité qui en résulte est traitée par des systèmes d'équations et des hypothèses de forme fonctionnelle. La figure~\ref{fig:chrono} situe ces jalons.
+
+\begin{figure}[!htp]
+\centering
+\begin{tikzpicture}[x=0.146cm,y=1cm,
+  ev/.style={font=\scriptsize,align=center,text width=2.3cm,inner sep=2.5pt,draw=#1,fill=white,rounded corners=1.5pt},
+  ev/.default=gris]
+  \fill[bleu!22] (0,0.12) rectangle (70,0.55);
+  \fill[orange!25] (0,-0.55) rectangle (70,-0.12);
+  \fill[vert!28] (70,-0.55) rectangle (105,0.55);
+  \node[font=\scriptsize\bfseries,text=bleu,anchor=west] at (16,0.33) {Tradition statistique : le hasard};
+  \node[font=\scriptsize\bfseries,text=orange!80!black,anchor=west] at (16,-0.34) {Tradition économétrique : le choix};
+  \node[font=\scriptsize\bfseries,text=vert!60!black] at (87.5,0) {Convergence};
+  \draw[gris,thick,->] (0,-4.75) -- (106,-4.75);
+  \foreach \a in {1920,1940,1960,1980,2000,2020}{
+    \draw[gris] (\a-1920,-4.75) -- (\a-1920,-4.87) node[below,font=\scriptsize] {\a};}
+  % annee / decalage horizontal du cartouche / niveau / couleur / texte
+  \foreach \an/\dx/\y/\col/\txt in {
+    1923/0.9cm/3.2/bleu/{Neyman (1923)\\résultats potentiels},
+    1935/0cm/1.5/bleu/{Fisher (1935)\\randomisation},
+    1974/-0.3cm/1.5/bleu/{Rubin (1974)\\modèle causal},
+    1983/0cm/3.2/bleu/{Rosenbaum et Rubin (1983)\\score de propension},
+    1994/0cm/1.5/vert/{Imbens et Angrist (1994)\\LATE},
+    2021/-0.9cm/1.5/vert/{Prix Nobel 2021\\Card, Angrist, Imbens}}{
+    \draw[\col!80] (\an-1920,0.55) -- (\an-1920,\y);
+    \node[ev=\col] at ($(\an-1920,\y)+(\dx,0)$) {\txt};}
+  \foreach \an/\dx/\y/\col/\txt in {
+    1928/0.2cm/-1.6/orange/{Wright (1928)\\instruments},
+    1943/0cm/-3.45/orange/{Haavelmo (1943)\\équations simultanées},
+    1979/-0.8cm/-1.6/orange/{Heckman (1979)\\sélection},
+    1985/0.8cm/-3.45/orange/{Leamer (1983)\\LaLonde (1986)\\crise de crédibilité},
+    2003/0cm/-1.6/vert/{Abadie, Gardeazabal (2003)\\contrôle synthétique},
+    2018/-0.2cm/-3.45/vert/{DID échelonnée,\\apprentissage causal}}{
+    \draw[\col!80] (\an-1920,-0.55) -- (\an-1920,\y);
+    \node[ev=\col] at ($(\an-1920,\y)+(\dx,0)$) {\txt};}
+\end{tikzpicture}
+\caption{Jalons des deux traditions de l'inférence causale et de leur convergence. Élaboration de l'auteur.}\label{fig:chrono}
+\end{figure}
+
+Au début des années 1980, la fragilité des résultats empiriques devient manifeste. \citet{leamer1983} montre combien les conclusions dépendent de choix de spécification rarement justifiés et plaide pour des analyses de sensibilité. \citet{lalonde1986} confronte les estimateurs non expérimentaux de l'époque au résultat d'une expérimentation et constate qu'ils ne le retrouvent pas. Ces deux critiques ouvrent ce que l'on nomme la révolution de la crédibilité : l'attention se déplace de la sophistication des modèles vers la qualité de la source de variation exploitée.
+
+C'est dans ce contexte qu'\citet{imbensangrist1994} reformulent l'estimateur des variables instrumentales dans le langage des résultats potentiels. Leur résultat précise ce que l'instrument identifie lorsque les effets diffèrent d'un individu à l'autre, et pour qui. Selon Imbens, cette clarification a rendu les hypothèses transparentes et discutables hors du cercle des économètres, ce qui explique sa diffusion en statistique, en épidémiologie et en science politique. La conférence prolonge ensuite l'analyse vers les traitements multivalués ou continus et désigne trois chantiers d'avenir : le contrôle synthétique et la différence de différences, les interactions entre unités, et le dialogue avec l'informatique.
+
+% =====================================================================
+\section{Cadre des résultats potentiels et base de référence}\label{sec:cadre}
+
+\subsection{Notations et estimandes}
+
+Soit $D_i\in\{0,1\}$ le traitement reçu par l'unité $i$, et $Y_i(1)$, $Y_i(0)$ ses résultats potentiels avec et sans traitement. Un seul des deux est observé :
+\begin{equation}
+Y_i = D_i\,Y_i(1) + (1-D_i)\,Y_i(0).
+\end{equation}
+L'effet individuel $Y_i(1)-Y_i(0)$ n'étant jamais observable, l'analyse porte sur des moyennes :
+\begin{equation}
+\tau_{ATE} = \E[Y_i(1)-Y_i(0)], \qquad \tau_{ATT} = \E[Y_i(1)-Y_i(0)\mid D_i=1].
+\end{equation}
+La comparaison naïve des traités et des non-traités se décompose en un effet causal et un biais de sélection :
+\begin{equation}\label{eq:biais}
+\E[Y_i\mid D_i=1]-\E[Y_i\mid D_i=0] = \tau_{ATT} + \underbrace{\E[Y_i(0)\mid D_i=1]-\E[Y_i(0)\mid D_i=0]}_{\text{biais de sélection}}.
+\end{equation}
+Chaque méthode se définit par l'hypothèse qui annule ou contourne ce second terme (tableau~\ref{tab:plans}). Les commandes citées sont documentées dans le manuel de référence \citep{statacorp2025}.
+
+\begin{table}[!htp]
+\centering\small
+\caption{Plans d'identification, hypothèses et estimandes}\label{tab:plans}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+Plan d'identification & Hypothèse centrale & Estimande \\
+\midrule
+Expérimentation randomisée & Affectation indépendante des résultats potentiels & ATE \\
+Sélection sur observables & Indépendance conditionnelle aux covariables et recouvrement & ATE, ATT \\
+Variables instrumentales & Indépendance de l'instrument, exclusion, monotonie & LATE (conformistes) \\
+Identification partielle & Hypothèses minimales, résultat borné & Intervalle sur l'ATE \\
+Régression sur discontinuité & Continuité des résultats potentiels au seuil & Effet local au seuil \\
+Différence de différences & Tendances parallèles, absence d'anticipation & ATT \\
+Contrôle synthétique & Reproduction de la trajectoire antérieure par une combinaison convexe de témoins & Effet sur l'unité traitée \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Base simulée de référence}
+
+La base représente 4\,000 ménages producteurs de maïs répartis dans 200 villages. Elle contient trois traitements dont le mode d'affectation diffère, ce que résume le graphe de la figure~\ref{fig:dag-base} : un bon de subvention tiré au sort (\cmd{bon}), une adoption de semences améliorées qui dépend d'une aptitude inobservée (\cmd{adopt}), un accès au crédit qui ne dépend que de covariables observées (\cmd{credit}), auxquels s'ajoute une dose d'engrais continue (\cmd{engrais}).
+
+\begin{figure}[!htp]
+\centering
+\begin{tikzpicture}[node distance=1.2cm]
+  \node[var] (bon) at (0,0) {Bon de subvention\\(tiré au sort)};
+  \node[var] (adopt) at (4.6,0) {Adoption\\de semences};
+  \node[var,fill=fondbleu] (rdt) at (10.6,0) {Rendement\\(kg/ha)};
+  \node[lat] (u) at (7.6,2.1) {Aptitude\\inobservée};
+  \node[var] (x) at (0,-2.9) {Covariables\\observées};
+  \node[var] (credit) at (5.6,-1.9) {Accès au crédit};
+  \node[var] (engrais) at (5.6,-3.6) {Dose d'engrais};
+  \draw[->,thick,bleu] (bon) -- (adopt);
+  \draw[->,thick,bleu] (adopt) -- (rdt);
+  \draw[->,thick,gris,dashed] (u) -- (adopt);
+  \draw[->,thick,gris,dashed] (u) -- (rdt);
+  \draw[->,thick] (x) -- (adopt);
+  \draw[->,thick] (x) -- (credit);
+  \draw[->,thick] (x) -- (engrais);
+  \draw[->,thick] (credit) -- (rdt);
+  \draw[->,thick] (engrais) -- (rdt);
+  \draw[->,thick] (x.south east) to[out=-38,in=-95,looseness=0.95] (rdt.south);
+\end{tikzpicture}
+\caption{Structure causale de la base simulée. Les traits pointillés désignent l'influence d'une variable inobservée, source de l'endogénéité de l'adoption.}\label{fig:dag-base}
+\end{figure}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} (créée par ce bloc) & coupe transversale : 4\,000 ménages, 22 variables, 200 villages de 20 ménages & \cmd{rdt} & \cmd{bon}, \cmd{adopt}, \cmd{credit} (0/1) ; \cmd{engrais} (continu) & \cmd{id}, \cmd{village} ; \cmd{age}, \cmd{educ}, \cmd{superf}, \cmd{lsup}, \cmd{femme}, \cmd{dist} ; variables de simulation \cmd{u}, \cmd{tau}, \cmd{tau\_c}, \cmd{type}, \cmd{rdt0} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+clear all
+set seed 20261112
+set obs 200
+gen village = _n
+gen v_eff   = rnormal(0, 80)
+expand 20
+gen id = _n
+
+* Covariables predeterminees
+gen age    = 25 + floor(35*runiform())
+gen educ   = rpoisson(4)
+* Superficie en hectares
+gen superf = exp(rnormal(0.5, 0.5))
+gen lsup   = ln(superf)
+gen femme  = runiform() < 0.25
+* Distance au marche en km
+gen dist   = 20*runiform()
+* Aptitude inobservee
+gen u      = rnormal()
+
+* Instrument randomise et adoption potentielle (monotonie par construction)
+gen bon    = runiform() < 0.5
+gen idx    = 0.2 + 0.08*educ + 0.25*lsup - 0.03*dist + 1.0*u + rlogistic()
+gen adopt0 = idx > 0
+gen adopt1 = idx + 1.4 > 0
+gen adopt  = cond(bon, adopt1, adopt0)
+gen byte type = 1*(adopt0==1) + 2*(adopt1==1 & adopt0==0) + 3*(adopt1==0)
+label define type 1 "Toujours preneur" 2 "Conformiste" 3 "Jamais preneur"
+label values type type
+
+* Traitement sous selection sur observables et dose continue
+gen credit  = (-0.5 + 0.10*educ + 0.40*lsup - 0.04*dist + rlogistic()) > 0
+* Dose d'engrais en kg/ha
+gen engrais = exp(3 + 0.05*educ + 0.30*lsup + rnormal(0, 0.5))
+
+* Effets heterogenes et resultat observe
+* Gain heterogene de l'adoption
+gen tau   = 300 + 40*educ + 200*u
+* Gain heterogene du credit
+gen tau_c = 120 + 20*educ
+gen rdt0  = 1200 + 15*educ + 120*lsup - 8*dist - 60*femme + 250*u ///
+            + v_eff + 2.5*engrais + rnormal(0, 300)
+gen rdt   = rdt0 + tau*adopt + tau_c*credit
+
+* Valeurs vraies, pour reference
+* ATE de l'adoption
+summarize tau
+* ATT de l'adoption
+summarize tau if adopt == 1
+* LATE vrai (conformistes)
+summarize tau if type == 2
+* ATE du credit
+summarize tau_c
+tabulate type
+compress
+save menages_sim, replace
+\end{lstlisting}
+\input{tables/x_menages}
+
+
+Dans la base produite par Stata avec la graine indiquée, l'effet moyen de l'adoption vaut \vATE~kg/ha dans la population, \vATT~kg/ha parmi les adoptants et \vLATE~kg/ha parmi les conformistes ; l'effet moyen du crédit vaut \crVrai~kg/ha et l'effet marginal de l'engrais 2,5~kg de maïs par kilogramme. La population se compose de 56,1~\% de toujours preneurs, de 25,7~\% de conformistes et de 18,2~\% de jamais preneurs. Ces valeurs, lues dans la sortie du bloc ou calculées sur la base, servent de référence dans la suite. Le tableau~\ref{tab:xmenages} montre la base telle qu'elle apparaît dans l'éditeur de données de Stata.
+
+\subsection{Lecture des tableaux de résultats}
+
+Chaque méthode est accompagnée d'un tableau de résultats suivi d'un commentaire. Sauf mention contraire, les colonnes donnent le coefficient estimé, son erreur type, l'intervalle de confiance à 95~\%, la probabilité critique du test de nullité et, privilège de la simulation, la valeur vraie du paramètre visé. Trois questions guident chaque commentaire : l'intervalle contient-il la valeur vraie, c'est-à-dire l'estimateur atteint-il sa cible ; quelle est l'ampleur de l'effet, rapportée au niveau moyen du résultat ; quelle hypothèse porte la conclusion. Les commentaires indiquent aussi où lire la quantité correspondante dans la sortie de Stata. Ces tableaux transcrivent les sorties obtenues sous Stata 19.5 le 13 novembre 2026 ; les valeurs vraies sont déduites du processus générateur ou calculées sur la base simulée. Avant chaque bloc de code, un encadré décrit la base utilisée : fichier, forme, unité d'observation, variables de résultat et de traitement, identifiants.
+
+% =====================================================================
+\section{Expérimentations randomisées}\label{sec:rct}
+
+Lorsque le traitement $Z_i$ est tiré au sort, il est indépendant des résultats potentiels, le biais de sélection de l'équation~\eqref{eq:biais} s'annule et la différence de moyennes estime sans biais l'effet moyen. L'estimateur de Neyman et sa variance s'écrivent
+\begin{equation}
+\hat{\tau} = \bar{Y}_{1} - \bar{Y}_{0}, \qquad \widehat{V}(\hat{\tau}) = \frac{s_1^2}{N_1} + \frac{s_0^2}{N_0}.
+\end{equation}
+L'inférence peut aussi reposer sur le seul mécanisme d'affectation. Sous l'hypothèse nulle stricte de Fisher, selon laquelle aucun ménage n'est affecté par le traitement, tous les résultats potentiels sont connus et la distribution de la statistique s'obtient en réaffectant le traitement un grand nombre de fois.
+
+\begin{application}{Bon de subvention tiré au sort}
+Le bon est attribué par tirage au sort entre ménages. Tous les bénéficiaires n'adoptant pas les semences, l'effet de l'attribution sur le rendement est un effet en intention de traiter (ITT).
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} & \cmd{bon} & \cmd{age}, \cmd{educ}, \cmd{superf}, \cmd{femme}, \cmd{dist} ; versions centrées \cmd{c\_*} créées dans le bloc \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Dossier de sortie des tableaux (cree par 00_master.do ; recree ici
+* pour que le fichier reste executable seul).
+capture mkdir "resultats"
+capture mkdir "resultats/tableaux"
+
+use menages_sim, clear
+
+* 1. Equilibre des covariables
+dtable age educ superf i.femme dist, by(bon, tests) nformat(%9.2f mean sd) ///
+    export("resultats/tableaux/02_equilibre_covariables.docx", replace)
+
+* 2. Estimateur de Neyman : difference de moyennes, variance robuste
+regress rdt i.bon, vce(robust)
+
+* 3. Ajustement par covariables centrees et interactions (Lin, 2013)
+foreach v of varlist educ lsup dist femme {
+    summarize `v', meanonly
+    gen c_`v' = `v' - r(mean)
+}
+regress rdt i.bon##c.(c_educ c_lsup c_dist c_femme), vce(robust)
+
+* 4. Inference par randomisation (hypothese nulle stricte de Fisher)
+permute bon diff = _b[1.bon], reps(2000) seed(123) nodots: ///
+    regress rdt i.bon
+
+* 5. Puissance ex ante pour un effet minimal detectable de 60 kg/ha
+power twomeans 1500 1560, sd(450) power(0.8)
+power twomeans 1500 1560, sd(450) cluster m1(20) m2(20) rho(0.05) power(0.8)
+\end{lstlisting}
+
+\input{tables/t_equilibre}
+\comm{tab:equilibre} Quatre covariables sur cinq sont équilibrées entre les deux groupes. L'éducation fait exception : les ménages qui ont reçu le bon comptent 0,14 année d'étude de plus ($p$ = 0,026), et la distance au marché diffère au seuil de 10~\% ($p$ = 0,088). Le bon étant tiré au sort par construction, cet écart relève du hasard : avec cinq tests indépendants, la probabilité qu'au moins l'un d'eux soit significatif à 5~\% avoisine 23~\%. Il n'invalide donc pas l'expérience, mais il a une conséquence pratique : l'éducation accroissant le rendement, la différence de moyennes brute est tirée vers le haut dans cet échantillon, ce qui justifie l'ajustement par covariables du tableau suivant. Sous Stata, ce tableau correspond à la sortie de \cmd{dtable} avec l'option \cmd{by(bon, tests)}.
+
+\input{tables/t_itt}
+\comm{tab:itt} Recevoir un bon accroît le rendement de 119,3~kg/ha en moyenne, soit 7,1~\% du rendement des ménages sans bon (1\,677,9~kg/ha). L'intervalle de confiance exclut zéro et contient la valeur vraie de 104,1~kg/ha ; aucune des 2\,000 réaffectations aléatoires du bon ne produit un écart aussi grand, de sorte que la probabilité critique par permutation, qui ne repose sur aucune approximation asymptotique, est inférieure à 0,001. L'ajustement de Lin donne 111,7~kg/ha, valeur plus proche de la cible, avec une variance réduite d'environ 8~\% : les covariables corrigent ici le déséquilibre fortuit de l'éducation relevé au tableau~\ref{tab:equilibre} et absorbent une partie de la variabilité résiduelle. Cet effet est celui de l'offre du bon, et non celui de l'adoption : il est dilué par les ménages dont le comportement n'a pas changé, ce que la section~\ref{sec:iv} corrige. Sous Stata, le coefficient se lit sur la ligne \cmd{1.bon} de \cmd{regress}.
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.72\textwidth]{figs/cas_puissance.pdf}
+\caption{Courbes de puissance pour un effet de 60~kg/ha (écart type de 450~kg/ha, seuil de 5~\%) : approximation normale, les points marquant les effectifs calculés par \cmd{power twomeans}.}\label{fig:puissance}
+\end{figure}
+
+\input{tables/t_puissance}
+\comm{tab:puissance} Détecter un effet de 60~kg/ha, soit 3,5~\% du rendement moyen, avec une puissance de 80~\% exige 884 ménages par groupe lorsque le tirage est individuel. Si le tirage porte sur des villages de 20 ménages, une corrélation intra-village de 0,05 suffit à presque doubler l'effectif, qui passe à 1\,740 ménages répartis dans 87 villages par groupe : l'effet de grappe vaut $1 + 19 \times 0{,}05 = 1{,}95$. L'effectif requis varie comme l'inverse du carré de l'effet, de sorte que la base de référence, avec environ 2\,000 ménages par groupe, permet de détecter un effet voisin de 40~kg/ha. Ces valeurs sont les sorties de \cmd{power twomeans}, sans puis avec l'option \cmd{cluster}.
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.72\textwidth]{figs/st_permutation.pdf}
+\caption{Distribution de la différence de moyennes sous 2\,000 réaffectations aléatoires du bon, calculée sur la base \cmd{menages\_sim.dta} produite par Stata.}\label{fig:perm}
+\end{figure}
+
+\begin{lecture}
+\lect L'effet en intention de traiter est estimé à 119,3~kg/ha (erreur type 19,4). La valeur observée se situe très au-delà de la distribution de permutation (figure~\ref{fig:perm}), dont l'écart type est de 19,2~kg/ha : la probabilité critique exacte est inférieure à 0,001. L'ajustement de \citet{lin2013} réduit la variance sans compromettre la convergence et corrige les déséquilibres fortuits. Si le tirage est effectué au niveau du village, l'option \cmd{vce(cluster village)} remplace \cmd{vce(robust)} et la permutation doit réaffecter des villages entiers.
+\end{lecture}
+
+% =====================================================================
+\section{Sélection sur observables}\label{sec:obs}
+
+\subsection{Identification et estimateurs}
+
+En l'absence de randomisation, l'effet moyen reste identifié si, à covariables données, l'affectation est indépendante des résultats potentiels et si chaque profil de covariables comporte des traités et des témoins :
+\begin{equation}
+\{Y_i(0),Y_i(1)\} \indep D_i \mid X_i, \qquad 0 < e(x) = \Pr(D_i=1\mid X_i=x) < 1 .
+\end{equation}
+\citet{rosenbaumrubin1983} ont montré qu'il suffit alors de conditionner sur le score de propension $e(X_i)$. Trois familles d'estimateurs en découlent : l'ajustement par régression, qui modélise $\mu_d(x)=\E[Y_i\mid D_i=d,X_i=x]$ ; la pondération par l'inverse du score ; l'appariement, dont \citet{abadieimbens2006} ont établi les propriétés asymptotiques. L'estimateur doublement robuste combine les deux premiers et reste convergent si l'un des deux modèles est correctement spécifié :
+\begin{equation}
+\hat{\tau}_{AIPW} = \frac{1}{N}\sum_{i=1}^{N} \left[ \hat{\mu}_1(X_i)-\hat{\mu}_0(X_i) + \frac{D_i\,\bigl(Y_i-\hat{\mu}_1(X_i)\bigr)}{\hat{e}(X_i)} - \frac{(1-D_i)\,\bigl(Y_i-\hat{\mu}_0(X_i)\bigr)}{1-\hat{e}(X_i)} \right].
+\end{equation}
+La crédibilité de l'analyse tient moins au choix de l'estimateur qu'à la qualité du recouvrement et à l'examen de la sensibilité des résultats, point sur lequel la conférence insiste.
+
+\begin{application}{Effet de l'accès au crédit sur le rendement}
+L'accès au crédit n'est pas randomisé : il dépend de l'éducation, de la superficie et de la distance au marché, qui influencent aussi le rendement. L'effet vrai moyen est de \crVrai~kg/ha.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} & \cmd{credit} & \cmd{educ}, \cmd{lsup}, \cmd{dist}, \cmd{femme}, \cmd{age} ; score \cmd{ps} créé dans le bloc \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Dossier de sortie des tableaux (cree par 00_master.do ; recree ici
+* pour que le fichier reste executable seul).
+capture mkdir "resultats"
+capture mkdir "resultats/tableaux"
+eststo clear
+
+use menages_sim, clear
+local X educ lsup dist i.femme
+
+* Comparaison naive, biaisee par la selection
+regress rdt i.credit, vce(robust)
+eststo naif
+
+* Ajustement par regression, ponderation inverse, double robustesse
+teffects ra    (rdt `X') (credit)
+eststo ra
+teffects ipw   (rdt) (credit `X', logit)
+eststo ipw
+teffects aipw  (rdt `X') (credit `X', logit)
+eststo aipw
+teffects ipwra (rdt `X') (credit `X', logit), atet
+eststo ipwra
+
+* Appariement sur covariables avec correction de biais (Abadie et Imbens)
+teffects nnmatch (rdt educ lsup dist i.femme) (credit), nneighbor(4) ///
+    biasadj(educ lsup dist) ematch(i.femme) vce(robust, nn(2))
+eststo nnmatch
+
+* Appariement sur le score de propension
+teffects psmatch (rdt) (credit `X', logit), nneighbor(1) caliper(0.1)
+eststo psmatch
+
+* Diagnostics : equilibre et recouvrement
+quietly teffects ipw (rdt) (credit `X', logit)
+tebalance summarize
+tebalance overid
+teoverlap, ptlevel(1)
+
+* Elagage des scores extremes (regle de Crump et al., 2009)
+logit credit `X'
+predict double ps, pr
+teffects aipw (rdt `X') (credit `X', logit) if inrange(ps, 0.1, 0.9)
+
+* Selection des covariables par lasso en grande dimension
+telasso (rdt c.(educ lsup dist age)##c.(educ lsup dist age) i.femme) ///
+        (credit c.(educ lsup dist age)##c.(educ lsup dist age) i.femme)
+
+* --- Tableau comparatif des estimateurs -------------------------------
+esttab naif ra ipw aipw ipwra nnmatch psmatch ///
+    using "resultats/tableaux/03_comparaison_estimateurs.rtf", ///
+    se nostar label nobaselevels replace keep(1.credit r1vs0.credit) ///
+    mtitles("MCO naif" "RA" "IPW" "AIPW" "IPWRA (ATET)" "Appariement" "Score de propension") ///
+    title("Effet du credit sur le rendement : comparaison d'estimateurs")
+eststo clear
+\end{lstlisting}
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.72\textwidth]{figs/cas_equilibre.pdf}
+\caption{Différences standardisées des covariables avant et après pondération par le score de propension (valeurs de \cmd{tebalance summarize}) ; les pointillés marquent le seuil usuel de 0,1.}\label{fig:equilibre}
+\end{figure}
+
+\input{tables/t_tebalance}
+\comm{tab:tebalance} Avant pondération, les bénéficiaires du crédit sont plus éduqués, mieux dotés en terre et plus proches du marché : les différences standardisées atteignent 0,17 à 0,25 en valeur absolue pour trois covariables sur quatre, au-delà du seuil usuel de 0,1. Après pondération par l'inverse du score de propension, elles sont toutes inférieures à 0,01 et les rapports de variances restent compris entre 0,98 et 1,03. Le test de suridentification ne rejette pas l'équilibre ($p$ = 0,181). L'équilibre obtenu ne concerne que les covariables observées ; il ne dit rien d'un éventuel facteur omis, objet de l'analyse de sensibilité. Ce tableau reprend les sorties de \cmd{tebalance summarize} et de \cmd{tebalance overid}.
+
+\input{tables/t_credit}
+\comm{tab:credit} La comparaison naïve surestime l'effet de 68,7~kg/ha, soit 35~\% de la valeur vraie, et son intervalle de confiance ne contient pas cette dernière : l'estimateur est précis mais biaisé, situation la plus trompeuse en pratique. Les trois estimateurs ajustés donnent des valeurs comprises entre 216,5 et 217,0~kg/ha, dont les intervalles contiennent la valeur vraie de 198,6. Ils la dépassent d'environ 18~kg/ha, soit un peu moins d'une erreur type, écart compatible avec l'aléa d'échantillonnage. Leur concordance est rassurante, car ils reposent sur des modèles différents, du résultat pour l'un, du traitement pour l'autre ; un désaccord aurait signalé une erreur de spécification. L'effet sur les traités (219,8~kg/ha, pour une cible de 202,7) est proche de l'effet moyen, les bénéficiaires n'étant que légèrement plus éduqués. Sous Stata, ces valeurs se lisent sur la ligne \cmd{ATE} (ou \cmd{ATET}) de \cmd{teffects}.
+
+\input{tables/t_credit2}
+\comm{tab:credit2} L'appariement sur covariables donne 216,9~kg/ha et l'appariement sur le score de propension 225,5~kg/ha, avec une erreur type plus élevée (22,1) : un seul voisin par ménage coûte en précision. Les trois estimateurs fondés sur le lasso se situent entre 214,2 et 220,2~kg/ha ; \cmd{telasso} ne retient que 6 des 16 termes polynomiaux proposés et \cmd{xporegress} 7, ce qui illustre le rôle de sélection du lasso lorsque la forme fonctionnelle est inconnue. Huit estimateurs fondés sur des principes différents se regroupent ainsi entre 214 et 226~kg/ha, et tous leurs intervalles contiennent la valeur vraie. Leur écart commun à la cible confirme qu'il tient à l'échantillon et non à un estimateur particulier. Le test de falsification est concluant : l'effet estimé du crédit sur l'âge du chef de ménage, variable qu'il ne peut pas avoir modifiée, est de 0,25 année et n'est pas significatif ($p$ = 0,451). Sous Stata, ces lignes correspondent à \cmd{teffects nnmatch}, \cmd{teffects psmatch}, \cmd{telasso}, \cmd{dsregress}, \cmd{xporegress} et \cmd{teffects aipw} appliqué à la variable prédéterminée.
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=\textwidth]{figs/st_observables.pdf}
+\caption{Recouvrement des scores de propension (logit estimé par Stata, appliqué à la base) et estimateurs de l'effet du crédit avec leurs intervalles de confiance à 95~\% (sorties de \cmd{teffects} et \cmd{telasso}).}\label{fig:obs}
+\end{figure}
+
+\begin{lecture}
+\lect La comparaison naïve donne 267,3~kg/ha, soit une surestimation d'un tiers. Les estimateurs ajustés se regroupent entre 214 et 226~kg/ha, et leurs intervalles contiennent la valeur vraie de 198,6~kg/ha (figure~\ref{fig:obs}, panneau b). Les distributions du score se recouvrent largement (panneau a), ce qui dispense ici de tout élagage : la restriction aux scores compris entre 0,1 et 0,9 ne retire aucune observation. Dans \cmd{tebalance summarize}, des différences standardisées inférieures à 0,1 et des rapports de variances proches de 1 attestent l'équilibre.
+\end{lecture}
+
+\subsection{Traitement continu : score de propension généralisé}
+
+Pour une dose continue $T_i$, \citet{hiranoimbens2004} étendent le raisonnement en remplaçant le score de propension par la densité conditionnelle de la dose, $r(t,x)=f_{T\mid X}(t\mid x)$. Sous indépendance conditionnelle à chaque niveau de dose, la fonction dose-réponse moyenne $\mu(t)=\E[Y_i(t)]$ est identifiée. Une mise en œuvre robuste consiste à pondérer chaque observation par le rapport de la densité marginale à la densité conditionnelle de sa dose, puis à régresser le résultat sur la dose :
+\begin{equation}
+w_i = \frac{f_T(T_i)}{f_{T\mid X}(T_i\mid X_i)}, \qquad \hat{\mu}(t) = \hat{\alpha}_0 + \hat{\alpha}_1 t + \hat{\alpha}_2 t^2 \quad\text{(moindres carrés pondérés par } w_i\text{)} .
+\end{equation}
+
+\begin{application}{Réponse du rendement à la dose d'engrais}
+Les ménages plus éduqués et mieux dotés en terre appliquent davantage d'engrais et obtiennent, indépendamment de l'engrais, de meilleurs rendements. La pente vraie est de 2,5~kg de maïs par kilogramme d'engrais.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} & \cmd{engrais} (kg/ha, continu) & \cmd{educ}, \cmd{lsup} ; \cmd{leng}, \cmd{mu\_e}, \cmd{w} créés dans le bloc \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Dossier de sortie des figures (cree par 00_master.do ; recree ici pour
+* que le fichier reste executable seul). mkdir ne cree pas les parents.
+capture mkdir "resultats"
+capture mkdir "resultats/figures"
+
+use menages_sim, clear
+
+* Etape 1 : densite conditionnelle de la dose (log-normale)
+gen double leng = ln(engrais)
+regress leng educ lsup
+predict double mu_e, xb
+scalar s_c = e(rmse)
+
+* Etape 2 : poids stabilises
+quietly summarize leng
+gen double w = normalden(leng, r(mean), r(sd)) / normalden(leng, mu_e, s_c)
+* Controle des poids extremes
+summarize w, detail
+
+* Etape 3 : fonction dose-reponse ponderee
+regress rdt c.engrais##c.engrais [pweight = w], vce(robust)
+margins, at(engrais = (15(15)60))
+marginsplot
+graph export "resultats/figures/04_dose_reponse.png", width(2000) replace
+\end{lstlisting}
+
+\input{tables/t_dose}
+\comm{tab:dose} Le rendement moyen prédit passe de 1\,690,2~kg/ha à 15~kg d'engrais à 1\,804,0~kg/ha à 60~kg, soit un gain de 113,8~kg/ha pour 45~kg supplémentaires, contre 112,5 en réalité. Les quatre intervalles de confiance contiennent la valeur vraie. La spécification quadratique détecte une légère concavité (terme quadratique de $-$0,044, $p$ = 0,049) qui n'existe pas dans le processus générateur, linéaire : aux doses de 30 et 45~kg, la prédiction excède la cible d'environ 17~kg/ha. La précision est maximale autour de 30~kg/ha, où se concentrent les observations, et se dégrade aux doses extrêmes : la fonction dose-réponse n'est fiable que sur le support effectivement observé. Ces valeurs correspondent à la sortie de \cmd{margins, at(engrais = (15(15)60))} après la régression pondérée.
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.66\textwidth]{figs/stata/04_dose_reponse.png}
+\caption{Fonction dose-réponse estimée par pondération sur le score généralisé : rendement prédit et intervalles de confiance à 95~\%. Graphique produit par \cmd{marginsplot}.}\label{fig:dose}
+\end{figure}
+
+\begin{lecture}
+\lect La régression simple du rendement sur la dose attribue à l'engrais une pente de 4,10~kg par kilogramme. Après pondération, la pente moyenne entre 15 et 60~kg/ha est de 2,53, pour une valeur vraie de 2,5 (figure~\ref{fig:dose}). L'erreur type correcte suppose d'inclure l'estimation des poids dans un programme soumis à \cmd{bootstrap}. Les poids stabilisés ont une moyenne de 1,00 et un maximum de 9,1 ; un examen de leur distribution, par \cmd{summarize w, detail}, doit précéder toute estimation.
+\end{lecture}
+
+\subsection{Analyse de sensibilité}
+
+L'indépendance conditionnelle n'est pas testable. Il convient donc de quantifier la force qu'un facteur omis devrait avoir pour annuler le résultat, démarche que préconisait déjà \citet{leamer1983}. \citet{cinellihazlett2020} proposent une valeur de robustesse exprimée en part de variance résiduelle expliquée ; \citet{oster2019} rapporte la sélection sur inobservables à la sélection sur observables.
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} ; \cmd{age} pour la falsification & \cmd{credit} & \cmd{educ}, \cmd{lsup}, \cmd{dist}, \cmd{femme} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+use menages_sim, clear
+
+* Valeur de robustesse et comparaison a une covariable de reference (SSC)
+sensemakr rdt credit educ lsup dist femme, treat(credit) ///
+    benchmark(educ) kd(1 2 3)
+
+* Coefficient de proportionnalite d'Oster (SSC)
+regress rdt credit educ lsup dist femme
+local rmax = min(1, 1.3*e(r2))
+psacalc delta credit, rmax(`rmax')
+
+* Test de falsification : effet sur une variable predeterminee
+teffects aipw (age educ lsup dist) (credit educ lsup dist i.femme, logit)
+\end{lstlisting}
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.62\textwidth]{figs/cas_sensibilite.pdf}
+\caption{Courbes de niveau de l'effet du crédit corrigé d'un facteur de confusion omis, selon la force de ce facteur ; calcul à partir du coefficient, de l'erreur type et des degrés de liberté affichés par \cmd{sensemakr}. La courbe rouge est celle d'un effet nul.}\label{fig:sensibilite}
+\end{figure}
+
+\input{tables/t_sensibilite}
+\comm{tab:sensibilite} La valeur de robustesse de 16,5~\% signifie qu'un facteur omis devrait expliquer au moins 16,5~\% de la variance résiduelle du rendement et, simultanément, 16,5~\% de celle de l'accès au crédit pour ramener l'effet estimé à zéro ; 13,9~\% suffiraient à le rendre non significatif. À titre de comparaison, l'éducation, déterminant reconnu, n'explique que 4,5~\% de la variance résiduelle du rendement et 0,8~\% de celle du traitement. Un facteur omis aussi puissant que l'éducation ramènerait le coefficient de 217,1 à 193,8~kg/ha, et un facteur trois fois plus puissant à 146,6~kg/ha, valeur encore nettement positive. Le coefficient de proportionnalité d'Oster va dans le même sens : la sélection sur les inobservables devrait être 4,75 fois plus forte que la sélection sur les observables pour annuler l'effet. Cette lecture ne démontre pas l'absence de confusion ; elle déplace la discussion vers une question empirique, celle de l'existence plausible d'un tel facteur. Ces statistiques figurent dans les sorties de \cmd{sensemakr} et de \cmd{psacalc}.
+
+Un effet estimé significatif sur une variable que le traitement ne peut pas avoir modifiée, ici l'âge du chef de ménage, signalerait une sélection résiduelle. L'exercice de \citet{lalonde1986}, qui confronte des estimateurs observationnels à un résultat expérimental connu, reste le modèle de cette validation.
+
+% =====================================================================
+\section{Variables instrumentales et effet moyen local du traitement}\label{sec:iv}
+
+\subsection{Le résultat d'identification}
+
+Soit $Z_i$ un instrument binaire et $D_i(z)$ le traitement que recevrait l'unité $i$ si l'instrument prenait la valeur $z$. Quatre hypothèses sont requises : l'indépendance de l'instrument à l'égard des résultats et des traitements potentiels ; la restriction d'exclusion, selon laquelle l'instrument n'agit sur le résultat qu'à travers le traitement ; la pertinence, soit $\E[D_i(1)-D_i(0)]\neq 0$ ; la monotonie, $D_i(1)\ge D_i(0)$ pour tout $i$. La figure~\ref{fig:dag-iv} les représente.
+
+\begin{figure}[!htp]
+\centering
+\begin{tikzpicture}
+  \node[var] (z) at (0,0) {Instrument $Z$\\(loterie, bon)};
+  \node[var] (d) at (4.6,0) {Traitement $D$};
+  \node[var,fill=fondbleu] (y) at (9.2,0) {Résultat $Y$};
+  \node[lat] (u) at (6.9,2.1) {Facteurs\\inobservés $U$};
+  \draw[->,thick,bleu] (z) -- node[below,font=\scriptsize] {pertinence} (d);
+  \draw[->,thick,bleu] (d) -- node[below,font=\scriptsize] {effet causal} (y);
+  \draw[->,thick,gris,dashed] (u) -- (d);
+  \draw[->,thick,gris,dashed] (u) -- (y);
+  \draw[->,thick,orange,dotted] (z) to[out=-35,in=-145] node[pos=0.5,fill=white,inner sep=1.5pt,font=\scriptsize,text=orange] {exclu par hypothèse} (y);
+  \node[font=\scriptsize,text=gris,align=center] at (1.6,2.1) {$Z$ indépendant de $U$\\(tirage au sort)};
+\end{tikzpicture}
+\caption{Hypothèses du modèle à variable instrumentale. La flèche pointillée directe de l'instrument vers le résultat est exclue par hypothèse.}\label{fig:dag-iv}
+\end{figure}
+
+Sous ces hypothèses, \citet{imbensangrist1994} montrent que le rapport de la forme réduite à la première étape identifie l'effet moyen parmi les seules unités dont le traitement change avec l'instrument :
+\begin{equation}\label{eq:late}
+\tau_{LATE} = \frac{\E[Y_i\mid Z_i=1]-\E[Y_i\mid Z_i=0]}{\E[D_i\mid Z_i=1]-\E[D_i\mid Z_i=0]} = \E\bigl[\,Y_i(1)-Y_i(0)\mid D_i(1)>D_i(0)\,\bigr].
+\end{equation}
+\citet{angristimbensrubin1996} nomment ces unités les conformistes et classent la population en types latents. La figure~\ref{fig:types} montre comment les cellules observées mélangent ces types : les traités du groupe $Z=1$ réunissent des toujours preneurs et des conformistes, alors que les traités du groupe $Z=0$ ne sont que des toujours preneurs. La différence entre les deux groupes isole donc les conformistes.
+
+\begin{figure}[!htp]
+\centering
+\begin{tikzpicture}[x=11cm,y=1cm]
+  \foreach \yy/\lab in {1.5/{$Z=1$ (bon reçu)},0/{$Z=0$ (pas de bon)}}{
+    \node[anchor=east,font=\small] at (-0.02,\yy+0.35) {\lab};}
+  % Z = 1
+  \fill[bleu] (0,1.5) rectangle (\nTP,2.2);
+  \fill[bleu!55] (\nTP,1.5) rectangle (\nTP+\nCO,2.2);
+  \fill[gris!25] (\nTP+\nCO,1.5) rectangle (1,2.2);
+  % Z = 0
+  \fill[bleu] (0,0) rectangle (\nTP,0.7);
+  \fill[gris!25] (\nTP,0) rectangle (\nTP+\nCO,0.7);
+  \fill[gris!25] (\nTP+\nCO,0) rectangle (1,0.7);
+  \foreach \yy in {0,1.5}{
+    \draw[white,very thick] (\nTP,\yy) -- (\nTP,\yy+0.7);
+    \draw[white,very thick] (\nTP+\nCO,\yy) -- (\nTP+\nCO,\yy+0.7);
+    \draw[gris] (0,\yy) rectangle (1,\yy+0.7);}
+  \foreach \yy in {0.35,1.85}{
+    \node[font=\scriptsize,text=white] at (\nTP/2,\yy) {Toujours preneurs};
+    \node[font=\scriptsize] at (\nTP+\nCO+\nJP/2,\yy) {Jamais preneurs};}
+  \node[font=\scriptsize,text=white] at (\nTP+\nCO/2,1.85) {Conformistes};
+  \node[font=\scriptsize] at (\nTP+\nCO/2,0.35) {Conformistes};
+  % accolades
+  \draw[decorate,decoration={brace,amplitude=4pt},thick,bleu] (0,2.3) -- (\nTP+\nCO,2.3)
+     node[midway,above=4pt,font=\scriptsize,text=bleu] {traités si $Z=1$};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},thick,bleu] (0,-0.1) -- (\nTP,-0.1)
+     node[midway,below=4pt,font=\scriptsize,text=bleu] {traités si $Z=0$};
+  \draw[<->,orange,thick] (\nTP,1.1) -- (\nTP+\nCO,1.1) node[midway,fill=white,inner sep=1pt,font=\scriptsize,text=orange] {première étape};
+  \node[font=\scriptsize,anchor=north] at (\nTP/2,-0.75) {\pTP~\%};
+  \node[font=\scriptsize,anchor=north] at (\nTP+\nCO/2,-0.75) {\pCO~\%};
+  \node[font=\scriptsize,anchor=north] at (\nTP+\nCO+\nJP/2,-0.75) {\pJP~\%};
+\end{tikzpicture}
+\caption{Types latents de conformité et statut de traitement observé selon l'instrument, dans la base simulée. Les zones foncées sont traitées ; l'écart entre les deux lignes correspond aux conformistes.}\label{fig:types}
+\end{figure}
+
+\subsection{Instrument binaire}
+
+\begin{application}{Bon de subvention et adoption de semences améliorées}
+L'adoption est endogène, car elle dépend de l'aptitude inobservée du producteur. Le bon tiré au sort sert d'instrument, selon la logique de la loterie de conscription étudiée par \citet{angrist1990} et reprise comme exemple central dans la conférence.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} & \cmd{adopt} (endogène) ; instrument \cmd{bon} & \cmd{educ}, \cmd{lsup}, \cmd{dist}, \cmd{femme} ; \cmd{village} (effets fixes et grappe) \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Dossier de sortie des tableaux (cree par 00_master.do ; recree ici
+* pour que le fichier reste executable seul).
+capture mkdir "resultats"
+capture mkdir "resultats/tableaux"
+eststo clear
+
+use menages_sim, clear
+local X educ lsup dist i.femme
+
+* MCO : biaise vers le haut par l'aptitude inobservee
+regress rdt i.adopt `X', vce(robust)
+eststo mco
+
+* Forme reduite (ITT) et premiere etape (part des conformistes)
+regress rdt   i.bon, vce(robust)
+eststo forme_reduite
+regress adopt i.bon, vce(robust)
+eststo premiere_etape
+
+* Estimateur de Wald, puis doubles moindres carres avec covariables
+ivregress 2sls rdt (adopt = bon), vce(robust)
+eststo wald
+ivregress 2sls rdt `X' (adopt = bon), vce(robust)
+eststo iv_covariables
+estat firststage
+estat endogenous
+
+* Inference robuste aux instruments faibles (Stata 19)
+* Test d'Anderson-Rubin (modele juste identifie)
+estat weakrobust
+* Intervalle de confiance robuste
+estat weakrobust, ci
+
+* Effets fixes de village absorbes (Stata 19)
+ivregress 2sls rdt `X' (adopt = bon), absorb(village) vce(cluster village)
+
+* Valeurs vraies de la simulation
+* LATE vrai (conformistes)
+summarize tau if type == 2
+* ATE vrai
+summarize tau
+
+* --- Tableau recapitulatif ---------------------------------------------
+esttab mco forme_reduite premiere_etape wald iv_covariables ///
+    using "resultats/tableaux/06_variable_instrumentale.rtf", ///
+    se nostar label nobaselevels replace ///
+    mtitles("MCO" "Forme reduite" "Premiere etape" "Wald" "2SLS + covariables") ///
+    title("Instrument binaire : MCO, forme reduite, premiere etape et 2SLS")
+eststo clear
+\end{lstlisting}
+
+\input{tables/t_iv}
+\comm{tab:iv} Le tableau se lit en trois temps. La première étape indique que le bon accroît la probabilité d'adoption de 25,4 points, pour une part vraie de conformistes de 25,7~\% ; la statistique $F$ de 326,2 dépasse très largement le seuil usuel de 10, de sorte que l'instrument n'est pas faible. La forme réduite, identique à l'effet en intention de traiter, vaut 119,3~kg/ha. L'estimateur de Wald est le rapport des deux, $119{,}3/0{,}2535 = 470{,}5$~kg/ha : il rapporte le gain moyen à la seule fraction de ménages dont le comportement a changé. Les moindres carrés ordinaires, à 694,5~kg/ha, excèdent l'effet moyen vrai de 234,6~kg/ha, avec un intervalle étroit qui ne contient aucune des valeurs vraies ; le test d'endogénéité rejette d'ailleurs l'exogénéité de l'adoption. Les estimateurs par instrument, compris entre 433,3 et 470,5~kg/ha, dépassent le LATE vrai (405,0) d'une demi-erreur type à une erreur type et leurs intervalles le contiennent ; ceux-ci contiennent aussi l'ATE (459,9), ce qui interdit ici de distinguer statistiquement les deux paramètres. L'intervalle d'Anderson-Rubin, de 311,7 à 563,1, est très proche de l'intervalle usuel, comme attendu avec un instrument fort. Les effets fixes de village, absorbés par l'option \cmd{absorb(village)}, modifient peu l'estimation. Sous Stata, ces lignes proviennent de \cmd{regress adopt i.bon}, de \cmd{ivregress 2sls}, de \cmd{estat firststage}, de \cmd{estat endogenous} et de \cmd{estat weakrobust, ci}.
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.8\textwidth]{figs/st_iv.pdf}
+\caption{Effet de l'adoption sur le rendement : estimations de Stata et intervalles de confiance à 95~\%, comparés aux valeurs vraies.}\label{fig:iv}
+\end{figure}
+
+\begin{lecture}
+\lect Les moindres carrés ordinaires donnent 694,5~kg/ha, soit une surestimation de 51~\% par rapport à l'effet moyen vrai de 459,9~kg/ha. L'estimateur de Wald s'établit à 470,5~kg/ha (erreur type 66,2) et les doubles moindres carrés avec covariables à 440,7~kg/ha. La cible de ces estimateurs est le LATE (405,0) et non l'ATE (figure~\ref{fig:iv}) : les conformistes ont ici une aptitude inférieure à la moyenne, donc un gain plus faible. Dans cet échantillon, les estimations se situent entre les deux paramètres et ne permettent pas de les distinguer. Le prix de la crédibilité est une précision moindre, l'erreur type étant plus de quatre fois celle des moindres carrés ordinaires. Depuis Stata 19, \cmd{estat weakrobust} fournit des tests et des intervalles de confiance qui restent valides lorsque l'instrument est faible (test d'Anderson-Rubin dans le cas juste identifié, test du rapport de vraisemblance conditionnel de \citet{moreira2003} dans le cas suridentifié), et l'option \cmd{absorb()} admet des effets fixes de grande dimension.
+\end{lecture}
+
+\subsection{Qui sont les conformistes ?}
+
+Les conformistes ne sont pas identifiables individuellement, mais leur poids et leurs caractéristiques moyennes le sont \citep{abadie2003}. Pour une covariable prédéterminée $X_i$, il suffit d'appliquer le rapport~\eqref{eq:late} au produit $X_iD_i$. Cette description conditionne la portée externe du résultat.
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} ; produits \cmd{yD}, \cmd{yND} créés & \cmd{adopt} ; instrument \cmd{bon} & \cmd{educ}, \cmd{superf}, \cmd{dist} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+use menages_sim, clear
+
+* Parts des trois types
+quietly summarize adopt if bon == 0
+scalar p_tp = r(mean)
+quietly summarize adopt if bon == 1
+scalar p_jp = 1 - r(mean)
+display "Toujours preneurs : " %5.3f p_tp ///
+        "  Jamais preneurs : " %5.3f p_jp ///
+        "  Conformistes : "    %5.3f 1 - p_tp - p_jp
+
+* Moyenne d'une covariable parmi les conformistes
+foreach v of varlist educ superf dist {
+    gen double `v'_D = `v'*adopt
+    quietly ivregress 2sls `v'_D (adopt = bon)
+    display "`v' : conformistes = " %7.3f _b[adopt]
+    drop `v'_D
+}
+
+* Resultats potentiels moyens des conformistes
+gen double yD  = rdt*adopt
+gen double yND = rdt*(1 - adopt)
+gen byte   nad = 1 - adopt
+* Moyenne de Y(1) parmi les conformistes
+ivregress 2sls yD  (adopt = bon)
+* Moyenne de Y(0) parmi les conformistes
+ivregress 2sls yND (nad   = bon)
+\end{lstlisting}
+
+\begin{table}[!htp]
+\centering\small
+\caption{Caractéristiques moyennes des conformistes dans la base simulée}\label{tab:conf}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Population & Conformistes (estimation) & Conformistes (valeur vraie) \\
+\midrule
+Éducation (années) & \popEduc & \coEduc & \vcoEduc \\
+Superficie (hectares) & \popSup & \coSup & \vcoSup \\
+Distance au marché (km) & \popDist & \coDist & \vcoDist \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=\textwidth]{figs/cas_conformistes.pdf}
+\caption{Profil des conformistes comparé à celui de la population : moyennes estimées par Stata et valeurs vraies.}\label{fig:conformistes}
+\end{figure}
+
+
+Le tableau~\ref{tab:conf} montre que les conformistes diffèrent peu de la population sur les caractéristiques observées ; l'écart entre le LATE et l'ATE provient donc ici de l'aptitude inobservée, ce qu'aucune statistique descriptive ne peut révéler dans des données réelles. Les moyennes estimées dépassent légèrement les valeurs vraies, ce qui reflète l'imprécision de ces rapports et le déséquilibre fortuit de l'éducation entre ménages avec et sans bon. Les deux dernières commandes du do-file donnent les résultats potentiels moyens des conformistes : 1\,823,9~kg/ha avec adoption et 1\,353,4~kg/ha sans adoption, pour des valeurs vraies de 1\,719,1 et 1\,314,1. Leur différence redonne l'estimateur de Wald. Le niveau sans adoption situe les conformistes entre les non-adoptants observés (1\,242,0~kg/ha en moyenne), qui comprennent les jamais preneurs, et les adoptants (1\,959,9~kg/ha).
+
+\subsection{Covariables et LATE : les estimateurs par pondération}
+
+Lorsque l'instrument n'est valide que conditionnellement à des covariables, par exemple si le bon est tiré au sort avec des probabilités différentes selon les strates, les doubles moindres carrés avec covariables linéaires n'estiment plus nécessairement une moyenne convenablement pondérée d'effets sur les conformistes. S'appuyant sur le théorème de \citet{abadie2003}, \citet{sloczynski2025} étudient des estimateurs qui pondèrent par le score de propension de l'instrument, $p(X_i)=\Pr(Z_i=1\mid X_i)$ :
+\begin{equation}
+\hat{\tau}_{LATE} = \frac{\displaystyle\sum_i \frac{Z_iY_i}{\hat p(X_i)}\Big/\sum_i \frac{Z_i}{\hat p(X_i)} \;-\; \sum_i \frac{(1-Z_i)Y_i}{1-\hat p(X_i)}\Big/\sum_i \frac{1-Z_i}{1-\hat p(X_i)}}
+{\displaystyle\sum_i \frac{Z_iD_i}{\hat p(X_i)}\Big/\sum_i \frac{Z_i}{\hat p(X_i)} \;-\; \sum_i \frac{(1-Z_i)D_i}{1-\hat p(X_i)}\Big/\sum_i \frac{1-Z_i}{1-\hat p(X_i)}} .
+\end{equation}
+La commande \cmd{lateffects}, introduite dans StataNow en août 2025, en propose trois variantes : la pondération kappa normalisée, l'équilibrage des covariables et la pondération avec ajustement par régression, doublement robuste. Les trois parenthèses désignent, dans l'ordre, le résultat, le traitement et le modèle du score de l'instrument.
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} & \cmd{adopt} ; instrument \cmd{bon} & \cmd{educ}, \cmd{lsup}, \cmd{dist}, \cmd{femme} (score de l\'instrument) \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+use menages_sim, clear
+
+* Ponderation kappa normalisee : covariables dans le score de l'instrument
+lateffects kappa (rdt) (adopt) (bon educ lsup dist i.femme)
+* Equilibre des covariables selon l'instrument
+latebalance summarize
+* Recouvrement des scores de l'instrument
+lateoverlap
+
+* Equilibrage des covariables
+lateffects balancing (rdt) (adopt) (bon educ lsup dist i.femme)
+
+* Double robustesse : modeles de resultat et de traitement
+lateffects ipwra (rdt educ lsup dist) (adopt educ lsup dist) ///
+    (bon educ lsup dist i.femme)
+\end{lstlisting}
+
+\begin{lecture}
+\lect La pondération normalisée sur le score de l'instrument donne 441,0~kg/ha (erreur type 63,7), l'équilibrage des covariables 441,1 et la variante doublement robuste 440,8, valeurs identiques à celle des doubles moindres carrés (440,7) : le bon étant tiré au sort sans condition, les covariables n'apportent ici que de la précision. \cmd{latebalance summarize} montre que la pondération annule le léger déséquilibre de l'éducation (différence standardisée de 0,070 avant, nulle après). L'écart entre les deux approches devient informatif lorsque la probabilité de recevoir l'instrument dépend des covariables.
+\end{lecture}
+
+Pour illustrer le cas où les covariables sont indispensables, on suppose que le bon est attribué avec une probabilité de 0,75 aux ménages d'au moins cinq années d'éducation et de 0,25 aux autres.
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} et quatre variables créées & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt2} & \cmd{adopt2} ; instrument \cmd{bon2} & \cmd{haut} (éducation d\'au moins 5 ans), \cmd{educ} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+use menages_sim, clear
+set seed 31
+gen byte haut = educ >= 5
+gen byte bon2 = runiform() < cond(haut, 0.75, 0.25)
+gen byte adopt2 = cond(bon2, adopt1, adopt0)
+gen double rdt2 = rdt0 + tau_c*credit + tau*adopt2
+
+* Estimateur de Wald sans covariables : biaise
+ivregress 2sls rdt2 (adopt2 = bon2), vce(robust)
+
+* Covariables dans le score de l'instrument
+lateffects kappa (rdt2) (adopt2) (bon2 educ i.haut)
+latebalance summarize
+\end{lstlisting}
+
+\input{tables/t_late}
+\comm{tab:late} Lorsque le bon est tiré au sort avec la même probabilité pour tous (volet A), les trois variantes de \cmd{lateffects} donnent 441~kg/ha, valeur identique à celle des doubles moindres carrés avec covariables (440,7) : les covariables n'apportent alors que de la précision. Le volet B montre ce qui change lorsque la probabilité de recevoir le bon dépend de l'éducation. L'estimateur de Wald sans covariables vaut 824,5~kg/ha, soit plus du double de l'effet local vrai, et son intervalle l'exclut : l'instrument, plus fréquent chez les ménages éduqués, capte l'effet propre de l'éducation sur le rendement. La pondération par le score de l'instrument ramène l'estimation à 490,7~kg/ha, dont l'intervalle contient la cible de 405,0, et équilibre l'éducation entre ménages avec et sans bon (différence standardisée de 0,839 avant pondération, nulle après). L'estimation reste supérieure à la cible de 1,3 erreur type, écart compatible avec l'aléa d'un seul échantillon. Lorsque la probabilité d'attribution dépend des covariables, seule la modélisation explicite du score de l'instrument, vérifiée par \cmd{latebalance}, garantit la convergence vers un effet sur les conformistes.
+
+\subsection{Fonction de contrôle}
+
+L'approche par fonction de contrôle modélise explicitement la première étape et introduit son résidu généralisé dans l'équation de résultat ; elle rejoint la tradition économétrique du choix optimal décrite dans la conférence. Les commandes \cmd{cfregress} et \cmd{cfprobit} de Stata 19 en donnent une mise en œuvre générale, avec une première étape linéaire, probit, fractionnaire ou de Poisson. L'interaction de la fonction de contrôle avec le traitement correspond au modèle à coefficient aléatoire corrélé \citep{wooldridge2015} et vise l'effet moyen dans la population, au prix d'hypothèses paramétriques sur la sélection.
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} & \cmd{adopt} ; instrument \cmd{bon} & \cmd{educ}, \cmd{lsup}, \cmd{dist}, \cmd{femme} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+use menages_sim, clear
+
+* Premiere etape probit, fonction de controle additive
+cfregress rdt educ lsup dist i.femme (adopt = bon, probit), vce(robust)
+
+* Fonction de controle en interaction avec le traitement
+cfregress rdt educ lsup dist i.femme ///
+    (adopt = bon, probit interact(adopt)), vce(robust)
+\end{lstlisting}
+
+\input{tables/t_cf}
+\comm{tab:cf} Le coefficient de la fonction de contrôle, 173,9, est positif et significatif : c'est un test direct de l'endogénéité, qui confirme que les adoptants ont un rendement supérieur pour des raisons inobservées. Avec une fonction de contrôle additive, l'effet estimé (426,5~kg/ha) est proche de celui des variables instrumentales (440,7). L'interaction de la fonction de contrôle avec le traitement, qui correspond au modèle à coefficient aléatoire corrélé, n'est pas significative ($p$ = 0,183) et ramène l'estimation à 394,9~kg/ha. Dans cet échantillon, la spécification avec interaction ne rapproche donc pas l'estimation de l'effet moyen dans la population (459,9) ; les deux intervalles contiennent à la fois ce dernier et l'effet des conformistes (405,0). L'identification d'un effet moyen par cette voie repose sur l'hypothèse de normalité conjointe des termes d'erreur, et non sur l'instrument, qui n'informe que sur les conformistes ; or la première étape de la simulation est logistique et non probit. Sous Stata, ces coefficients figurent dans la sortie de \cmd{cfregress}, sous l'intitulé \cmd{cf(1.adopt)}.
+
+\subsection{Traitement multivalué et extensions}
+
+Lorsque le traitement prend plusieurs valeurs, comme le nombre d'années de scolarité, l'estimateur identifie une moyenne pondérée d'effets unitaires \citep{angristimbens1995} :
+\begin{equation}
+\begin{aligned}
+\beta_{IV} &= \sum_{j} \omega_j\, \E\bigl[\,Y_i(j)-Y_i(j-1)\mid D_i(1)\ge j > D_i(0)\,\bigr],\\
+\omega_j &\propto \Pr(D_i\ge j\mid Z_i=1)-\Pr(D_i\ge j\mid Z_i=0).
+\end{aligned}
+\end{equation}
+Les poids se lisent sur l'écart entre les fonctions de répartition du traitement selon l'instrument.
+
+\begin{application}{Réforme de l'obligation scolaire}
+Une réforme, appliquée à la moitié des individus, porte la scolarité obligatoire à dix ans. Le rendement d'une année d'étude est de 10~\% jusqu'à la dixième année et de 5~\% au-delà ; l'aptitude accroît à la fois la scolarité et le salaire.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+simulée dans le bloc & coupe transversale : 6\,000 individus, 5 variables & \cmd{lsalaire} & \cmd{scol} (4 à 16 années) ; instrument \cmd{reforme} (0/1) & \cmd{aptitude}, \cmd{s0} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+clear all
+set seed 55
+set obs 6000
+gen aptitude = rnormal()
+gen byte reforme = runiform() < 0.5
+gen s0 = min(16, max(4, round(9 + 2*aptitude + rnormal(0, 1.5))))
+gen scol = cond(reforme, max(s0, 10), s0)
+gen lsalaire = 0.6 + 0.10*min(scol, 10) + 0.05*max(scol - 10, 0) ///
+               + 0.15*aptitude + rnormal(0, 0.3)
+
+regress lsalaire scol, vce(robust)
+ivregress 2sls lsalaire (scol = reforme), vce(robust)
+
+* Poids de la reponse causale moyenne par niveau de scolarite
+levelsof scol, local(niveaux)
+foreach j of local niveaux {
+    gen byte s_ge = scol >= `j'
+    quietly regress s_ge reforme
+    display "Niveau `j' : poids non normalise = " %6.4f _b[reforme]
+    drop s_ge
+}
+\end{lstlisting}
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.72\textwidth]{figs/st_acr.pdf}
+\caption{Poids de la réponse causale moyenne par année de scolarité, tels qu'affichés par la boucle du do-file : la réforme ne déplace la distribution qu'en deçà de dix ans.}\label{fig:acr}
+\end{figure}
+
+\input{tables/t_acr}
+\comm{tab:acr} Les moindres carrés ordinaires donnent un rendement de 0,127 par année, supérieur aux deux rendements vrais : le biais d'aptitude l'emporte. L'instrument donne 0,107 (erreur type 0,005), dont l'intervalle contient 0,100, soit le rendement des années 5 à 10 et non une moyenne sur l'ensemble de la scolarité. La figure~\ref{fig:acr} en donne la raison : la réforme n'allonge la scolarité que de ceux qui auraient quitté l'école avant dix ans, de sorte que tout le poids porte sur ces niveaux. Les poids estimés au-delà de dix ans sont très faibles et pour partie négatifs (de $-$0,008 à 0,003) ; la monotonie étant vérifiée par construction, ils relèvent de l'aléa d'échantillonnage et non d'une violation de l'hypothèse. L'estimation est donc muette sur le rendement de l'enseignement supérieur, pourtant deux fois plus faible. La somme des poids, 1,53 année, mesure le déplacement moyen de la scolarité.
+
+Des poids de signes opposés contredisent la monotonie. Trois prolongements sont disponibles : les modèles à traitement endogène (\cmd{eteffects}, \cmd{etregress}, \cmd{etpoisson}) ; les effets marginaux du traitement (\cmd{mtefe}, SSC), qui relient LATE, ATE et ATT à une même fonction ; les effets quantiles avec régresseur endogène (\cmd{ivqregress}). Dans les plans fondés sur la sévérité de décideurs affectés aléatoirement, juges ou agents de crédit, la monotonie est plus discutable et doit être argumentée.
+
+% =====================================================================
+\section{Identification partielle et bornes}\label{sec:bornes}
+
+Lorsque les hypothèses nécessaires à l'identification ponctuelle paraissent trop fortes, les données délimitent néanmoins un ensemble de valeurs admissibles \citep{manski1990}. Pour un résultat borné entre 0 et 1, la moyenne du résultat potentiel traité est encadrée en attribuant aux non-traités la pire puis la meilleure valeur possible :
+\begin{equation}
+\E[Y_i(1)] \in \bigl[\, \E[Y_i\mid D_i=1]\,p,\;\; \E[Y_i\mid D_i=1]\,p + (1-p) \,\bigr], \qquad p=\Pr(D_i=1).
+\end{equation}
+Sans autre hypothèse, l'intervalle sur l'effet moyen a une largeur de 1 et contient toujours zéro. Un instrument valide le resserre, car les bornes valent pour chaque valeur de l'instrument et peuvent être intersectées. La conférence rappelle que ce débat entre bornes et identification ponctuelle a accompagné la genèse du LATE.
+
+\begin{application}{Adoption et probabilité de dépasser 1\,600 kg/ha}
+Le résultat est binaire. Les bornes sont calculées sans hypothèse, puis en exploitant le bon comme instrument.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{succes} (0/1, rendement supérieur à 1\,600) & \cmd{adopt} ; instrument \cmd{bon} & aucune \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+use menages_sim, clear
+gen byte succes = rdt > 1600
+
+capture program drop bornes_manski
+program define bornes_manski, rclass
+    syntax [if]
+    marksample touse
+    quietly summarize adopt if `touse'
+    local p1 = r(mean)
+    quietly summarize succes if adopt == 1 & `touse'
+    local m1 = r(mean)
+    quietly summarize succes if adopt == 0 & `touse'
+    local m0 = r(mean)
+    return scalar y1_inf = `m1'*`p1'
+    return scalar y1_sup = `m1'*`p1' + (1 - `p1')
+    return scalar y0_inf = `m0'*(1 - `p1')
+    return scalar y0_sup = `m0'*(1 - `p1') + `p1'
+end
+
+* Bornes sans hypothese
+bornes_manski
+display "ATE dans [" %6.3f r(y1_inf) - r(y0_sup) " ; " ///
+                     %6.3f r(y1_sup) - r(y0_inf) "]"
+
+* Bornes avec instrument : intersection sur bon = 0 et bon = 1
+foreach z in 0 1 {
+    bornes_manski if bon == `z'
+    foreach s in y1_inf y1_sup y0_inf y0_sup {
+        local `s'_`z' = r(`s')
+    }
+}
+local y1_inf = max(`y1_inf_0', `y1_inf_1')
+local y1_sup = min(`y1_sup_0', `y1_sup_1')
+local y0_inf = max(`y0_inf_0', `y0_inf_1')
+local y0_sup = min(`y0_sup_0', `y0_sup_1')
+display "ATE (avec instrument) dans [" %6.3f `y1_inf' - `y0_sup' ///
+        " ; " %6.3f `y1_sup' - `y0_inf' "]"
+\end{lstlisting}
+
+\input{tables/t_bornes}
+\comm{tab:bornes} Sans hypothèse, l'intervalle a par construction une largeur de 1 : les données seules n'excluent ni un effet négatif de 23 points ni un effet positif de 77 points. L'instrument réduit la largeur à 0,746, soit un gain d'information de 25~\%, et relève surtout la borne inférieure. L'intervalle contient la valeur vraie (0,367) et l'estimation de Wald (0,326), mais aussi zéro : l'hypothèse d'indépendance de l'instrument ne suffit pas, à elle seule, à établir le signe de l'effet moyen dans la population. C'est la monotonie, ajoutée à l'exclusion, qui permet l'identification ponctuelle, et seulement pour les conformistes. La comparaison naïve (0,560) appartient à l'intervalle tout en étant biaisée de près de 20 points.
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.76\textwidth]{figs/st_bornes.pdf}
+\caption{Bornes de Manski sur l'effet moyen de l'adoption, sans hypothèse puis avec instrument (valeurs calculées par Stata).}\label{fig:bornes}
+\end{figure}
+
+\begin{lecture}
+\lect Sans hypothèse, l'effet moyen est compris entre $-$0,232 et 0,768. L'instrument ramène l'intervalle à [$-$0,064 ; 0,682] (figure~\ref{fig:bornes}), qui contient la valeur vraie de 0,367 mais n'exclut pas zéro. La comparaison naïve (0,560) se situe dans l'intervalle tout en étant fortement biaisée : les bornes disent ce que les données autorisent, non ce qui est vraisemblable.
+\end{lecture}
+
+Dans une expérimentation où le traitement modifie la probabilité d'observer le résultat, les bornes de \citet{lee2009} encadrent l'effet pour les unités toujours observées, sous monotonie de la sélection.
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt\_obs} (manquant en cas de non-réponse) & \cmd{bon} & \cmd{repond} (0/1, indicatrice de sélection), \cmd{v} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+use menages_sim, clear
+set seed 64
+
+* Reponse a l'enquete liee a l'aptitude, plus frequente avec le bon
+gen double v = u + rnormal()
+gen byte repond = v > cond(bon, invnormal(0.10)*sqrt(2), invnormal(0.20)*sqrt(2))
+gen double rdt_obs = rdt if repond
+
+regress rdt_obs i.bon, vce(robust)
+leebounds rdt_obs bon, select(repond) cieffect
+\end{lstlisting}
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.76\textwidth]{figs/cas_lee.pdf}
+\caption{Bornes de Lee sur l'effet du bon, intervalle de confiance de l'effet et comparaison des seuls répondants (sorties de \cmd{leebounds} et de \cmd{regress}).}\label{fig:lee}
+\end{figure}
+
+\input{tables/t_lee}
+\comm{tab:lee} Sur 4\,000 ménages, 3\,399 répondent à l'enquête, et le taux de réponse est plus élevé avec le bon : la proportion élaguée de 12,2~\% correspond à des taux d'environ 90~\% avec bon et 79~\% sans. Le bon retient donc dans l'échantillon des ménages peu performants qui, sans lui, n'auraient pas répondu, et la comparaison des répondants (84,8~kg/ha) n'estime plus un effet causal, alors même que le bon est tiré au sort. Les bornes s'obtiennent en retirant du groupe traité les 12,2~\% de répondants excédentaires, pris parmi les rendements les plus élevés pour la borne inférieure et les plus faibles pour la borne supérieure. L'intervalle obtenu, de $-$53,2 à 218,6~kg/ha, et son intervalle de confiance, de $-$91,6 à 257,2, contiennent zéro : une attrition différentielle de onze points suffit à rendre le signe de l'effet incertain. L'enseignement pratique est qu'il vaut mieux prévenir l'attrition que la corriger. Sous Stata, ces bornes figurent dans la sortie de \cmd{leebounds}.
+
+% =====================================================================
+\section{Régression sur discontinuité}\label{sec:rdd}
+
+Lorsqu'un traitement est attribué selon le franchissement d'un seuil $c$ par une variable continue $X_i$, la comparaison des unités situées de part et d'autre du seuil identifie un effet local, sous la seule continuité des espérances des résultats potentiels en ce point :
+\begin{equation}
+\tau_{RD} = \lim_{x\downarrow c} \E[Y_i\mid X_i=x] - \lim_{x\uparrow c} \E[Y_i\mid X_i=x].
+\end{equation}
+Dans le plan flou, le seuil ne modifie que la probabilité de traitement. L'estimande est alors le rapport du saut du résultat au saut de la probabilité de traitement, que \citet{hahn2001} interprètent comme un LATE au seuil : le franchissement du seuil joue le rôle de l'instrument.
+
+\begin{application}{Transfert monétaire ciblé par un score de niveau de vie}
+Un transfert est réservé aux ménages dont le score est inférieur à un seuil normalisé à zéro. Le ciblage est imparfait : 85~\% des éligibles et 10~\% des non-éligibles le reçoivent. L'effet vrai sur la consommation est de 0,25 en logarithme.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+simulée dans le bloc & coupe transversale : 5\,000 ménages, 6 variables & \cmd{lconso} & \cmd{transfert} (0/1) & \cmd{z} (score centré, seuil en 0), \cmd{eligible}, \cmd{taille} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Dossier de sortie des figures (cree par 00_master.do ; recree ici pour
+* que le fichier reste executable seul). mkdir ne cree pas les parents.
+capture mkdir "resultats"
+capture mkdir "resultats/figures"
+
+clear all
+set seed 4321
+set obs 5000
+* Score centre sur le seuil
+gen score     = rnormal(0, 1)
+gen eligible  = score < 0
+* Attribution imparfaite du transfert : plan flou
+gen transfert = runiform() < cond(eligible, 0.85, 0.10)
+gen taille    = 3 + rpoisson(2)
+gen lconso    = 10 + 0.40*score - 0.05*score^2 + 0.25*transfert ///
+                + rnormal(0, 0.4)
+* Les eligibles sont a droite du seuil
+gen z = -score
+
+* Representation graphique
+rdplot lconso z, c(0) p(2)
+graph export "resultats/figures/14_rdplot.png", width(2000) replace
+
+* Plan net : effet de l'eligibilite (ITT au seuil)
+rdrobust lconso z, c(0) kernel(triangular) bwselect(mserd) all
+
+* Plan flou : effet du transfert pour les conformistes au seuil
+rdrobust lconso z, c(0) fuzzy(transfert) bwselect(mserd) all
+
+* Validite : absence de manipulation et continuite d'une covariable
+rddensity z, c(0) plot
+graph export "resultats/figures/14_densite_manipulation.png", width(2000) replace
+rdrobust taille z, c(0)
+
+* Robustesse : seuils placebo et sensibilite a la fenetre
+rdrobust lconso z if z > 0, c(0.5)
+rdrobust lconso z if z < 0, c(-0.5)
+foreach h of numlist 0.2 0.4 0.6 {
+    rdrobust lconso z, c(0) fuzzy(transfert) h(`h')
+}
+\end{lstlisting}
+
+\input{tables/t_rdd}
+\comm{tab:rdd} Au seuil, la probabilité de recevoir le transfert augmente de 76,0 points, valeur proche des 75 points du processus générateur : la discontinuité est forte, ce qui est la condition de pertinence du plan flou. La consommation augmente de 0,242 en logarithme pour les ménages tout juste éligibles ; cet effet de l'éligibilité est dilué par le ciblage imparfait. Le rapport des deux sauts donne l'effet du transfert, 0,316 (erreur type 0,049). Cette estimation dépasse la valeur vraie de 0,25 de 1,4 erreur type ; l'intervalle usuel comme l'intervalle robuste la contiennent. Le test placebo sur la taille du ménage ne rejette pas l'absence de discontinuité ($p$ = 0,723), comme il se doit pour une variable prédéterminée. L'estimation ne mobilise que les 2\,113 ménages situés dans la fenêtre, sur 5\,000 : la crédibilité du plan se paie par une perte d'observations et par une portée limitée au voisinage du seuil. Sous Stata, ces quantités figurent dans la sortie de \cmd{rdrobust} (lignes \cmd{Conventional} et \cmd{Robust}, première étape affichée avec l'option \cmd{fuzzy()}).
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.7\textwidth]{figs/cas_fenetre.pdf}
+\caption{Sensibilité de l'effet estimé du transfert à la largeur de la fenêtre : estimations conventionnelles et intervalles robustes de \cmd{rdrobust}.}\label{fig:fenetre}
+\end{figure}
+
+\input{tables/t_rdd2}
+\comm{tab:rddvalid} Aucun saut n'apparaît aux seuils fictifs situés à 0,5 de part et d'autre du seuil réel : les deux estimations ne sont pas significatives ($p$ = 0,952 et 0,207), ce qui écarte l'hypothèse d'une discontinuité produite par la forme de la relation entre le score et la consommation. Le test de densité ne rejette pas la continuité de la distribution du score au seuil ($p$ = 0,348), ce qui ne suggère aucune manipulation par les ménages ou par les agents chargés du ciblage. L'estimation est en revanche sensible à la fenêtre : elle vaut 0,450 avec une fenêtre de 0,2, où ne subsistent que 789 observations, puis 0,341 et 0,318 pour des fenêtres de 0,4 et 0,6. Avec la fenêtre la plus étroite, l'intervalle robuste ne contient plus la valeur vraie de 0,25 ; une fenêtre trop étroite accroît la variance sans garantir un biais plus faible. Ces contrôles sont nécessaires sans être suffisants : ils ne détectent pas une manipulation qui laisserait la densité inchangée. Sous Stata, ils correspondent aux appels de \cmd{rdrobust} à des seuils fictifs ou avec l'option \cmd{h()}, et à \cmd{rddensity}.
+
+\begin{figure}[!htp]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/14_rdplot.png}\\[-2pt]{\footnotesize (a) \cmd{rdplot} : consommation selon le score)}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/14_densite_manipulation.png}\\[-2pt]{\footnotesize (b) \cmd{rddensity} : densité du score)}\end{minipage}
+\caption{Régression sur discontinuité : graphiques produits par Stata. Les ménages éligibles sont à droite du seuil.}\label{fig:rdd}
+\end{figure}
+
+\begin{lecture}
+\lect La figure~\ref{fig:rdd} reproduit les deux graphiques de Stata. Le panneau (a), issu de \cmd{rdplot}, montre le saut de la consommation au seuil ; le panneau (b), issu de \cmd{rddensity}, l'absence de rupture de la densité du score. La probabilité de recevoir le transfert augmente de 0,760 au seuil et la consommation de 0,242 ; leur rapport, 0,316, est l'effet du transfert. L'inférence se fonde sur la ligne \cmd{Robust} de \cmd{rdrobust}, qui corrige le biais de lissage \citep{calonico2014}. L'effet ne vaut que pour les ménages proches du seuil dont le statut dépend de l'éligibilité.
+\end{lecture}
+
+% =====================================================================
+\section{Différence de différences}\label{sec:did}
+
+La différence de différences identifie l'effet moyen sur les traités en supposant que, sans intervention, le groupe traité aurait connu la même évolution que le groupe témoin. Avec des dates d'adoption différentes, on note $G_i$ la période du premier traitement ($G_i=\infty$ pour les unités jamais traitées) et l'on définit un effet par cohorte et par période \citep{callaway2021} :
+\begin{equation}
+ATT(g,t) = \E\bigl[\,Y_{it}(g)-Y_{it}(\infty)\mid G_i=g\,\bigr],
+\end{equation}
+identifié sous l'hypothèse de tendances parallèles
+\begin{equation}
+\E\bigl[\,Y_{it}(\infty)-Y_{i,t-1}(\infty)\mid G_i=g\,\bigr] = \E\bigl[\,Y_{it}(\infty)-Y_{i,t-1}(\infty)\mid G_i=\infty\,\bigr].
+\end{equation}
+Lorsque l'adoption est échelonnée et les effets hétérogènes, la régression à doubles effets fixes compare implicitement des unités nouvellement traitées à des unités déjà traitées et peut affecter des poids négatifs à certains effets. La littérature récente, que la conférence signale comme l'un des domaines les plus actifs et dont \citet{roth2023} donnent une synthèse, recommande d'estimer les $ATT(g,t)$ séparément, puis de les agréger.
+
+\begin{application}{Date commune, puis adoption échelonnée}
+Trois jeux de données distribués avec Stata sont utilisés. Le premier (\cmd{hospdd}) porte sur une procédure adoptée à une même date par une partie des hôpitaux ; sa structure est celle d'un projet agricole déployé simultanément dans certaines préfectures. Le deuxième (\cmd{akc}) est un panel dont les dates de traitement diffèrent selon les unités. Le troisième (\cmd{hhabits}) est formé de coupes transversales répétées.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{hospdd} (\cmd{webuse}) & coupes transversales répétées : 7\,368 patients, 46 hôpitaux, traitement à partir du mois 4 & \cmd{satis} & \cmd{procedure} & \cmd{hospital}, \cmd{month} \\
+\addlinespace
+\cmd{akc} (\cmd{webuse}) & panel long cylindré : 141 races, 10 années (2031 à 2040), 1\,410 lignes & \cmd{registered} & \cmd{movie} (absorbant, trois cohortes) & \cmd{breed}, \cmd{year} ; \cmd{best} \\
+\addlinespace
+\cmd{hhabits} (\cmd{webuse}) & coupes transversales répétées : 16\,725 élèves, 40 écoles, 2032 à 2040 & \cmd{bmi} & \cmd{hhabit} (trois cohortes) & \cmd{schools}, \cmd{year} ; \cmd{medu}, \cmd{girl}, \cmd{sports}, \cmd{parksd} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* --- Date de traitement commune
+* Dossier de sortie des figures (cree par 00_master.do ; recree ici pour
+* que le fichier reste executable seul). mkdir ne cree pas les parents.
+capture mkdir "resultats"
+capture mkdir "resultats/figures"
+
+webuse hospdd, clear
+didregress (satis) (procedure), group(hospital) time(month)
+estat trendplots
+graph export "resultats/figures/15_tendances_hospdd.png", width(2000) replace
+estat ptrends
+estat granger
+estat grangerplot
+graph export "resultats/figures/15_granger_hospdd.png", width(2000) replace
+
+* --- Adoption echelonnee, donnees de panel
+webuse akc, clear
+xtset breed year
+xthdidregress ra (registered best) (movie), group(breed)
+estat atetplot
+graph export "resultats/figures/15_atet_akc.png", width(2000) replace
+estat ptrends
+estat aggregation, overall
+estat aggregation, cohort
+estat aggregation, time
+* Etude d'evenement
+estat aggregation, dynamic graph
+graph export "resultats/figures/15_evenement_akc.png", width(2000) replace
+* Intervalles de confiance simultanes
+estat sci
+
+* Estimateur doublement robuste, temoins pas encore traites
+xthdidregress aipw (registered best) (movie best), group(breed) ///
+    controlgroup(notyet)
+
+* Doubles effets fixes etendus (Wooldridge, 2021) et effets moderateurs
+xthdidregress twfe (registered best) (movie), group(breed)
+estat moderation
+
+* --- Adoption echelonnee, coupes transversales repetees
+webuse hhabits, clear
+hdidregress aipw (bmi medu i.girl i.sports) (hhabit parksd), ///
+    group(schools) time(year)
+estat aggregation, dynamic graph
+graph export "resultats/figures/15_evenement_hhabits.png", width(2000) replace
+
+* --- Controle croise avec le module csdid (SSC)
+webuse akc, clear
+bysort breed: egen g = min(cond(movie == 1, year, .))
+* Cohorte 0 : unites jamais traitees
+replace g = 0 if missing(g)
+csdid registered best, ivar(breed) time(year) gvar(g) method(dripw)
+estat event
+csdid_plot
+graph export "resultats/figures/15_evenement_csdid.png", width(2000) replace
+\end{lstlisting}
+
+Le panel simulé qui sert aux figures et aux tableaux de cette section se construit ainsi (tableau~\ref{tab:xpanel}) : 300 unités suivies de 2015 à 2024, dont 120 jamais traitées et trois cohortes traitées en 2019, 2020 et 2022, avec un effet qui croît de 15 par année d'exposition.
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{panel\_sim.dta} (créée par ce bloc) & panel long cylindré : 300 unités, 10 années (2015 à 2024), 3\,000 lignes & \cmd{y} & \cmd{traite} (absorbant) & \cmd{id}, \cmd{annee} ; \cmd{cohorte} (0, 2019, 2020, 2022), \cmd{alpha} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Dossier de sortie des figures (cree par 00_master.do ; recree ici pour
+* que le fichier reste executable seul). mkdir ne cree pas les parents.
+capture mkdir "resultats"
+capture mkdir "resultats/figures"
+
+clear all
+set seed 77
+set obs 300
+gen id = _n
+gen cohorte = cond(id <= 120, 0, cond(id <= 180, 2019, cond(id <= 240, 2020, 2022)))
+gen alpha = rnormal(0, 60) + 40*(cohorte > 0)
+expand 10
+bysort id: gen annee = 2014 + _n
+gen byte traite = cohorte > 0 & annee >= cohorte
+gen y = 1000 + alpha + 10*(annee - 2015) + rnormal(0, 35) ///
+        + traite*(40 + 15*(annee - cohorte))
+xtset id annee
+save panel_sim, replace
+
+* Date commune : cohorte de 2019 contre unites jamais traitees
+didregress (y) (traite) if inlist(cohorte, 0, 2019), group(id) time(annee)
+estat ptrends
+estat trendplots
+graph export "resultats/figures/16_tendances.png", width(2000) replace
+
+* Adoption echelonnee : effets par cohorte et par periode
+xthdidregress ra (y) (traite), group(id)
+estat aggregation, dynamic graph
+graph export "resultats/figures/16_evenement.png", width(2000) replace
+estat aggregation, overall
+\end{lstlisting}
+\input{tables/x_panel}
+
+
+\begin{figure}[!htp]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/16_tendances.png}\\[-2pt]{\footnotesize (a) \cmd{estat trendplots})}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/16_evenement.png}\\[-2pt]{\footnotesize (b) \cmd{estat aggregation, dynamic graph})}\end{minipage}
+\caption{Différence de différences sur le panel simulé de 300 unités : graphiques produits par Stata.}\label{fig:did}
+\end{figure}
+
+\begin{lecture}
+\lect La figure~\ref{fig:did} reproduit les deux graphiques de Stata. Le panneau (a), issu de \cmd{estat trendplots}, compare les trajectoires moyennes de la cohorte de 2019 et des unités jamais traitées, puis leur ajustement par des tendances linéaires. Le panneau (b), issu de \cmd{estat aggregation, dynamic graph}, présente l'étude d'événement : les coefficients antérieurs au traitement oscillent autour de zéro et l'effet croît ensuite régulièrement. L'absence de tendance préalable ne prouve pas les tendances parallèles ; une analyse de sensibilité à leur violation est possible avec le module \cmd{honestdid} \citep{rambachan2023}, distribué sur GitHub. \cmd{estat sci} fournit des intervalles simultanés et, depuis janvier 2026, \cmd{estat moderation} indique comment les effets varient avec les covariables après l'estimateur à doubles effets fixes étendus.
+\end{lecture}
+
+
+\input{tables/t_did22}
+\comm{tab:didsimple} La différence de différences, qui retranche de l'évolution de la cohorte traitée celle des unités jamais traitées, donne 70,2 (erreur type 3,9). L'intervalle de confiance, de 62,5 à 77,8, contient de justesse l'effet moyen vrai de 77,5 sur la période 2019 à 2024. Le test de tendances parallèles ne rejette pas l'hypothèse ($p$ = 0,142) : les deux groupes évoluaient de façon comparable avant 2019. Ce test porte sur les seules périodes antérieures au traitement ; il ne prouve pas que les trajectoires seraient restées parallèles ensuite. Sous Stata, le coefficient se lit sur la ligne \cmd{ATET} de \cmd{didregress} et le test dans \cmd{estat ptrends}.
+
+\input{tables/t_did}
+\comm{tab:did} Cinq des six coefficients antérieurs au traitement ne sont pas significatifs ; le sixième ($-$17,4 à cinq périodes du traitement, $p$ = 0,032) ne repose que sur la cohorte de 2022. Après traitement, l'effet croît de 32,8 la première année à 98,4 la sixième : la montée en charge est bien restituée. Les estimations sont toutefois inférieures aux valeurs vraies, de 7 à 17 selon l'horizon ; seuls les deux premiers intervalles contiennent leur cible, et l'effet moyen d'ensemble, 59,8, est inférieur à la valeur vraie de 70,0. Ce résultat tient à la construction de l'estimateur : chaque effet est mesuré par rapport à la seule période qui précède le traitement de la cohorte. Pour la cohorte de 2019, le résultat de 2018 est par hasard élevé (coefficient de 15,4 pour cette année, $p$ = 0,049), et ses six effets sont tous inférieurs d'environ 15 à leur cible. L'erreur de la période de référence se reporte ainsi sur tous les horizons, qui ne constituent pas six vérifications indépendantes. L'estimateur du tableau~\ref{tab:didsimple}, qui mobilise toutes les périodes antérieures, est moins exposé à cet aléa. Sous Stata, ce tableau correspond à \cmd{estat aggregation, dynamic} après \cmd{xthdidregress}.
+
+\subsection{Diagnostic de l'estimateur à effet homogène et petits nombres de grappes}
+
+\citet{goodmanbacon2021} montre que l'estimateur à doubles effets fixes est une moyenne pondérée de toutes les comparaisons deux à deux entre cohortes, y compris celles qui prennent pour témoins des unités déjà traitées. La commande \cmd{estat bdecomp} affiche ces comparaisons et leurs poids après \cmd{xtdidregress}, sur un panel cylindré. Par ailleurs, lorsque le nombre de groupes traités ou témoins est faible, la variance groupée usuelle est trop optimiste ; \cmd{didregress} propose le bootstrap sauvage, les corrections HC2 et HC3 groupées et l'agrégation de \citet{donaldlang2007}.
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{akc} (\cmd{webuse}) & panel long cylindré : 141 races, 10 années (2031 à 2040), 1\,410 lignes & \cmd{registered} & \cmd{movie} (absorbant, trois cohortes) & \cmd{breed}, \cmd{year} ; \cmd{best} \\
+\addlinespace
+\cmd{smallg} (\cmd{webuse}) & coupes transversales répétées : 10\,000 observations, 6 comtés dont 2 traités & \cmd{outcome} & \cmd{treated} & \cmd{county}, \cmd{year} ; \cmd{x}, \cmd{b} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Decomposition de Goodman-Bacon
+* Dossier de sortie des figures (cree par 00_master.do ; recree ici pour
+* que le fichier reste executable seul). mkdir ne cree pas les parents.
+capture mkdir "resultats"
+capture mkdir "resultats/figures"
+
+webuse akc, clear
+xtset breed
+xtdidregress (registered) (movie), group(breed) time(year)
+estat bdecomp
+estat bdecomp, graph notable noheader
+graph export "resultats/figures/17_decomposition_bacon.png", width(2000) replace
+
+* Inference avec peu de grappes
+webuse smallg, clear
+didregress (outcome x i.b) (treated), group(county) time(year) ///
+    wildbootstrap(rseed(123) errorweight(webb))
+didregress (outcome x i.b) (treated), group(county) time(year) ///
+    aggregate(standard) vce(hc2)
+didregress (outcome x i.b) (treated), group(county) time(year) ///
+    aggregate(dlang)
+\end{lstlisting}
+
+Appliquée au panel simulé, la décomposition s'obtient par les commandes suivantes.
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{panel\_sim.dta} & panel long cylindré : 300 unités, 10 années (2015 à 2024), 3\,000 lignes & \cmd{y} & \cmd{traite} (absorbant) & \cmd{id}, \cmd{annee} ; \cmd{cohorte} (0, 2019, 2020, 2022), \cmd{alpha} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Dossier de sortie des figures (cree par 00_master.do ; recree ici pour
+* que le fichier reste executable seul). mkdir ne cree pas les parents.
+capture mkdir "resultats"
+capture mkdir "resultats/figures"
+
+use panel_sim, clear
+xtset id
+xtdidregress (y) (traite), group(id) time(annee)
+estat bdecomp, graph
+graph export "resultats/figures/18_decomposition_bacon.png", width(2000) replace
+\end{lstlisting}
+
+\input{tables/t_bacon}
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.66\textwidth]{figs/stata/18_decomposition_bacon.png}
+\caption{Décomposition de Goodman-Bacon : estimation et poids de chacune des neuf comparaisons deux à deux ; la ligne pointillée marque l'estimateur à doubles effets fixes. Graphique produit par \cmd{estat bdecomp, graph}.}\label{fig:bacon}
+\end{figure}
+
+\comm{tab:bacon} L'estimateur à doubles effets fixes vaut 54,6, alors que l'effet moyen vrai sur les observations traitées est de 70,0 : il le sous-estime de 22~\%. La décomposition en localise la cause principale. Les comparaisons aux unités jamais traitées, qui portent 75,3~\% du poids, donnent 62,2. Les comparaisons qui prennent pour témoins des cohortes déjà traitées reçoivent 10,8~\% du poids et ne donnent que 14,3 : l'effet des témoins continuant de croître, leur évolution est retranchée à tort de celle des nouvelles traitées. Les comparaisons entre cohortes traitées tôt et cohortes pas encore traitées (14,0~\% du poids) sont valides, mais ne portent que sur les premières années d'exposition, où l'effet est faible, d'où leur valeur de 45,0. La somme pondérée des trois lignes reproduit le coefficient estimé. Le biais serait plus sévère avec moins d'unités jamais traitées ; l'estimateur par cohorte et par période du tableau~\ref{tab:did} n'emploie aucune comparaison à des unités déjà traitées. Sous Stata, ce tableau correspond à la sortie de \cmd{estat bdecomp} et la figure~\ref{fig:bacon} à son option \cmd{graph}.
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.76\textwidth]{figs/cas_grappes.pdf}
+\caption{Effet estimé et intervalle de confiance à 95~\% selon la méthode d'inférence, avec six grappes dont deux traitées (sorties de \cmd{didregress}).}\label{fig:grappesic}
+\end{figure}
+
+\input{tables/t_grappes}
+
+\comm{tab:grappes} Le jeu d'exemple ne comporte que six comtés, dont deux traités. Les trois méthodes s'accordent sur l'ampleur de l'effet, de $-$0,94 à $-$1,00, mais non sur son incertitude. L'agrégation de Donald et Lang donne l'intervalle le plus étroit ; la variance HC2 sur données agrégées, dont les degrés de liberté sont corrigés, donne un intervalle deux fois plus large, et le bootstrap sauvage une probabilité critique de 0,020. Stata signale en outre que l'intervalle du bootstrap sauvage n'atteint pas exactement le niveau demandé, la distribution des statistiques simulées étant discrète lorsque les grappes sont si peu nombreuses. L'effet reste significatif à 5~\% dans les trois cas, mais la conclusion aurait pu différer avec un effet plus faible. Avec une dizaine de préfectures ou de régions, cas fréquent en Afrique de l'Ouest, il convient donc de présenter plusieurs de ces méthodes plutôt que la seule variance groupée usuelle. Sous Stata, elles correspondent aux options \cmd{wildbootstrap()}, \cmd{aggregate(standard) vce(hc2)} et \cmd{aggregate(dlang)} de \cmd{didregress}.
+
+\subsection{Résultats binaires, de comptage ou fractionnaires}
+
+Avec un résultat binaire, les tendances parallèles ne peuvent pas tenir à la fois sur l'échelle des probabilités et sur celle de l'indice. \citet{wooldridge2023} propose de les imposer sur l'indice d'un modèle non linéaire, estimé de manière groupée, puis de calculer les effets sur l'échelle naturelle :
+\begin{equation}
+\E\bigl[Y_{it}(\infty)\mid G_i=g\bigr] = \Lambda\bigl(\alpha_g + \gamma_t\bigr), \qquad ATT(g,t) = \E\bigl[Y_{it}\mid G_i=g\bigr] - \Lambda\bigl(\alpha_g+\gamma_t\bigr),
+\end{equation}
+où $\Lambda$ est la fonction logistique, exponentielle ou une fonction de lien fractionnaire. Les commandes \cmd{xthdidlogit}, \cmd{xthdidpoisson} et \cmd{xthdidfracreg}, ajoutées à StataNow le 4 novembre 2026, mettent en œuvre cette approche et acceptent les outils de post-estimation de \cmd{xthdidregress twfe}. Elles conviennent, par exemple, à l'adoption d'une technologie (binaire), au nombre de visites d'un conseiller agricole (comptage) ou à la part de la récolte commercialisée (fractionnaire).
+
+\begin{application}{Adoption d'une pratique dont la diffusion plafonne}
+Le résultat est binaire. Les cohortes traitées partent d'un taux d'adoption élevé, proche du plafond, et les unités jamais traitées d'un taux faible ; les tendances sont parallèles sur l'indice logistique, mais non sur les probabilités. L'effet vrai est de 4 à 6 points selon la durée d'exposition.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+simulée dans le bloc & panel long cylindré : 6\,000 unités, 8 périodes, 48\,000 lignes & \cmd{adopte} (0/1) & \cmd{traite} (absorbant) & \cmd{id}, \cmd{t} ; \cmd{cohorte} (0, 4, 6) \\
+\addlinespace
+\cmd{hstress} (\cmd{webuse}) & panel long non cylindré : 545 individus, 2011 à 2016, 3\,237 lignes & \cmd{hstress} (0/1) & \cmd{nosmapps} & \cmd{id}, \cmd{year} ; \cmd{exercise}, \cmd{gactivity} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+clear all
+set seed 303
+set obs 6000
+gen id = _n
+gen cohorte = cond(id <= 2400, 0, cond(id <= 4200, 4, 6))
+gen a = cond(cohorte == 0, -1.5, cond(cohorte == 4, 0.5, 1.0))
+expand 8
+bysort id: gen t = _n
+gen byte traite = cohorte > 0 & t >= cohorte
+gen byte adopte = runiform() < invlogit(a + 0.3*t + traite*(1 + 0.2*(t - cohorte)))
+xtset id t
+
+* Modele lineaire : tendances paralleles sur les probabilites
+xthdidregress twfe (adopte) (traite), group(id)
+estat aggregation, dynamic
+
+* Modele logistique : tendances paralleles sur l'indice
+xthdidlogit (adopte) (traite), group(id)
+estat ptrends
+estat aggregation, dynamic
+
+* Exemple du manuel, avec covariables et effets par cohorte et periode
+webuse hstress, clear
+xtset id year
+xthdidlogit (hstress exercise i.gactivity) (nosmapps), group(id) ///
+    over(timecohort)
+estat aggregation, cohort
+\end{lstlisting}
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.76\textwidth]{figs/st_didnl.pdf}
+\caption{Résultat binaire : effets estimés par Stata avec le modèle linéaire et le modèle logistique (intervalles de confiance à 95~\%), comparés à l'effet vrai. Panel simulé de 6\,000 unités.}\label{fig:didnl}
+\end{figure}
+
+\input{tables/t_didnl}
+\comm{tab:didnl} Le modèle linéaire conclut à un effet négatif, significatif dès la deuxième période et de plus en plus défavorable, jusqu'à $-$0,156, alors que l'effet vrai est positif, de 0,043 à 0,063. L'erreur ne vient pas du traitement : les cohortes traitées, déjà proches du plafond, ne peuvent pas progresser autant en points de pourcentage que les unités jamais traitées, de sorte que l'hypothèse de tendances parallèles sur les probabilités est fausse. Le modèle logistique, qui impose ces tendances sur l'indice, donne des effets de 0,045 à 0,061 ; les cinq intervalles de confiance contiennent la valeur vraie et le test de tendances parallèles ne rejette pas l'hypothèse ($p$ = 0,759). Les erreurs types sont en outre environ deux fois plus faibles. Le choix de l'échelle sur laquelle les tendances sont supposées parallèles n'est donc pas un détail de spécification : il peut inverser la conclusion. Sous Stata, ces colonnes correspondent à \cmd{estat aggregation, dynamic} après \cmd{xthdidregress twfe} et \cmd{xthdidlogit}.
+
+Les effets rapportés sont exprimés sur l'échelle des probabilités, et non en coefficients logistiques.
+
+\subsection{Traitements réversibles ou multivalués}
+
+Les estimateurs précédents exigent un traitement binaire et absorbant : une unité traitée le reste. Or de nombreuses politiques sont interrompues puis rétablies, ou varient en intensité, comme une subvention aux engrais dont le taux change d'une campagne à l'autre (figure~\ref{fig:chemins}). \citet{dcdh2026} comparent, pour chaque groupe dont le traitement change pour la première fois, l'évolution de son résultat à celle des groupes de même niveau initial dont le traitement n'a pas encore changé :
+\begin{equation}
+\delta_{g,\ell} = \E\bigl[\,Y_{g,F_g-1+\ell} - Y_{g,F_g-1+\ell}(D_{g,1},\dots,D_{g,1})\,\bigr],
+\end{equation}
+où $F_g$ est la première période de changement et $\ell$ la durée écoulée. La commande \cmd{xtswitchdid}, ajoutée à StataNow le 29 juillet 2026, estime ces effets d'étude d'événement.
+
+\begin{figure}[!htp]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=0.78cm]
+  \foreach \t in {1,...,6}{\node[font=\scriptsize,text=gris] at (\t+3.6,3.75) {$t=\t$};}
+  \foreach \row/\lab/\seq in {
+     3/{Binaire et absorbant}/{0,0,1,1,1,1},
+     2/{Binaire et réversible}/{0,1,1,0,0,1},
+     1/{Multivalué}/{0,1,1,2,2,1},
+     0/{Jamais modifié (témoin)}/{0,0,0,0,0,0}}{
+    \node[anchor=east,font=\small] at (3.85,\row) {\lab};
+    \foreach \v [count=\t] in \seq {
+      \ifnum\v=0 \def\coul{gris!18}\def\ctxt{black}\fi
+      \ifnum\v=1 \def\coul{bleu!55}\def\ctxt{white}\fi
+      \ifnum\v=2 \def\coul{bleu}\def\ctxt{white}\fi
+      \fill[\coul] (\t+3.15,\row-0.36) rectangle (\t+4.05,\row+0.36);
+      \node[font=\scriptsize,text=\ctxt] at (\t+3.6,\row) {\v};}}
+\end{tikzpicture}
+\caption{Trajectoires de traitement. Les estimateurs à adoption échelonnée ne traitent que la première ligne ; \cmd{xtswitchdid} admet les trois, en prenant pour témoins les groupes dont le traitement n'a pas encore changé.}\label{fig:chemins}
+\end{figure}
+
+\begin{application}{Subvention accordée puis retirée}
+Sur 600 groupes suivis pendant huit campagnes, 70~\% reçoivent une subvention à partir d'une campagne variable, et la moitié d'entre eux la perdent deux campagnes plus tard. La subvention accroît le résultat de 30 l'année même et de 15 l'année suivante.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+simulée dans le bloc & panel long cylindré : 600 groupes, 8 campagnes, 4\,800 lignes & \cmd{y} & \cmd{subv} (0/1, réversible) & \cmd{id}, \cmd{t} ; \cmd{F}, \cmd{duree}, \cmd{subv\_prec} \\
+\addlinespace
+\cmd{hockey} (\cmd{webuse}) & panel long non cylindré : 462 équipes, 2010 à 2025, 6\,428 lignes & \cmd{injdays} & \cmd{safety} (niveaux 0 à 3) & \cmd{team}, \cmd{year} ; \cmd{lwinpct}, \cmd{schedule} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Dossier de sortie des figures (cree par 00_master.do ; recree ici pour
+* que le fichier reste executable seul). mkdir ne cree pas les parents.
+capture mkdir "resultats"
+capture mkdir "resultats/figures"
+
+clear all
+set seed 404
+set obs 600
+gen id = _n
+gen double r1 = runiform()
+gen F = cond(r1 < 0.30, 0, cond(r1 < 0.50, 3, cond(r1 < 0.70, 4, cond(r1 < 0.85, 5, 6))))
+gen duree = cond(runiform() < 0.5, 2, 99)
+gen ai = rnormal(0, 20)
+expand 8
+bysort id: gen t = _n
+gen byte subv = F > 0 & t >= F & t < F + duree
+xtset id t
+gen byte subv_prec = cond(missing(L.subv), 0, L.subv)
+gen y = ai + 5*t + 30*subv + 15*subv_prec + rnormal(0, 10)
+
+* Regression statique a doubles effets fixes, pour comparaison
+xtreg y i.subv i.t, fe vce(cluster id)
+
+* Effets d'etude d'evenement par rapport au maintien du traitement initial
+xtswitchdid (y) (subv), group(id) neffects(4)
+estat eventplot
+graph export "resultats/figures/20_evenement_simulation.png", width(2000) replace
+estat ptrends
+estat total
+estat paths
+graph export "resultats/figures/20_trajectoires.png", width(2000) replace
+
+* Exemple du manuel
+webuse hockey, clear
+xtset team year
+xtswitchdid (injdays lwinpct schedule) (safety), group(team)
+estat eventplot
+graph export "resultats/figures/20_evenement_hockey.png", width(2000) replace
+\end{lstlisting}
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.66\textwidth]{figs/stata/20_evenement_simulation.png}
+\caption{Traitement réversible : effets normalisés par durée d'exposition depuis le premier changement. Graphique produit par \cmd{estat eventplot}.}\label{fig:switch}
+\end{figure}
+
+\input{tables/t_switch}
+\comm{tab:switch} Deux des trois coefficients placebo sont nuls ; le troisième est faible (1,67, $p$ = 0,033) et le test conjoint ne rejette pas les tendances parallèles ($p$ = 0,167). Les effets rapportés par \cmd{xtswitchdid} sont normalisés : l'écart de résultat cumulé depuis le premier changement est divisé par le nombre de campagnes de subvention reçues. À l'exposition 1, l'effet (31,3) correspond à l'effet contemporain de 30. À l'exposition 2, le résultat s'est accru de 45, somme de l'effet contemporain et de l'effet retardé, pour deux campagnes de subvention, soit 22,5 par campagne (estimation : 23,2). La baisse aux expositions 3 et 4 ne traduit pas une perte d'efficacité : la moitié des groupes ont perdu la subvention, et l'effet par campagne reçue se dilue. Les quatre intervalles contiennent la valeur attendue. L'effet total par unité de traitement, 43,8, estime l'effet complet d'une campagne de subvention, retard compris, dont la valeur vraie est de 45. La régression statique donne 36,6, valeur qui ne correspond ni à l'effet contemporain ni à l'effet complet, car elle ignore l'effet retardé et emploie comme témoins des groupes encore sous l'influence d'un traitement passé. Sous Stata, ces lignes correspondent aux sorties de \cmd{xtswitchdid}, \cmd{estat ptrends} et \cmd{estat total}.
+
+% =====================================================================
+\section{Contrôle synthétique}\label{sec:synth}
+
+Lorsqu'une seule unité agrégée est traitée, aucune unité témoin isolée ne constitue un contrefactuel convaincant, et la moyenne des témoins guère davantage. \citet{abadiegardeazabal2003} puis \citet{abadie2010} proposent de construire ce contrefactuel comme une moyenne pondérée d'unités témoins, les poids étant choisis pour reproduire la trajectoire et les caractéristiques antérieures au traitement :
+\begin{equation}
+\hat{\tau}_{1t} = Y_{1t} - \sum_{j=2}^{J+1} \hat{w}_j\,Y_{jt}, \qquad \hat{w}_j \ge 0, \quad \sum_{j=2}^{J+1} \hat{w}_j = 1 .
+\end{equation}
+La conférence voit dans cette méthode l'un des développements les plus féconds des deux dernières décennies. L'inférence procède par placebos : la méthode est appliquée tour à tour à chaque témoin, et l'on examine si l'écart de l'unité traitée est inhabituel dans cette distribution.
+
+\begin{application}{Réforme adoptée par un seul pays ou un seul État}
+Le do-file utilise le jeu de données \cmd{smoking}, distribué avec le module \cmd{synth} : effet de la loi californienne de 1989 sur les ventes de cigarettes, application de référence de \citet{abadie2010}. La démarche se transpose à une politique nationale de subvention des intrants adoptée par un pays de l'UEMOA, les autres pays formant le réservoir de témoins. Le tableau~\ref{tab:xsmoking} montre la forme du fichier.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{smoking.dta} (module \cmd{synth}) & panel long cylindré : 39 États, 31 années (1970 à 2000), 1\,209 lignes & \cmd{cigsale} & Californie (\cmd{state == 3}) à partir de 1989 ; \cmd{traite} créée pour \cmd{sdid} & \cmd{state}, \cmd{year} ; \cmd{lnincome}, \cmd{beer}, \cmd{age15to24}, \cmd{retprice} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Les modules (synth avec ses fichiers annexes, synth_runner, sdid) sont
+* installes une seule fois par 00_master.do ; les laisser ici relancerait
+* un telechargement a chaque execution du fichier.
+* Dossier de sortie des figures (cree par 00_master.do ; recree ici pour
+* que le fichier reste executable seul). mkdir ne cree pas les parents.
+capture mkdir "resultats"
+capture mkdir "resultats/figures"
+
+sysuse smoking, clear
+tsset state year
+
+* Controle synthetique de la Californie (unite 3)
+synth cigsale beer(1984(1)1988) lnincome retprice age15to24 ///
+      cigsale(1988) cigsale(1980) cigsale(1975), ///
+      trunit(3) trperiod(1989) xperiod(1980(1)1988) nested fig
+graph export "resultats/figures/21_synth_californie.png", width(2000) replace
+
+* Inference par placebos dans l'espace
+synth_runner cigsale beer(1984(1)1988) lnincome(1972(1)1988) ///
+      retprice age15to24 cigsale(1988) cigsale(1980) cigsale(1975), ///
+      trunit(3) trperiod(1989) gen_vars
+* Chacune de ces trois commandes trace DEUX graphiques. Un graph export
+* sans name() n'enregistre que le dernier dessine : il faut donc nommer
+* explicitement celui que l'on veut, sans quoi la moitie des figures est
+* perdue et l'autre moitie porte un nom qui ne decrit pas son contenu.
+single_treatment_graphs, trlinediff(-1)
+graph export "resultats/figures/21_synthrunner_trajectoires.png", ///
+    name(raw) width(2000) replace
+graph export "resultats/figures/21_synthrunner_effets_placebos.png", ///
+    name(effects) width(2000) replace
+effect_graphs, trlinediff(-1)
+graph export "resultats/figures/21_synthrunner_synthetique.png", ///
+    name(tc) width(2000) replace
+graph export "resultats/figures/21_synthrunner_effet.png", ///
+    name(effect) width(2000) replace
+pval_graphs
+graph export "resultats/figures/21_synthrunner_pvaleurs.png", ///
+    name(pvals) width(2000) replace
+graph export "resultats/figures/21_synthrunner_pvaleurs_std.png", ///
+    name(pvals_std) width(2000) replace
+
+* Difference de differences synthetique (Arkhangelsky et al., 2021)
+sysuse smoking, clear
+gen byte traite = (state == 3 & year >= 1989)
+sdid cigsale state year traite, vce(placebo) reps(200) seed(123) graph
+graph export "resultats/figures/21_sdid.png", width(2000) replace
+sdid cigsale state year traite, method(sc)  vce(placebo) reps(200) seed(123)
+sdid cigsale state year traite, method(did) vce(placebo) reps(200) seed(123)
+\end{lstlisting}
+\input{tables/x_smoking}
+
+
+\input{tables/t_synth}
+\comm{tab:synth} Le contrefactuel repose sur peu de témoins : cinq États sur 38 reçoivent un poids non nul, l'Utah (34,2~\%), le Nevada (24,0~\%) et le Montana (21,8~\%) en totalisant 80~\%. Cette parcimonie est une propriété générale de la méthode ; elle rend le contrefactuel interprétable, mais le rend aussi dépendant de ce que ces États n'aient subi aucun choc propre après 1989. L'ajustement avant traitement est serré : l'erreur quadratique moyenne est de 1,77 paquet pour des ventes voisines de 120. L'écart estimé se creuse de $-$7,9 paquets par habitant en 1989 à $-$24,3 en 2000. Les probabilités critiques standardisées par la qualité de l'ajustement antérieur sont comprises entre 0 et 0,026 : rapporté à son erreur avant traitement, l'écart californien est le plus marqué, ou l'un des plus marqués, des 39 États. Les trois estimateurs de \cmd{sdid} donnent des effets moyens de $-$19,6 (contrôle synthétique), $-$15,6 (différence de différences synthétique) et $-$27,3 (différence de différences simple). La différence de différences simple donne l'effet le plus fort, car la consommation californienne baissait déjà plus vite que celle des autres États avant 1989, ce qui contredit les tendances parallèles. Aucun de ces trois effets n'est significatif à 5~\% avec la variance par placebos : avec une seule unité traitée, la précision est faible et l'inférence repose avant tout sur les rangs. Il s'agit de données réelles : aucune valeur vraie n'est disponible. Sous Stata, les poids figurent dans la sortie de \cmd{synth} et les probabilités critiques dans celle de \cmd{synth\_runner}.
+
+\begin{figure}[!htp]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_synth_californie.png}\\[-2pt]{\footnotesize (a) \cmd{synth} : Californie et contrôle synthétique)}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_sdid.png}\\[-2pt]{\footnotesize (b) \cmd{sdid} : différence de différences synthétique)}\end{minipage}
+\caption{Ventes de cigarettes par habitant en Californie et contrefactuels estimés : graphiques produits par Stata.}\label{fig:synth}
+\end{figure}
+
+\begin{lecture}
+\lect La figure~\ref{fig:synth} reproduit deux graphiques de Stata. Dans le panneau (a), le contrôle synthétique suit les ventes californiennes jusqu'en 1988, puis s'en écarte nettement. Le panneau (b) est celui de la différence de différences synthétique de \citet{arkhangelsky2021}, qui ajoute des poids sur les périodes, représentés au bas du graphique, et des effets fixes d'unité : les trajectoires n'ont plus à coïncider en niveau, seulement à évoluer de façon parallèle. Les deux méthodes concluent à une baisse, de 16 à 20 paquets par habitant en moyenne sur 1989 à 2000.
+\end{lecture}
+
+\begin{figure}[!htp]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_synthrunner_effet.png}\\[-2pt]{\footnotesize (a) écart entre la Californie et son contrôle synthétique)}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_synthrunner_pvaleurs_std.png}\\[-2pt]{\footnotesize (b) probabilités critiques standardisées, par année après 1988)}\end{minipage}
+\caption{Inférence par placebos pour la Californie : graphiques produits par \cmd{effect\_graphs} et \cmd{pval\_graphs} après \cmd{synth\_runner}.}\label{fig:synthrun}
+\end{figure}
+
+\subsection{Plusieurs unités traitées}\label{sec:synthmulti}
+
+Les politiques agricoles sont rarement le fait d'un seul pays : plusieurs États adoptent une même mesure, à la même date ou à des dates différentes. La démarche de \citet{cavallo2013}, mise en œuvre par \cmd{synth\_runner} \citep{galiani2017}, étend le contrôle synthétique à ce cas. Chaque unité traitée reçoit son propre contrôle synthétique, construit à partir des seules unités jamais traitées ; les écarts sont ensuite recentrés sur la date de traitement de chaque unité, puis moyennés par durée d'exposition :
+\begin{equation}
+\bar{\tau}_{\ell} = \frac{1}{G}\sum_{g=1}^{G}\Bigl(Y_{g,\,T_g+\ell-1} - \sum_{j \in \mathcal{D}_g} \hat{w}_{gj}\,Y_{j,\,T_g+\ell-1}\Bigr), \qquad \ell = 1, 2, \dots
+\end{equation}
+où $T_g$ est la première période traitée de l'unité $g$ et $\mathcal{D}_g$ son réservoir de témoins. L'inférence change de nature : l'écart moyen des $G$ unités traitées n'est plus comparé aux placebos pris un à un, mais à la distribution des moyennes de $G$ placebos, un par unité traitée. Sous Stata, la syntaxe \cmd{trunit()} et \cmd{trperiod()} est remplacée par l'option \cmd{d(varname)}, où la variable vaut 1 pour une unité traitée pendant ses périodes traitées et 0 ailleurs. La commande retient comme date de traitement la première période où cette variable vaut 1 et tient toutes les suivantes pour traitées : le traitement doit donc être absorbant.
+
+\begin{application}{Faux traitements pour illustrer la mécanique}
+Hors Californie, aucun des États utilisés ci-dessous n'a adopté de réforme en 1988 ou 1989. Comme dans la documentation de \cmd{synth\_runner}, la Géorgie et l'Illinois reçoivent de faux traitements : l'exercice illustre la mécanique du cas multiple et ne mesure aucun effet. La transposition visée est celle de plusieurs pays de l'UEMOA adoptant une subvention des intrants, à la même campagne (premier cas) ou à des campagnes différentes (second cas).
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{smoking.dta}, premier cas & panel long cylindré : 39 États, 31 années, 1\,209 lignes ; 3 États traités, 36 témoins & \cmd{cigsale} & \cmd{D} = 1 pour la Californie (3), la Géorgie (7) et l'Illinois (9) à partir de 1989, 0 ailleurs & \cmd{state}, \cmd{year} ; \cmd{beer}, \cmd{lnincome}, \cmd{retprice}, \cmd{age15to24} ; \cmd{lead}, \cmd{effect}, \cmd{cigsale\_synth} créées par \cmd{gen\_vars} \\
+\addlinespace
+\cmd{smoking.dta}, second cas & même panel ; 2 États traités à des dates différentes & \cmd{cigsale}, normalisée à 1 la dernière année avant traitement (option \cmd{trends}) & \cmd{D} = 1 pour la Californie à partir de 1989 et pour la Géorgie à partir de 1988 & \cmd{state}, \cmd{year} ; prédicteurs définis par rapport à la date de traitement \\
+\end{tabularx}
+\end{donnees}
+
+La suite du do-file définit d'abord un programme auxiliaire, \cmd{sc\_toile}, qui trace la figure classique des placebos pour un nombre quelconque d'unités traitées, puis traite le cas d'une date commune.
+
+\begin{lstlisting}
+* =====================================================================
+* Extension : plusieurs unites traitees, avec synth_runner
+* =====================================================================
+* Jusqu'ici une seule unite est traitee (la Californie), declaree par
+* trunit() et trperiod(). synth_runner accepte une seconde syntaxe,
+* d(varname), qui autorise PLUSIEURS unites traitees, a des dates
+* eventuellement differentes. Les deux syntaxes s'excluent.
+*
+* La variable passee a d() vaut 1 pour une unite traitee pendant ses
+* periodes traitees et 0 partout ailleurs. synth_runner retient comme
+* date de traitement la PREMIERE periode ou d vaut 1 et considere
+* toutes les suivantes comme traitees : le traitement doit donc etre
+* absorbant. Une unite dont d retomberait a 0 resterait comptee comme
+* traitee jusqu'a la fin de la periode, sans avertissement.
+*
+* Chaque unite traitee recoit son propre controle synthetique. Les
+* effets sont ensuite recentres sur la date de traitement (lead=1 est
+* la premiere periode traitee) puis moyennes. L'inference change de
+* nature : la moyenne des effets traites n'est plus comparee aux
+* placebos pris un a un, mais a la distribution des MOYENNES de
+* placebos formees du meme nombre d'unites (e(n_pl) combinaisons).
+*
+* AVERTISSEMENT : hors Californie, aucun des Etats utilises ci-dessous
+* n'a connu de reforme en 1988 ou 1989. Comme dans la documentation de
+* synth_runner, ce sont de FAUX traitements, destines a illustrer la
+* mecanique du cas multiple et non a mesurer un effet.
+
+graph drop _all
+
+* --- Programme auxiliaire : figure en toile --------------------------
+* single_treatment_graphs trace la figure classique d'Abadie : une ligne
+* grise par unite donneuse, la ligne de l'unite traitee par-dessus en
+* noir. Il refuse de s'executer des qu'il y a plusieurs unites traitees.
+* Ce programme reprend la meme construction pour un nombre quelconque
+* d'unites traitees, sur la variable et l'axe demandes.
+capture program drop sc_toile
+program sc_toile
+    syntax varname, unites(varname) temps(varname) traitees(numlist) ///
+        nom(string) fichier(string) ///
+        [ytitre(string) xtitre(string) xligne(real 0) bornes(numlist min=2 max=2 sort)]
+
+    preserve
+    keep `varlist' `unites' `temps'
+
+    * Quelques placebos a tres mauvais ajustement ecrasent parfois
+    * l'echelle verticale. bornes() les ramene dans l'intervalle et
+    * annonce combien de points sont concernes.
+    if "`bornes'" != "" {
+        gettoken bmin bmax : bornes
+        quietly count if !missing(`varlist') & ///
+            (`varlist' < `bmin' | `varlist' > `bmax')
+        display as text "`r(N)' point(s) ramene(s) dans [`bmin', `bmax'] " ///
+            "pour la lisibilite de la figure `nom'."
+        quietly replace `varlist' = `bmin' if `varlist' < `bmin'
+        quietly replace `varlist' = `bmax' if `varlist' > `bmax'
+    }
+
+    quietly levelsof `unites', local(series)
+    local n : list sizeof series
+    quietly reshape wide `varlist', i(`temps') j(`unites')
+
+    * twoway plafonne le nombre d'options : on empile les unites par
+    * paquets de dix dans un meme (line v1-v10 t, ...), comme le fait
+    * single_treatment_graphs. Les unites traitees sont tracees une
+    * premiere fois en gris avec les autres, puis recouvertes en noir.
+    local trace ""
+    local k = 1
+    while `k' <= `n' {
+        local fin = min(`k'+9, `n')
+        local a : word `k'   of `series'
+        local b : word `fin' of `series'
+        local trace `"`trace' (line `varlist'`a'-`varlist'`b' `temps', lpattern(solid..) lcolor(gs12..) lwidth(vthin..))"'
+        local k = `fin' + 1
+    }
+    foreach u of local traitees {
+        local trace `"`trace' (line `varlist'`u' `temps', lpattern(solid) lcolor(black) lwidth(medthick))"'
+    }
+
+    twoway `trace', xline(`xligne', lcolor(gs6)) name(`nom', replace) ///
+        ytitle("`ytitre'") xtitle("`xtitre'") ylabel(, nogrid) ///
+        legend(order(`=`n'+1' "Unites traitees" 1 "Unites donneuses") ///
+               rows(1) size(small))
+    graph export "`fichier'", name(`nom') width(2000) replace
+    restore
+end
+
+* --- Cas 1 : plusieurs unites traitees a la meme date ----------------
+* Une seule date d'entree en traitement : gen_vars reste autorise, donc
+* lead, effect, cigsale_synth, pre_rmspe et post_rmspe sont ecrits dans
+* les donnees comme dans le cas a une seule unite.
+sysuse smoking, clear
+tsset state year
+generate byte D = (inlist(state,3,7,9) & year >= 1989)
+
+synth_runner cigsale beer(1984(1)1988) lnincome(1972(1)1988) ///
+      retprice age15to24 cigsale(1988) cigsale(1980) cigsale(1975), ///
+      d(D) xperiod(1980(1)1988) gen_vars
+
+display as text "Type de traitement : " e(treat_type)
+display as text "Moyennes de placebos utilisees : " e(n_pl_used)
+display as text "p-valeur jointe (RMSPE post-traitement) : " %5.3f e(pval_joint_post)
+display as text "Rang de l'ajustement pre-traitement (proche de 1 = bon) : " ///
+    %5.3f e(avg_pre_rmspe_p)
+
+matrix effets = e(b)
+local K = colsof(effets)
+local total = 0
+forvalues k = 1/`K' {
+    local total = `total' + effets[1,`k']
+}
+display as result "Effet moyen sur les `K' periodes post-traitement : " ///
+    %7.3f `total'/`K'
+
+* single_treatment_graphs exige une unite traitee unique (il trace les
+* trajectoires brutes de chaque placebo) : il s'arreterait ici sur une
+* erreur. Restent effect_graphs, qui compare la moyenne des unites
+* traitees a la moyenne de leurs controles synthetiques, et pval_graphs.
+effect_graphs, trlinediff(-1) tc_gname(tc_md) effect_gname(eff_md) ///
+    treated_name("Unites traitees (moyenne)") ///
+    sc_name("Controles synthetiques (moyenne)")
+graph export "resultats/figures/21_multi_memedate_moyennes.png", ///
+    name(tc_md) width(2000) replace
+graph export "resultats/figures/21_multi_memedate_effet.png", ///
+    name(eff_md) width(2000) replace
+pval_graphs, pvals_gname(pv_md) pvals_std_gname(pvstd_md)
+graph export "resultats/figures/21_multi_memedate_pvaleurs.png", ///
+    name(pv_md) width(2000) replace
+
+* La figure en toile, elle, reste accessible : gen_vars a ecrit dans les
+* donnees la trajectoire et l'ecart de CHAQUE unite, traitee comme
+* donneuse. Il suffit de tracer les trois unites traitees par-dessus les
+* trente-six placebos.
+sc_toile cigsale, unites(state) temps(year) traitees(3 7 9) ///
+    nom(toile_brut_md) ///
+    fichier("resultats/figures/21_multi_memedate_trajectoires.png") ///
+    ytitre("Ventes de cigarettes par habitant (paquets)") ///
+    xtitre("Annee") xligne(1988)
+sc_toile effect, unites(state) temps(year) traitees(3 7 9) ///
+    nom(toile_effet_md) ///
+    fichier("resultats/figures/21_multi_memedate_effets_placebos.png") ///
+    ytitre("Ecart au controle synthetique (paquets)") ///
+    xtitre("Annee") xligne(1988) bornes(-40 40)
+graph drop _all
+\end{lstlisting}
+
+\begin{figure}[!htp]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_multi_memedate_trajectoires.png}\\[-2pt]{\footnotesize (a) ventes par habitant, trois États traités en noir)}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_multi_memedate_effets_placebos.png}\\[-2pt]{\footnotesize (b) écarts au contrôle synthétique, traités et placebos)}\end{minipage}
+
+\medskip
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_multi_memedate_moyennes.png}\\[-2pt]{\footnotesize (c) moyenne des traités et de leurs contrôles synthétiques)}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_multi_memedate_pvaleurs.png}\\[-2pt]{\footnotesize (d) probabilités critiques par durée d'exposition)}\end{minipage}
+\caption{Trois unités traitées à la même date (Californie, Géorgie, Illinois, 1989) : graphiques produits par Stata. Dans le panneau (b), les écarts sont bornés à $\pm$40 paquets pour la lisibilité.}\label{fig:synthmd}
+\end{figure}
+
+Lorsque les dates diffèrent, l'option \cmd{gen\_vars} est refusée, car il n'existe plus de correspondance entre année calendaire et durée d'exposition. Les prédicteurs, la fenêtre de moyennage et la fenêtre d'ajustement se définissent alors par rapport à la date de traitement de chaque unité, au moyen de petits programmes que \cmd{synth\_runner} appelle en leur transmettant cette date. Le do-file illustre aussi l'exclusion de témoins propre à chaque unité traitée (ici les États limitrophes, pour limiter les achats transfrontaliers), l'ajustement sur la trajectoire normalisée (\cmd{trends}) et la validation de l'ajustement hors période d'estimation (\cmd{training\_propr()}).
+
+\begin{lstlisting}
+* --- Cas 2 : dates de traitement echelonnees -------------------------
+* Des que les unites entrent en traitement a des dates differentes,
+* gen_vars est refuse ("Can only keep if one period in which units
+* receive treatment") : il n'y a plus de correspondance une a une entre
+* annee calendaire et lead, donc rien a fusionner avec les donnees.
+* Les predicteurs definis par rapport a la date de traitement doivent
+* alors etre produits par des programmes rclass que synth_runner appelle
+* en leur passant l'annee de traitement de chaque unite.
+sysuse smoking, clear
+tsset state year
+generate byte D = (state == 3 & year >= 1989) | (state == 7 & year >= 1988)
+
+* Predicteurs glissants : les quatre annees precedant le traitement.
+capture program drop sc_predicteurs
+program sc_predicteurs, rclass
+    args annee
+    return local predictors ///
+        "beer(`=`annee'-4'(1)`=`annee'-1') lnincome(`=`annee'-4'(1)`=`annee'-1')"
+end
+
+* Unites a ecarter du pool de donneurs, unite traitee par unite traitee.
+* Ici les Etats limitrophes presents dans le panel, pour limiter le
+* risque d'interference (achats transfrontaliers de cigarettes) :
+* le Nevada pour la Californie ; l'Alabama, la Caroline du Nord, la
+* Caroline du Sud et le Tennessee pour la Georgie.
+capture program drop sc_voisins
+program sc_voisins
+    args unite
+    if `unite' == 3 quietly drop if state == 21
+    if `unite' == 7 quietly drop if inlist(state,1,24,30,32)
+end
+
+* Fenetre de moyennage des predicteurs (xperiod) et fenetre d'evaluation
+* de l'ajustement (mspeperiod), elles aussi relatives a la date de
+* traitement : les douze annees qui la precedent.
+capture program drop sc_xperiod
+program sc_xperiod, rclass
+    args annee
+    return local xperiod "`=`annee'-12'(1)`=`annee'-1'"
+end
+capture program drop sc_mspeperiod
+program sc_mspeperiod, rclass
+    args annee
+    return local mspeperiod "`=`annee'-12'(1)`=`annee'-1'"
+end
+
+* trends : l'ajustement porte sur la trajectoire normalisee (chaque
+* unite vaut 1 la derniere annee pre-traitement), ce qui rend des
+* unites de niveaux tres differents comparables.
+* training_propr : les 13 premieres des 18 annees pre-traitement servent
+* a fabriquer automatiquement les predicteurs de resultat, les 5
+* dernieres a valider l'ajustement hors periode d'estimation.
+synth_runner cigsale retprice age15to24, d(D) ///
+      pred_prog(sc_predicteurs) trends training_propr(`=13/18') ///
+      drop_units_prog(sc_voisins) ///
+      xperiod_prog(sc_xperiod) mspeperiod_prog(sc_mspeperiod)
+
+* Conserve pour le controle de coherence de la figure en toile, plus bas.
+matrix b_groupe = e(b)
+
+display as text "Type de traitement : " e(treat_type)
+display as text "p-valeur jointe (RMSPE post-traitement) : " %5.3f e(pval_joint_post)
+display as text "Rang de l'ajustement pre-traitement : " %5.3f e(avg_pre_rmspe_p)
+display as text "Rang de l'ajustement sur validation : " %5.3f e(avg_val_rmspe_p)
+
+* Lecture des diagnostics. Les deux rangs ci-dessus valent environ 0,60
+* et 0,67 : l'ajustement pre-traitement des unites traitees n'est que
+* moyen, a peine meilleur que celui d'un placebo tire au hasard. C'est
+* le prix de drop_units_prog : en ecartant quatre donneurs pour la
+* Georgie, on reduit le pool et on degrade l'ajustement. Sans ces
+* exclusions, les memes rangs depassent 0,99.
+* Une p-valeur, meme petite, ne doit pas etre interpretee quand le
+* controle synthetique reproduit mal la trajectoire pre-traitement :
+* l'ecart post-traitement peut n'etre que la prolongation de l'ecart
+* pre-traitement. L'arbitrage est donc explicite : moins de risque
+* d'interference contre un pool de donneurs plus pauvre.
+
+* Avec trends, les series tracees sont des indices valant 1 la derniere
+* annee pre-traitement, et non des paquets par habitant.
+* trlinediff() place le trait vertical par rapport a la premiere periode
+* traitee. Ici l'axe horizontal n'est plus le calendrier mais le lead,
+* commun aux deux Etats : la valeur -1 pose le trait au lead 0, soit la
+* derniere periode avant traitement, comme dans les cas precedents.
+effect_graphs, trlinediff(-1) tc_gname(tc_ech) effect_gname(eff_ech) ///
+    treated_name("Unites traitees (moyenne)") ///
+    sc_name("Controles synthetiques (moyenne)") ///
+    tc_ytitle("Ventes, indice 1 la derniere annee pre-traitement") ///
+    effect_ytitle("Ecart en points d'indice")
+graph export "resultats/figures/21_multi_echelonne_moyennes.png", ///
+    name(tc_ech) width(2000) replace
+graph export "resultats/figures/21_multi_echelonne_effet.png", ///
+    name(eff_ech) width(2000) replace
+pval_graphs, pvals_gname(pv_ech) pvals_std_gname(pvstd_ech)
+graph export "resultats/figures/21_multi_echelonne_pvaleurs.png", ///
+    name(pv_ech) width(2000) replace
+graph drop _all
+
+* --- Figure en toile du cas echelonne --------------------------------
+* Ici rien n'est disponible dans les donnees : gen_vars etant refuse, les
+* trajectoires individuelles ne sont stockees nulle part, et e() ne
+* contient que des moyennes. On refait donc une estimation PAR
+* EVENEMENT, avec exactement les memes options et trunit()/trperiod() au
+* lieu de d(), ce qui redonne le droit a gen_vars ; on empile ensuite les
+* ecarts, recentres sur le lead.
+*
+* Point delicat : ne PAS restreindre la fenetre temporelle de chaque
+* estimation. synth_runner n'ampute pas l'historique d'estimation quand
+* les dates different, il n'aligne que la plage de leads rapportee. Une
+* troncature a 18 periodes avant le traitement, qui semble pourtant
+* imiter l'estimation groupee, suffit a faire diverger les resultats
+* (ecart constate : jusqu'a 0,010 point d'indice). Sans troncature, la
+* reconstruction reproduit e(b) au millionieme pres : le controle
+* ci-dessous le verifie a chaque execution.
+*
+* Autre point : les unites traitees ne peuvent pas se servir mutuellement
+* de donneuses. L'estimation groupee les exclut du pool automatiquement ;
+* par evenement, il faut les retirer a la main.
+
+tempfile pile
+local premier = 1
+local reste "3 1989 7 1988"
+while "`reste'" != "" {
+    gettoken u reste : reste
+    gettoken t reste : reste
+    sysuse smoking, clear
+    quietly drop if inlist(state,3,7) & state != `u'
+    tsset state year
+    quietly synth_runner cigsale retprice age15to24, ///
+        trunit(`u') trperiod(`t') ///
+        pred_prog(sc_predicteurs) trends training_propr(`=13/18') ///
+        drop_units_prog(sc_voisins) ///
+        xperiod_prog(sc_xperiod) mspeperiod_prog(sc_mspeperiod) gen_vars
+    keep state year lead cigsale_scaled effect_scaled
+    generate int  evenement = `u'
+    generate byte traitee   = (state == `u')
+    if `premier' {
+        quietly save `pile', replace
+        local premier = 0
+    }
+    else {
+        quietly append using `pile'
+        quietly save `pile', replace
+    }
+}
+
+use `pile', clear
+* Plage d'affichage commune, celle que rapporte l'estimation groupee :
+* 18 periodes avant le traitement (leads -17 a 0) et 12 apres.
+keep if inrange(lead, -17, 12)
+* Une unite donneuse apparait dans les deux evenements : chaque courbe
+* est donc un couple (evenement, unite), pas une unite.
+egen int serie = group(evenement state)
+quietly levelsof serie if traitee, local(series_traitees)
+
+* Controle de coherence : la moyenne des ecarts traites, recentree sur le
+* lead, doit redonner e(b) de l'estimation groupee.
+preserve
+keep if traitee & lead >= 1
+collapse (mean) moyen = effect_scaled, by(lead)
+local ecartmax = 0
+forvalues k = 1/`=colsof(b_groupe)' {
+    quietly summarize moyen if lead == `k', meanonly
+    local d = abs(r(mean) - b_groupe[1,`k'])
+    if `d' > `ecartmax' local ecartmax = `d'
+}
+display as result ///
+    "Ecart maximal entre la reconstruction par evenement et e(b) groupe : " ///
+    %9.7f `ecartmax'
+restore
+
+sc_toile cigsale_scaled, unites(serie) temps(lead) ///
+    traitees(`series_traitees') nom(toile_brut_ech) ///
+    fichier("resultats/figures/21_multi_echelonne_trajectoires.png") ///
+    ytitre("Ventes, indice 1 la derniere periode pre-traitement") ///
+    xtitre("Periodes par rapport au traitement (lead)") xligne(0)
+sc_toile effect_scaled, unites(serie) temps(lead) ///
+    traitees(`series_traitees') nom(toile_effet_ech) ///
+    fichier("resultats/figures/21_multi_echelonne_effets_placebos.png") ///
+    ytitre("Ecart au controle synthetique (points d'indice)") ///
+    xtitre("Periodes par rapport au traitement (lead)") xligne(0)
+graph drop _all
+\end{lstlisting}
+
+\begin{figure}[!htp]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_multi_echelonne_trajectoires.png}\\[-2pt]{\footnotesize (a) ventes normalisées, deux États traités en noir)}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_multi_echelonne_effets_placebos.png}\\[-2pt]{\footnotesize (b) écarts au contrôle synthétique, traités et placebos)}\end{minipage}
+
+\medskip
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_multi_echelonne_moyennes.png}\\[-2pt]{\footnotesize (c) moyenne des traités et de leurs contrôles synthétiques)}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/21_multi_echelonne_pvaleurs.png}\\[-2pt]{\footnotesize (d) probabilités critiques par durée d'exposition)}\end{minipage}
+\caption{Deux unités traitées à des dates différentes (Californie en 1989, Géorgie en 1988) : graphiques produits par Stata. L'axe horizontal est la durée écoulée depuis le traitement de chaque unité ; les ventes valent 1 la dernière année avant traitement.}\label{fig:synthech}
+\end{figure}
+
+\input{tables/t_synthmulti}
+\comm{tab:synthmulti} Les deux cas se lisent par contraste avec celui de la Californie seule, où l'écart atteignait $-$24 paquets et où les probabilités critiques standardisées étaient inférieures à 0,03 (figure~\ref{fig:synthrun}). Avec trois unités traitées à la même date, l'écart moyen n'est plus que d'environ $-$3 paquets la première année et $-$18 la douzième, et aucune probabilité critique ne descend sous 0,05 : elles se situent entre 0,2 et 0,35 pendant cinq ans, puis entre 0,07 et 0,16. Ce résultat est attendu, puisque deux des trois traitements sont fictifs : le panneau (b) de la figure~\ref{fig:synthmd} montre qu'une seule trajectoire, celle de la Californie, s'écarte nettement du faisceau des placebos, les deux autres y restant. La moyenne dilue donc un effet réel dans deux effets nuls, et l'inférence sur la moyenne perd en puissance. L'enseignement vaut pour toute application : un effet moyen sur plusieurs unités peut masquer une forte hétérogénéité, que seule la figure en faisceau révèle.
+
+Dans le cas échelonné, l'écart moyen atteint environ $-$0,19 point d'indice, soit une baisse de 19~\% par rapport au niveau de la dernière année avant traitement, et les probabilités critiques deviennent inférieures à 0,05 à partir de la troisième année. Cette significativité apparente ne doit pas être interprétée. D'une part, le traitement de la Géorgie est fictif, et le panneau (b) de la figure~\ref{fig:synthech} montre de nouveau qu'une seule des deux trajectoires sort du faisceau. D'autre part, le do-file relève que les rangs de l'ajustement avant traitement et sur la période de validation valent environ 0,60 et 0,67 : le contrôle synthétique des unités traitées n'est guère mieux ajusté que celui d'un placebo quelconque. C'est le prix de l'exclusion des États limitrophes, qui appauvrit le réservoir de témoins ; sans ces exclusions, les mêmes rangs dépassent 0,99. L'arbitrage est donc explicite, entre un moindre risque d'interférence et un contrefactuel moins fidèle, et une probabilité critique faible n'a pas de sens lorsque l'ajustement préalable est médiocre. Le do-file vérifie enfin que la reconstruction unité par unité, nécessaire pour tracer le faisceau, redonne les effets moyens de l'estimation groupée au millionième près.
+
+\begin{lecture}
+\lect Trois règles de lecture se dégagent pour le cas multiple. Examiner d'abord la figure en faisceau, qui montre chaque unité traitée parmi ses placebos, avant l'effet moyen. Vérifier ensuite la qualité de l'ajustement avant traitement, par \cmd{e(avg\_pre\_rmspe\_p)}, avant toute probabilité critique. Enfin, se rappeler que les unités traitées sont exclues du réservoir de témoins les unes des autres : plus elles sont nombreuses, moins il reste de témoins, et moins l'ajustement est précis. Pour une adoption échelonnée avec de nombreuses unités traitées, la différence de différences synthétique (\cmd{sdid}), qui admet directement ce cas, et les estimateurs de la section~\ref{sec:did} constituent des solutions de rechange.
+\end{lecture}
+
+% =====================================================================
+\section{Interférences et effets de débordement}\label{sec:interf}
+
+Les méthodes précédentes supposent que le résultat d'une unité ne dépend pas du traitement des autres. Cette hypothèse est rarement tenable en milieu rural, où l'information, les semences et les prix circulent entre voisins ; la conférence range ce problème parmi les chantiers ouverts. En notant $\pi_{v}$ la part de traités dans le village $v$, les résultats potentiels deviennent $Y_i(d,\pi)$ et l'on distingue
+\begin{equation}
+\tau_{\text{direct}}(\pi) = \E[Y_i(1,\pi)-Y_i(0,\pi)], \qquad \tau_{\text{indirect}}(\pi) = \E[Y_i(0,\pi)-Y_i(0,0)].
+\end{equation}
+La réponse la plus crédible consiste à intégrer l'interférence dans le plan d'expérience, par une randomisation à deux niveaux qui fait varier la saturation entre grappes \citep{baird2018}, comme le schématise la figure~\ref{fig:design}.
+
+\begin{figure}[!htp]
+\centering
+\begin{tikzpicture}
+  \node[var,fill=fondbleu] (top) at (6.4,3.3) {Premier niveau : tirage au sort de la saturation des villages};
+  \foreach \k/\x/\nb/\lab in {0/0/0/{Saturation 0~\%\\témoins purs},1/5.1/5/{Saturation 25~\%},2/10.2/15/{Saturation 75~\%}}{
+    \draw[gris,thick,rounded corners=3pt] (\x,0) rectangle (\x+2.6,2.1);
+    \draw[->,thick,gris] (top.south) -- (\x+1.3,2.15);
+    \foreach \i in {0,...,19}{
+      \pgfmathsetmacro{\cx}{\x+0.33+mod(\i,5)*0.485}
+      \pgfmathsetmacro{\cy}{0.3+floor(\i/5)*0.5}
+      \ifnum\i<\nb
+        \fill[bleu] (\cx,\cy) circle (0.14);
+      \else
+        \draw[orange,thick] (\cx,\cy) circle (0.14);
+      \fi}
+    \node[font=\small,align=center,anchor=north] at (\x+1.3,-0.15) {\lab};}
+  \fill[bleu] (3.5,-1.55) circle (0.14); \node[anchor=west,font=\small] at (3.75,-1.55) {ménage traité};
+  \draw[orange,thick] (7.2,-1.55) circle (0.14); \node[anchor=west,font=\small] at (7.45,-1.55) {ménage non traité};
+\end{tikzpicture}
+\caption{Randomisation à deux niveaux : la saturation est tirée au sort entre villages, puis le traitement entre ménages. La comparaison des non-traités selon la saturation identifie le débordement.}\label{fig:design}
+\end{figure}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+simulée dans le bloc & coupe transversale hiérarchique : 300 villages de 20 ménages, 6\,000 lignes & \cmd{rdt} & \cmd{traite} (0/1) & \cmd{village}, \cmd{satur} (0 ; 0,25 ; 0,75), \cmd{part}, \cmd{niveau}, \cmd{temoin\_expose} \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+clear all
+set seed 987
+set obs 300
+gen village = _n
+gen double tirage = runiform()
+gen satur = cond(tirage < 1/3, 0, cond(tirage < 2/3, 0.25, 0.75))
+expand 20
+gen byte traite = runiform() < satur
+bysort village: egen part = mean(traite)
+gen rdt = 1500 + 200*traite + 240*part*(1 - traite) ///
+          + 80*part*traite + rnormal(0, 300)
+
+* Temoins purs, temoins exposes, traites
+gen byte temoin_expose = (traite == 0 & satur > 0)
+regress rdt i.traite i.temoin_expose, vce(cluster village)
+
+* Effets direct et indirect par niveau de saturation
+gen byte niveau = cond(satur == 0, 0, cond(satur == 0.25, 1, 2))
+regress rdt i.niveau 1.traite#1.niveau 1.traite#2.niveau, vce(cluster village)
+* Debordement sur les non-traites, 75 %
+lincom 2.niveau
+* Effet direct a saturation 75 %
+lincom 1.traite#2.niveau
+\end{lstlisting}
+
+\input{tables/t_debord}
+\comm{tab:debord} Le volet A montre que les ménages non traités des villages bénéficiaires gagnent 96,0~kg/ha par rapport aux témoins purs : l'hypothèse d'absence d'interférence est rejetée sans ambiguïté. Le volet B précise la relation avec l'intensité du programme. Le débordement passe de 63,6~kg/ha à saturation faible à 190,6~kg/ha à saturation forte, ce qui indique un effet de diffusion croissant avec la part de voisins traités. L'effet direct, mesuré à l'intérieur des villages, diminue au contraire de 181,3 à 86,5~kg/ha : à mesure que les voisins profitent du programme, l'avantage relatif des traités s'érode, alors que leur gain par rapport à une situation sans programme, somme des deux coefficients, atteint 277,1~kg/ha. Les quatre intervalles de confiance contiennent leur valeur vraie. Les erreurs types sont groupées par village, niveau auquel la saturation a été tirée au sort.
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=0.8\textwidth]{figs/st_debord.pdf}
+\caption{Écarts de rendement aux témoins purs selon le statut du ménage et la saturation du village, d'après les coefficients estimés par Stata (intervalles à 95~\% groupés par village pour les non-traités).}\label{fig:deb}
+\end{figure}
+
+\begin{lecture}
+\lect Dans les villages saturés à 75~\%, les ménages non traités gagnent 190,6~kg/ha par rapport aux témoins purs (figure~\ref{fig:deb}). Une comparaison limitée à l'intérieur de ces villages donnerait un effet de 86,5~kg/ha, alors que les traités y gagnent 277,1~kg/ha par rapport à une situation sans programme : ignorer le débordement conduit à sous-estimer l'effet total de plus des deux tiers. Avec des données géoréférencées non expérimentales, les modèles spatiaux (\cmd{spmatrix}, \cmd{spregress}) décrivent la dépendance entre voisins, mais leur interprétation causale exige une source de variation exogène de l'exposition.
+\end{lecture}
+
+% =====================================================================
+\section{Apprentissage automatique causal et effets hétérogènes}\label{sec:ml}
+
+Les outils d'apprentissage automatique ne remplacent pas les hypothèses d'identification. Ils assouplissent l'estimation des fonctions auxiliaires, score de propension et espérance conditionnelle du résultat, et permettent de décrire l'hétérogénéité des effets, résumée par
+\begin{equation}
+\tau(x) = \E\bigl[\,Y_i(1)-Y_i(0)\mid X_i=x\,\bigr].
+\end{equation}
+L'orthogonalisation des moments et le découpage croisé de l'échantillon préservent la validité de l'inférence sur le paramètre causal \citep{chernozhukov2018}. La conférence mentionne ce dialogue avec l'informatique, qui inclut aussi les graphes causaux et la conception adaptative des expériences.
+
+\begin{application}{Hétérogénéité de l'effet du crédit}
+Dans la base simulée, l'effet du crédit croît de 20~kg/ha par année d'éducation. La commande \cmd{cate}, introduite dans Stata 19, estime les effets individualisés, teste l'hétérogénéité et compare des groupes.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} & \cmd{credit} & \cmd{educ}, \cmd{lsup}, \cmd{dist}, \cmd{age}, \cmd{femme} ; \cmd{educ\_g} (trois groupes) et \cmd{cible} créées \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+* Dossier de sortie des figures (cree par 00_master.do ; recree ici pour
+* que le fichier reste executable seul). mkdir ne cree pas les parents.
+capture mkdir "resultats"
+capture mkdir "resultats/figures"
+
+use menages_sim, clear
+local W c.(educ lsup dist age)##c.(educ lsup dist age) i.femme
+
+* Controles en grande dimension : double selection et decoupage croise
+dsregress  rdt credit, controls(`W')
+xporegress rdt credit, controls(`W') xfolds(5) rseed(123)
+poivregress rdt (adopt = bon), controls(`W')
+
+* Effets conditionnels moyens (Stata 19)
+egen byte educ_g = cut(educ), at(0 3 5 30) icodes
+cate aipw (rdt educ lsup dist i.femme) (credit), group(educ_g) rseed(123)
+estat heterogeneity
+estat gatetest
+* Projection lineaire des effets
+estat projection educ lsup dist
+categraph histogram
+graph export "resultats/figures/23_iate_histogramme.png", width(2000) replace
+categraph gateplot
+graph export "resultats/figures/23_gate.png", width(2000) replace
+categraph iateplot educ
+graph export "resultats/figures/23_iate_educ.png", width(2000) replace
+
+* Groupes formes par les quantiles des effets individualises (GATES)
+* group(#) et group(varname) s'excluent : les groupes pilotes par les donnees
+* exigent une estimation avec group(#), que reestimate ne peut pas deduire
+* d'une estimation precedente faite avec group(varname).
+cate aipw (rdt educ lsup dist i.femme) (credit), group(4) rseed(123)
+estat gatetest 1 4
+estat classification educ
+
+* Evaluation d'une regle d'attribution : cibler les plus eduques
+gen byte cible = educ >= 5
+estat policyeval cible
+\end{lstlisting}
+
+\input{tables/t_gate}
+\comm{tab:gate} Chaque intervalle par groupe contient sa valeur vraie, et l'effet des ménages les plus éduqués (273,3~kg/ha) dépasse nettement celui des deux autres groupes. L'ordre des deux premiers groupes est en revanche inversé par rapport aux valeurs vraies, et le test d'égalité des trois effets ne rejette l'homogénéité qu'au seuil de 10~\% ($p$ = 0,083). La projection linéaire des effets sur l'éducation, qui mobilise toute l'information au lieu de comparer trois moyennes, donne une pente de 19,6~kg/ha par année, significative ($p$ = 0,046) et très proche de la valeur vraie de 20. Le test global fondé sur les effets individualisés de la forêt aléatoire ne détecte rien ($p$ = 0,863), et les quatre groupes formés par les quantiles de ces effets ne sont pas ordonnés : détecter une différence d'effets exige une puissance très supérieure à celle que requiert l'effet moyen, et une hypothèse ciblée y parvient mieux qu'une recherche sans a priori. L'évaluation de la règle de ciblage complète cette lecture. Réserver le crédit aux ménages d'au moins cinq années d'éducation, soit 35,7~\% de la population, conduit à un rendement moyen de 1\,743,8~kg/ha (valeur vraie : 1\,740,0), soit 97~kg/ha de plus que l'absence de crédit (1\,646,6), contre 215~kg/ha de plus si tous les ménages y accèdent. Le gain par bénéficiaire est plus élevé avec ciblage, mais le gain total est moindre : le ciblage n'est préférable que si le coût du crédit par ménage dépasse l'effet attendu sur les ménages écartés. Sous Stata, ces lignes correspondent à \cmd{cate} avec l'option \cmd{group()}, à \cmd{estat gatetest}, \cmd{estat projection} et \cmd{estat policyeval}.
+
+\begin{figure}[!htp]
+\centering
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/23_gate.png}\\[-2pt]{\footnotesize (a) \cmd{categraph gateplot})}\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figs/stata/23_iate_educ.png}\\[-2pt]{\footnotesize (b) \cmd{categraph iateplot educ})}\end{minipage}
+\caption{Hétérogénéité de l'effet du crédit selon l'éducation : graphiques produits par Stata.}\label{fig:cate}
+\end{figure}
+
+\begin{lecture}
+\lect La figure~\ref{fig:cate} reproduit deux graphiques de \cmd{categraph}. Le panneau (a) représente les effets moyens par groupe d'éducation et leurs intervalles, qui se chevauchent largement. Le panneau (b) trace l'effet individualisé prédit en fonction de l'éducation, les autres covariables étant fixées : il croît d'environ 150 à 215~kg/ha, avec une bande de confiance très large. \cmd{cate} repose sur l'apprenant R et les forêts aléatoires généralisées ; les apprenants S, T et X peuvent être construits avec la suite \cmd{h2oml}, selon une démarche documentée par StataCorp. Stata ne propose pas de commande officielle pour les graphes orientés acycliques ; ils se construisent en amont, afin de justifier le choix des covariables d'ajustement.
+\end{lecture}
+
+% =====================================================================
+\section{Médiation causale}\label{sec:mediation}
+
+La médiation causale décompose l'effet total d'un traitement en un effet indirect, qui transite par une variable intermédiaire $M$, et un effet direct. En notant $Y_i(t,m)$ le résultat potentiel et $M_i(t)$ le médiateur potentiel,
+\begin{equation}
+\underbrace{\E\bigl[Y_i(1,M_i(1)) - Y_i(1,M_i(0))\bigr]}_{\text{effet indirect naturel}} \;+\; \underbrace{\E\bigl[Y_i(1,M_i(0)) - Y_i(0,M_i(0))\bigr]}_{\text{effet direct naturel}} \;=\; \text{effet total}.
+\end{equation}
+L'identification requiert l'ignorabilité séquentielle : le traitement, puis le médiateur, doivent être indépendants des résultats potentiels à covariables données \citep{imai2010}. Cette seconde condition est exigeante, et la comparaison avec les variables instrumentales est instructive : la restriction d'exclusion de la section~\ref{sec:iv} affirme précisément que l'effet direct de l'instrument est nul (figure~\ref{fig:mediation}). La commande \cmd{mediate}, apparue dans Stata 18, admet deux médiateurs parallèles ou séquentiels depuis novembre 2025.
+
+\begin{figure}[!htp]
+\centering
+\begin{tikzpicture}
+  \node[var] (t) at (0,0) {Traitement $T$\\(bon)};
+  \node[var] (m) at (4.4,1.7) {Médiateur $M$\\(adoption)};
+  \node[var,fill=fondbleu] (y) at (8.8,0) {Résultat $Y$\\(rendement)};
+  \node[lat] (u) at (8.8,3.0) {Aptitude\\inobservée};
+  \draw[->,thick,bleu] (t) -- node[above left,font=\scriptsize] {} (m);
+  \draw[->,thick,bleu] (m) -- node[above,font=\scriptsize,sloped] {effet indirect} (y);
+  \draw[->,thick,orange] (t) -- node[below,font=\scriptsize] {effet direct} (y);
+  \draw[->,thick,gris,dashed] (u) -- (m);
+  \draw[->,thick,gris,dashed] (u) -- (y);
+\end{tikzpicture}
+\caption{Médiation causale dans la base simulée. L'aptitude inobservée confond la relation entre le médiateur et le résultat, ce qui viole l'ignorabilité séquentielle.}\label{fig:mediation}
+\end{figure}
+
+\begin{application}{Le bon agit-il autrement que par l'adoption ?}
+Dans la base simulée, le bon n'a d'effet sur le rendement que par l'adoption : l'effet direct vrai est nul et l'effet indirect vrai vaut \medVraiNIE~kg/ha. L'exercice montre ce que produit l'analyse de médiation lorsqu'un facteur inobservé confond le médiateur.
+\end{application}
+
+\begin{donnees}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\textbf{Fichier} & \textbf{Forme et taille} & \textbf{Résultat} & \textbf{Traitement} & \textbf{Identifiants et autres variables} \\
+\midrule
+\cmd{menages\_sim.dta} & coupe transversale, une ligne par ménage (4\,000) & \cmd{rdt} & \cmd{bon} ; médiateur \cmd{adopt} & \cmd{educ}, \cmd{lsup}, \cmd{dist} \\
+\addlinespace
+simulée dans le bloc & coupe transversale : 4\,000 ménages, 5 variables & \cmd{rdt} & \cmd{formation} ; médiateurs \cmd{pratiques}, \cmd{engrais\_std} & \cmd{x} \\
+\addlinespace
+\cmd{qoflife} (\cmd{webuse}) & coupe transversale : 2\,000 individus & \cmd{hrqol} & \cmd{arthritis} ; médiateurs \cmd{physact}, \cmd{depress} & aucune \\
+\end{tabularx}
+\end{donnees}
+
+\begin{lstlisting}
+use menages_sim, clear
+
+* Un mediateur binaire (logit), resultat lineaire
+mediate (rdt educ lsup dist) (adopt educ lsup dist, logit) (bon)
+
+* Deux mediateurs paralleles (StataNow) : effet d'une formation
+clear all
+set seed 606
+set obs 4000
+gen x = rnormal()
+gen byte formation = runiform() < 0.5
+gen pratiques = 0.5*formation + 0.3*x + rnormal()
+gen engrais_std = 0.4*formation + 0.2*x + rnormal()
+gen rdt = 100*formation + 150*pratiques + 80*engrais_std + 50*x + rnormal(0, 200)
+mediate (rdt x) (pratiques x) (engrais_std x) (formation)
+
+* Exemple du manuel : mediateurs sequentiels et effet direct controle
+webuse qoflife, clear
+mediate (hrqol) (depress) (physact) (arthritis), sequential ///
+    tinteraction minteraction
+estat cde, mvalue(physact=0 depress=7)
+\end{lstlisting}
+
+\input{tables/t_mediation}
+\comm{tab:mediation} L'effet total, 111,8~kg/ha, est correctement estimé et proche de l'effet en intention de traiter, puisque le bon est tiré au sort ; son intervalle contient la valeur vraie de 104,1. Sa décomposition est en revanche erronée : l'effet indirect estimé représente 169~\% de l'effet total et l'effet direct est significativement négatif, alors qu'il est nul par construction. Les deux intervalles de confiance excluent leur valeur vraie. La précision apparente des estimations, avec des erreurs types de 12 à 16~kg/ha, ne protège donc en rien contre le biais. Sous Stata, ces lignes correspondent aux effets \cmd{NIE}, \cmd{NDE} et \cmd{TE} de la sortie de \cmd{mediate}.
+
+\begin{lecture}
+\lect Stata donne un effet indirect de 189,4~kg/ha (erreur type 12,3) et un effet direct de $-$77,6~kg/ha (erreur type 16,0), alors que les valeurs vraies sont 104,1 et zéro. L'effet total (111,8) est correctement estimé, puisque le bon est tiré au sort, mais sa décomposition est faussée : les adoptants ayant une aptitude supérieure, l'effet du médiateur est surestimé et l'effet direct devient artificiellement négatif. Dans le modèle séquentiel, le médiateur le plus proche du traitement figure dans la troisième parenthèse ; \cmd{estat smsensitivity} y propose une analyse de sensibilité.
+\end{lecture}
+
+\begin{figure}[!htp]
+\centering
+\includegraphics[width=\textwidth]{figs/cas_mediation.pdf}
+\caption{Décomposition de l'effet total en effets direct et indirect : estimations de \cmd{mediate} (intervalles à 95~\%) et valeurs vraies, pour les deux simulations.}\label{fig:mediationcourbe}
+\end{figure}
+
+\input{tables/t_mediation2}
+\comm{tab:mediationdeux} Lorsque l'ignorabilité séquentielle est vérifiée, ce qui est le cas par construction dans cette seconde simulation, la décomposition est correcte : les quatre intervalles contiennent leur valeur vraie. La formation accroît le rendement de 196,7~kg/ha, dont 52~\% transitent par les deux médiateurs. L'amélioration des pratiques culturales (71,5~kg/ha) pèse plus de deux fois plus que l'augmentation de la dose d'engrais (30,4~kg/ha), et un effet direct de 94,8~kg/ha subsiste, qui correspond aux canaux non mesurés. Le contraste avec le tableau~\ref{tab:mediation} résume la portée de la méthode : son résultat n'est fiable que si aucun facteur omis n'influence à la fois un médiateur et le résultat, condition que le tirage au sort du traitement ne garantit pas. Sous Stata, ces lignes figurent dans la sortie de \cmd{mediate} à deux médiateurs, où \cmd{NIE1} désigne l'effet par la dose d'engrais et \cmd{NIE2} l'effet par les pratiques.
+
+% =====================================================================
+\section{Synthèse : choisir une méthode}\label{sec:choix}
+
+Le choix d'une méthode découle de la source de variation exogène disponible, et non de la commodité de l'estimateur. La figure~\ref{fig:arbre} propose un cheminement et le tableau~\ref{tab:synthese} rassemble les commandes.
+
+\begin{figure}[!htp]
+\centering
+\begin{tikzpicture}[
+  q/.style={draw=bleu,thick,rounded corners=3pt,fill=fondbleu,text width=6.2cm,align=center,font=\small,inner sep=5pt,minimum height=0.95cm},
+  r/.style={draw=vert,thick,fill=white,text width=5.7cm,align=center,font=\small,inner sep=5pt,minimum height=0.95cm},
+  lab/.style={font=\scriptsize\itshape,text=gris}]
+  \foreach \k/\qq/\rr in {
+    0/{Le traitement est-il tiré au sort ?}/{Différence de moyennes ; instrument si la conformité est imparfaite (sections~\ref{sec:rct} et \ref{sec:iv})},
+    1/{Existe-t-il un instrument crédible ?}/{Variables instrumentales, LATE (section~\ref{sec:iv})},
+    2/{Un seuil détermine-t-il l'attribution ?}/{Régression sur discontinuité (section~\ref{sec:rdd})},
+    3/{Dispose-t-on d'un panel avec plusieurs unités traitées ?}/{Différence de différences (section~\ref{sec:did})},
+    4/{Une seule unité agrégée est-elle traitée ?}/{Contrôle synthétique (section~\ref{sec:synth})},
+    5/{Les covariables expliquent-elles la sélection ?}/{Estimateurs doublement robustes et sensibilité (section~\ref{sec:obs})}}{
+    \node[q] (q\k) at (0,-1.62*\k) {\qq};
+    \node[r] (r\k) at (8.55,-1.62*\k) {\rr};
+    \draw[->,thick,vert] (q\k) -- node[above,lab] {oui} (r\k);}
+  \foreach \a/\b in {0/1,1/2,2/3,3/4,4/5}{
+    \draw[->,thick,bleu] (q\a) -- node[right,lab] {non} (q\b);}
+  \node[r,draw=orange] (r6) at (0,-1.62*6) {Bornes et identification partielle (section~\ref{sec:bornes})};
+  \draw[->,thick,bleu] (q5) -- node[right,lab] {non} (r6);
+\end{tikzpicture}
+\caption{Arbre de choix d'un plan d'identification. Élaboration de l'auteur.}\label{fig:arbre}
+\end{figure}
+
+\begin{table}[!htp]
+\centering\footnotesize
+\caption{Méthodes, commandes de Stata 19 et de StataNow 19.5, diagnostics}\label{tab:synthese}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.7cm}@{}}
+\toprule
+Situation empirique & Méthode & Commande principale & Diagnostics \\
+\midrule
+Traitement tiré au sort & Différence de moyennes & \cmd{regress}, \cmd{permute}, \cmd{power} & \cmd{dtable} \\
+Traitement choisi, covariables riches & AIPW, appariement & \cmd{teffects}, \cmd{telasso} & \cmd{tebalance}, \cmd{teoverlap}, \cmd{sensemakr} \\
+Dose continue & Score généralisé & \cmd{regress} pondérée, \cmd{margins} & Distribution des poids \\
+Traitement endogène & LATE, fonction de contrôle & \cmd{ivregress}, \cmd{lateffects}, \cmd{cfregress} & \cmd{estat weakrobust}, \cmd{latebalance} \\
+Hypothèses contestables & Bornes & Programme ad hoc, \cmd{leebounds} & Largeur de l'intervalle \\
+Attribution selon un seuil & Discontinuité & \cmd{rdrobust} & \cmd{rddensity}, seuils placebo \\
+Panel, date commune & DID & \cmd{didregress}, \cmd{xtdidregress} & \cmd{estat ptrends}, \cmd{estat bdecomp} \\
+Panel, adoption échelonnée & ATT par cohorte & \cmd{xthdidregress}, \cmd{hdidregress} & \cmd{estat aggregation}, \cmd{estat sci} \\
+Résultat binaire ou de comptage & DID non linéaire & \cmd{xthdidlogit}, \cmd{xthdidpoisson} & \cmd{estat ptrends} \\
+Traitement réversible & DID à commutation & \cmd{xtswitchdid} & \cmd{estat paths}, \cmd{estat ptrends} \\
+Une unité agrégée traitée & Contrôle synthétique & \cmd{synth}, \cmd{sdid} & Ajustement antérieur, placebos \\
+Plusieurs unités agrégées traitées & Contrôle synthétique par unité, effets moyennés & \cmd{synth\_runner} avec \cmd{d()}, \cmd{sdid} & Figure en faisceau, rang de l'ajustement \\
+Débordements & Randomisation à deux niveaux & \cmd{regress}, \cmd{lincom} & Témoins purs \\
+Effets hétérogènes & Forêts causales, lasso & \cmd{cate}, \cmd{xporegress} & \cmd{estat heterogeneity} \\
+Mécanismes & Médiation causale & \cmd{mediate} & \cmd{estat cde} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsection*{Chronologie des ajouts récents}
+
+Le tableau~\ref{tab:chrono} situe les commandes causales selon la version qui les a introduites ; les lignes postérieures à avril 2025 ne sont accessibles que dans StataNow, après \cmd{update all}.
+
+\begin{table}[!htp]
+\centering\footnotesize
+\caption{Commandes d'inférence causale ajoutées de Stata 17 à StataNow 19.5}\label{tab:chrono}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Version & Ajouts \\
+\midrule
+Stata 17 (2021) & Différence de différences (\cmd{didregress}, \cmd{xtdidregress}) ; effets de traitement avec sélection par lasso (\cmd{telasso}) \\
+Stata 18 (2023) & DID à effets hétérogènes (\cmd{hdidregress}, \cmd{xthdidregress}) ; médiation causale (\cmd{mediate}) ; régression quantile instrumentale (\cmd{ivqregress}) \\
+Stata 19 (avril 2025) & Effets conditionnels (\cmd{cate}) ; fonction de contrôle (\cmd{cfregress}, \cmd{cfprobit}) ; inférence robuste aux instruments faibles (\cmd{estat weakrobust}) ; effets fixes de grande dimension (\cmd{absorb()}) ; décomposition de Bacon (\cmd{estat bdecomp}) \\
+StataNow, août 2025 & Effet moyen local par pondération (\cmd{lateffects}, \cmd{latebalance}, \cmd{lateoverlap}) ; variances HC2 et HC3 groupées pour \cmd{regress}, \cmd{areg}, \cmd{xtreg}, \cmd{didregress} \\
+StataNow, novembre 2025 & Médiation à deux médiateurs, parallèles ou séquentiels ; choix des poids d'agrégation (\cmd{estat aggregation, weights()}) \\
+StataNow, janvier 2026 & Effets modérateurs après DID hétérogène (\cmd{estat moderation}) ; interactions dans \cmd{absorb()} \\
+StataNow, juillet 2026 & DID avec traitements réversibles ou multivalués (\cmd{xtswitchdid}) \\
+StataNow, novembre 2026 & DID hétérogène non linéaire (\cmd{xthdidlogit}, \cmd{xthdidpoisson}, \cmd{xthdidfracreg}) ; option \cmd{standardizeovar} de \cmd{teffects} ; erreurs types jackknife après bootstrap \\
+\bottomrule
+\multicolumn{2}{@{}p{0.97\textwidth}@{}}{\footnotesize Sources : annonces et manuels de StataCorp consultés le 12 novembre 2026. Les attributions aux versions 17 et 18 sont données de mémoire.}
+\end{tabularx}
+\end{table}
+
+Le tableau~\ref{tab:resultats} récapitule les estimations obtenues sur les données simulées et les confronte à leurs cibles.
+
+\begin{table}[!htp]
+\centering\footnotesize
+\caption{Estimations de Stata sur données simulées et valeurs vraies}\label{tab:resultats}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Question & Estimateur & Estimation & Erreur type & Valeur vraie \\
+\midrule
+Effet du bon (ITT) & Différence de moyennes & \ITT & \seITT & 104,1 \\
+\addlinespace
+Effet du crédit & Comparaison naïve & \crNaive & \crNaivese & \crVrai \\
+ & Ajustement par régression & \crRA & \crRAse & \crVrai \\
+ & Pondération inverse & \crIPW & \crIPWse & \crVrai \\
+ & Doublement robuste & \crAIPW & \crAIPWse & \crVrai \\
+\addlinespace
+Effet de l'adoption & Moindres carrés ordinaires & \ivOLS & \ivOLSse & \vATE{} (ATE) \\
+ & Estimateur de Wald & \ivWald & \ivWaldse & \vLATE{} (LATE) \\
+ & Doubles moindres carrés & \ivTSLS & \ivTSLSse & \vLATE{} (LATE) \\
+ & Pondération (score de l'instrument) & \ivKappa & \ivKappase & \vLATE{} (LATE) \\
+\addlinespace
+Médiation & Effet indirect naturel & \medNIE & \medNIEse & \medVraiNIE \\
+ & Effet direct naturel & \medNDE & \medNDEse & 0,0 \\
+\addlinespace
+Effet du transfert & Discontinuité floue & \rdFuzzy & 0,049 & 0,250 \\
+Effet échelonné & ATT moyen après traitement & \didATT & 3,4 & \didVrai \\
+
+\bottomrule
+\multicolumn{5}{@{}p{0.92\textwidth}@{}}{\footnotesize Note : rendements en kg/ha ; consommation en logarithme. Estimations et erreurs types lues dans les sorties de Stata 19.5 (exécution du 13 novembre 2026).}
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Conclusion}
+
+La leçon principale de la conférence d'Imbens tient en une exigence : dire clairement quelle variation identifie l'effet, pour quelle population, et sous quelles hypothèses. Le cadre des résultats potentiels en fournit le langage commun, et l'effet moyen local du traitement en donne l'illustration la plus achevée, puisqu'il précise à la fois ce que l'instrument permet d'apprendre et ce qu'il ne permet pas d'apprendre.
+
+Les simulations, exécutées sous Stata, confirment trois enseignements pratiques. Une comparaison naïve peut être précise et fortement biaisée ; les moindres carrés ordinaires surestiment ici de moitié l'effet d'une adoption endogène. Les estimateurs crédibles ciblent des populations particulières, conformistes, unités proches d'un seuil ou unités traitées, dont il faut décrire les caractéristiques avant toute généralisation. Enfin, la crédibilité a un coût en précision, que seuls un plan d'étude soigné et des échantillons suffisants permettent de contenir.
+
+Pour l'évaluation des politiques agricoles et alimentaires en Afrique de l'Ouest, ces méthodes sont directement mobilisables avec les enquêtes harmonisées sur les conditions de vie des ménages, à condition d'identifier au préalable une source de variation exogène : règle d'éligibilité, calendrier de déploiement, tirage au sort ou réforme nationale. La transposition des do-files à ces données constitue le prolongement naturel de ce travail.
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+\bibitem[Abadie(2003)]{abadie2003} Abadie, A. (2003). Semiparametric instrumental variable estimation of treatment response models. \emph{Journal of Econometrics}, 113(2), 231-263.
+\bibitem[Abadie et~al.(2010)]{abadie2010} Abadie, A., Diamond, A. et Hainmueller, J. (2010). Synthetic control methods for comparative case studies: Estimating the effect of California's tobacco control program. \emph{Journal of the American Statistical Association}, 105(490), 493-505.
+\bibitem[Abadie et Gardeazabal(2003)]{abadiegardeazabal2003} Abadie, A. et Gardeazabal, J. (2003). The economic costs of conflict: A case study of the Basque Country. \emph{American Economic Review}, 93(1), 113-132.
+\bibitem[Abadie et Imbens(2006)]{abadieimbens2006} Abadie, A. et Imbens, G. W. (2006). Large sample properties of matching estimators for average treatment effects. \emph{Econometrica}, 74(1), 235-267.
+\bibitem[Angrist(1990)]{angrist1990} Angrist, J. D. (1990). Lifetime earnings and the Vietnam era draft lottery: Evidence from Social Security administrative records. \emph{American Economic Review}, 80(3), 313-336.
+\bibitem[Angrist et Imbens(1995)]{angristimbens1995} Angrist, J. D. et Imbens, G. W. (1995). Two-stage least squares estimation of average causal effects in models with variable treatment intensity. \emph{Journal of the American Statistical Association}, 90(430), 431-442.
+\bibitem[Angrist et~al.(1996)]{angristimbensrubin1996} Angrist, J. D., Imbens, G. W. et Rubin, D. B. (1996). Identification of causal effects using instrumental variables. \emph{Journal of the American Statistical Association}, 91(434), 444-455.
+\bibitem[Arkhangelsky et~al.(2021)]{arkhangelsky2021} Arkhangelsky, D., Athey, S., Hirshberg, D. A., Imbens, G. W. et Wager, S. (2021). Synthetic difference-in-differences. \emph{American Economic Review}, 111(12), 4088-4118.
+\bibitem[Baird et~al.(2018)]{baird2018} Baird, S., Bohren, J. A., McIntosh, C. et Özler, B. (2018). Optimal design of experiments in the presence of interference. \emph{Review of Economics and Statistics}, 100(5), 844-860.
+\bibitem[Cavallo et~al.(2013)]{cavallo2013} Cavallo, E., Galiani, S., Noy, I. et Pantano, J. (2013). Catastrophic natural disasters and economic growth. \emph{Review of Economics and Statistics}, 95(5), 1549-1561.
+
+\bibitem[Callaway et Sant'Anna(2021)]{callaway2021} Callaway, B. et Sant'Anna, P. H. C. (2021). Difference-in-differences with multiple time periods. \emph{Journal of Econometrics}, 225(2), 200-230.
+\bibitem[Calonico et~al.(2014)]{calonico2014} Calonico, S., Cattaneo, M. D. et Titiunik, R. (2014). Robust nonparametric confidence intervals for regression-discontinuity designs. \emph{Econometrica}, 82(6), 2295-2326.
+\bibitem[Chernozhukov et~al.(2018)]{chernozhukov2018} Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W. et Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. \emph{The Econometrics Journal}, 21(1), C1-C68.
+\bibitem[Cinelli et Hazlett(2020)]{cinellihazlett2020} Cinelli, C. et Hazlett, C. (2020). Making sense of sensitivity: Extending omitted variable bias. \emph{Journal of the Royal Statistical Society, Series B}, 82(1), 39-67.
+\bibitem[de Chaisemartin et D'Haultfœuille(2026)]{dcdh2026} de Chaisemartin, C. et D'Haultfœuille, X. (2026). Difference-in-differences estimators of intertemporal treatment effects. \emph{Review of Economics and Statistics}, 108, 863-880.
+\bibitem[Donald et Lang(2007)]{donaldlang2007} Donald, S. G. et Lang, K. (2007). Inference with difference-in-differences and other panel data. \emph{Review of Economics and Statistics}, 89(2), 221-233.
+\bibitem[Galiani et Quistorff(2017)]{galiani2017} Galiani, S. et Quistorff, B. (2017). The synth\_runner package: Utilities to automate synthetic control estimation using synth. \emph{Stata Journal}, 17(4), 834-849.
+
+\bibitem[Goodman-Bacon(2021)]{goodmanbacon2021} Goodman-Bacon, A. (2021). Difference-in-differences with variation in treatment timing. \emph{Journal of Econometrics}, 225(2), 254-277.
+\bibitem[Hahn et~al.(2001)]{hahn2001} Hahn, J., Todd, P. et van der Klaauw, W. (2001). Identification and estimation of treatment effects with a regression-discontinuity design. \emph{Econometrica}, 69(1), 201-209.
+\bibitem[Hirano et Imbens(2004)]{hiranoimbens2004} Hirano, K. et Imbens, G. W. (2004). The propensity score with continuous treatments. In A. Gelman et X.-L. Meng (dir.), \emph{Applied Bayesian Modeling and Causal Inference from Incomplete-Data Perspectives} (p. 73-84). Wiley.
+\bibitem[Imai et~al.(2010)]{imai2010} Imai, K., Keele, L. et Tingley, D. (2010). A general approach to causal mediation analysis. \emph{Psychological Methods}, 15(4), 309-334.
+\bibitem[Imbens(2022)]{imbens2022} Imbens, G. W. (2022). Causality in econometrics: Choice vs chance. Conférence Nobel, 8 décembre 2021. \emph{Econometrica}, 90(6), 2541-2566.
+\bibitem[Imbens et Angrist(1994)]{imbensangrist1994} Imbens, G. W. et Angrist, J. D. (1994). Identification and estimation of local average treatment effects. \emph{Econometrica}, 62(2), 467-475.
+\bibitem[LaLonde(1986)]{lalonde1986} LaLonde, R. J. (1986). Evaluating the econometric evaluations of training programs with experimental data. \emph{American Economic Review}, 76(4), 604-620.
+\bibitem[Leamer(1983)]{leamer1983} Leamer, E. E. (1983). Let's take the con out of econometrics. \emph{American Economic Review}, 73(1), 31-43.
+\bibitem[Lee(2009)]{lee2009} Lee, D. S. (2009). Training, wages, and sample selection: Estimating sharp bounds on treatment effects. \emph{Review of Economic Studies}, 76(3), 1071-1102.
+\bibitem[Lin(2013)]{lin2013} Lin, W. (2013). Agnostic notes on regression adjustments to experimental data: Reexamining Freedman's critique. \emph{Annals of Applied Statistics}, 7(1), 295-318.
+\bibitem[Manski(1990)]{manski1990} Manski, C. F. (1990). Nonparametric bounds on treatment effects. \emph{American Economic Review}, 80(2), 319-323.
+\bibitem[Moreira(2003)]{moreira2003} Moreira, M. J. (2003). A conditional likelihood ratio test for structural models. \emph{Econometrica}, 71(4), 1027-1048.
+\bibitem[Oster(2019)]{oster2019} Oster, E. (2019). Unobservable selection and coefficient stability: Theory and evidence. \emph{Journal of Business and Economic Statistics}, 37(2), 187-204.
+\bibitem[Rambachan et Roth(2023)]{rambachan2023} Rambachan, A. et Roth, J. (2023). A more credible approach to parallel trends. \emph{Review of Economic Studies}, 90(5), 2555-2591.
+\bibitem[Rosenbaum et Rubin(1983)]{rosenbaumrubin1983} Rosenbaum, P. R. et Rubin, D. B. (1983). The central role of the propensity score in observational studies for causal effects. \emph{Biometrika}, 70(1), 41-55.
+\bibitem[Roth et~al.(2023)]{roth2023} Roth, J., Sant'Anna, P. H. C., Bilinski, A. et Poe, J. (2023). What's trending in difference-in-differences? A synthesis of the recent econometrics literature. \emph{Journal of Econometrics}, 235(2), 2218-2244.
+\bibitem[Słoczyński et~al.(2025)]{sloczynski2025} Słoczyński, T., Uysal, S. D. et Wooldridge, J. M. (2025). Abadie's kappa and weighting estimators of the local average treatment effect. \emph{Journal of Business and Economic Statistics}, 43(1), 164-177.
+\bibitem[StataCorp(2025)]{statacorp2025} StataCorp (2025). \emph{Stata 19 Causal Inference and Treatment-Effects Estimation Reference Manual}. Stata Press, College Station, Texas (édition en ligne incluant StataNow, consultée le 12 novembre 2026).
+\bibitem[Wooldridge(2015)]{wooldridge2015} Wooldridge, J. M. (2015). Control function methods in applied econometrics. \emph{Journal of Human Resources}, 50(2), 420-445.
+\bibitem[Wooldridge(2023)]{wooldridge2023} Wooldridge, J. M. (2023). Simple approaches to nonlinear difference-in-differences with panel data. \emph{The Econometrics Journal}, 26(3), C31-C66.
+\end{thebibliography}
+% =====================================================================
+\appendix
+\section{Vérification par exécution sous Stata}\label{sec:annexe}
+
+Les 24 blocs de code de l'article ont été exécutés sur le poste de l'auteur le 13 novembre 2026, de 17~h~23 à 17~h~33, sous Stata 19.5, par le fichier maître \cmd{00\_master.do}. Celui-ci installe les modules communautaires, exécute chaque bloc sous \cmd{capture noisily} et consigne son code retour. Les 24 codes retour valent 0 : aucune commande n'a produit d'erreur. Le journal complet (\cmd{verification\_execution.log}, 4\,834 lignes) est la source de tous les tableaux de résultats.
+
+Les listings de l'article reproduisent les do-files exécutés, à l'exception de leurs deux lignes d'en-tête. Par rapport à la version antérieure du document, rédigée sans accès à Stata, l'exécution a conduit aux corrections du tableau~\ref{tab:verif}. Les autres commandes se sont exécutées telles qu'elles avaient été écrites ; les blocs ont seulement reçu des lignes d'exportation des graphiques et de certains tableaux vers le dossier \cmd{resultats}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Corrections apportées à la suite de l'exécution}\label{tab:verif}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Élément & Problème constaté & Correction \\
+\midrule
+Fichier maître, liste des do-files & La liste était écrite avec un guillemet autour de chaque nom ; \cmd{local} retire la paire extérieure et la boucle s'arrête sur l'erreur r(132) & Liste écrite sans guillemets, aucun nom ne contenant d'espace \\
+\cmd{rddensity} (bloc 14) & La version distribuée par SSC est incomplète et échoue sur r(601) ; elle appelle en outre \cmd{lpdensity} avec une option absente de la version SSC, d'où r(198) & Installation de \cmd{lpdensity} puis de \cmd{rddensity} depuis les dépôts des auteurs, par \cmd{net install} \\
+\cmd{sysuse smoking} (bloc 21) & \cmd{smoking.dta} est un fichier annexe du module \cmd{synth}, que \cmd{ssc install} ne place pas dans le chemin de recherche & Fichier récupéré par \cmd{net get synth} et placé dans le dossier de travail ; installations retirées du bloc et confiées au fichier maître \\
+\cmd{cate} (bloc 23) & \cmd{cate, reestimate group(4)} après une estimation faite avec \cmd{group(varname)} : les deux formes de l'option s'excluent & Nouvelle estimation complète, \cmd{cate aipw ..., group(4) rseed(123)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Seconde exécution du bloc 21.} Le bloc consacré au contrôle synthétique a été complété le même jour par le cas de plusieurs unités traitées, puis exécuté de nouveau à 21~h~13, d'après l'horodatage des figures exportées. Sa première partie, relative à la Californie, est inchangée, à l'exception de l'exportation des graphiques, désormais désignés par leur nom : chaque commande graphique de \cmd{synth\_runner} en trace deux, et un \cmd{graph export} sans \cmd{name()} n'enregistrait que le dernier. Le journal de cette seconde exécution n'a pas été transmis. Le tableau~\ref{tab:synth} reste donc fondé sur le journal de 17~h~33, dont les commandes sont identiques. Les valeurs du tableau~\ref{tab:synthmulti} sont en revanche lues sur les graphiques exportés ou reprises des commentaires du do-file : elles sont approximatives et signalées comme telles. Le bloc est présenté en trois listings, qui forment un seul do-file. Par ailleurs, les deux graphiques de \cmd{single\_treatment\_graphs} exportés pour la Californie ne montrent que la courbe de l'unité traitée, sans les unités témoins ; ils ne sont pas reproduits. Le programme \cmd{sc\_toile} du do-file permettrait de tracer cette figure après \cmd{gen\_vars}, par \cmd{sc\_toile effect, unites(state) temps(year) traitees(3)}, appel qui n'a pas été exécuté.
+
+\paragraph{Origine des résultats présentés.} Les tableaux de résultats transcrivent les sorties du journal. Les valeurs vraies proviennent soit du processus générateur, soit d'un calcul sur la base \cmd{menages\_sim.dta} produite par l'exécution, qui contient les résultats potentiels. Les figures~\ref{fig:dose}, \ref{fig:rdd}, \ref{fig:did}, \ref{fig:bacon}, \ref{fig:switch}, \ref{fig:synth}, \ref{fig:synthrun}, \ref{fig:synthmd}, \ref{fig:synthech} et \ref{fig:cate} sont des graphiques exportés par Stata. Les figures~\ref{fig:obs}, \ref{fig:iv}, \ref{fig:acr}, \ref{fig:bornes}, \ref{fig:didnl} et \ref{fig:deb}, ainsi que les courbes ajoutées en décembre 2026 (figures~\ref{fig:puissance}, \ref{fig:equilibre}, \ref{fig:sensibilite}, \ref{fig:conformistes}, \ref{fig:lee}, \ref{fig:fenetre}, \ref{fig:grappesic} et \ref{fig:mediationcourbe}), ont été tracées à partir des coefficients et des intervalles lus dans le journal ; la figure~\ref{fig:perm} et le panneau (a) de la figure~\ref{fig:obs} ont été calculés sur la base produite par Stata. Les extraits des tableaux~\ref{tab:xmenages}, \ref{tab:xpanel} et \ref{tab:xsmoking} sont des lignes réelles des trois fichiers correspondants. Pour les bases simulées à l'intérieur d'un bloc et pour les jeux d'exemple de Stata, les encadrés de structure reposent sur le code et sur les informations affichées dans le journal (dimensions, identifiants, cohortes) ; aucune ligne de ces bases n'est reproduite.
+
+\paragraph{Limites.} Trois points doivent être signalés. Les résultats sur données simulées dépendent de la graine et de la version de Stata : une autre version du générateur de nombres aléatoires donnerait d'autres valeurs. Chaque simulation n'a été exécutée qu'une fois ; les écarts à la valeur vraie relevés dans les commentaires, notamment pour l'étude d'événement du tableau~\ref{tab:did}, sont ceux d'un échantillon et non une mesure du biais des estimateurs, qu'il faudrait établir par une étude de Monte-Carlo. Enfin, les commandes citées dans le texte sans figurer dans un bloc de code n'ont pas été exécutées : \cmd{honestdid}, \cmd{mtefe}, \cmd{ivqregress}, \cmd{eteffects}, \cmd{etregress}, \cmd{etpoisson}, \cmd{cfprobit}, \cmd{xthdidpoisson}, \cmd{xthdidfracreg}, \cmd{estat smsensitivity}, \cmd{spregress} et la suite \cmd{h2oml}.
+
+\paragraph{Compléments de décembre 2026.} Trois éléments ont été ajoutés sans nouvelle exécution de Stata : la page de garde et son nuage de mots, huit courbes tracées à partir des valeurs du journal du 13 novembre, et un fichier \cmd{25\_validation\_didacticiel.do}. Ce dernier, qui n'a pas encore été exécuté, produit sous Stata les courbes correspondantes (puissance, équilibre, recouvrement, sensibilité, fenêtre de la discontinuité) et journalise le bloc 21 en entier ; son journal permettra de remplacer les valeurs approximatives du tableau~\ref{tab:synthmulti} par les valeurs exactes. Un didacticiel en quatorze fiches et une série de trente-trois vidéos sur tableau blanc accompagnent désormais l'article : une vidéo d'ouverture historique, puis trente-deux épisodes numérotés selon la chronologie des méthodes. Un second fichier, \cmd{26\_validation\_modeles\_complementaires.do}, lui aussi non encore exécuté, valide les commandes des modèles complémentaires présentés dans ces épisodes.
+
+\paragraph{Reproduction.} Le dossier \cmd{dofiles} joint contient les 24 blocs et le fichier maître. Il suffit de s'y placer et de lancer \cmd{do 00\_master.do} ; les journaux, les figures et les tableaux exportés sont écrits dans le sous-dossier \cmd{resultats}. Les commandes \cmd{xthdidlogit} et \cmd{xtswitchdid} exigent une installation de StataNow à jour (\cmd{update all}). Les jeux de données d'exemple se chargent par \cmd{webuse}, ce qui suppose une connexion à Internet.
+
+\end{document}

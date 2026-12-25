@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Inférence avec six grappes, dont deux traitées (jeu \texttt{smallg} de Stata)}\label{tab:grappes}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Méthode d'inférence & ATET & Erreur type & IC à 95~\% & $p$ \\
+\midrule
+Bootstrap sauvage par grappe (poids de Webb, 1\,000 tirages) & $-$0{,}939 & & [$-$1{,}249 ; $-$0{,}555] & 0{,}020 \\
+Données agrégées, variance HC2 & $-$0{,}996 & 0{,}137 & [$-$1{,}566 ; $-$0{,}425] & 0{,}017 \\
+Agrégation de Donald et Lang & $-$0{,}996 & 0{,}122 & [$-$1{,}249 ; $-$0{,}743] & $<$ 0{,}001 \\
+\bottomrule
+\multicolumn{5}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commande \texttt{didregress} avec les options \texttt{wildbootstrap()}, \texttt{aggregate(standard) vce(hc2)} et \texttt{aggregate(dlang)}. L'intervalle du bootstrap sauvage est à 95{,}1~\%.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

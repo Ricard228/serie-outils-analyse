@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering\small
+\caption{Rendement moyen prédit selon la dose d'engrais (pondération par le score généralisé)}\label{tab:dose}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Dose (kg/ha) & Rendement prédit & Erreur type & IC à 95~\% & Valeur vraie \\
+\midrule
+15 & 1\,690{,}2 & 20{,}6 & [1\,649{,}8 ; 1\,730{,}6] & 1\,693{,}2 \\
+30 & 1\,747{,}8 & 11{,}4 & [1\,725{,}4 ; 1\,770{,}1] & 1\,730{,}7 \\
+45 & 1\,785{,}7 & 16{,}1 & [1\,754{,}2 ; 1\,817{,}3] & 1\,768{,}2 \\
+60 & 1\,804{,}0 & 21{,}5 & [1\,761{,}8 ; 1\,846{,}3] & 1\,805{,}7 \\
+\bottomrule
+\multicolumn{5}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commande \texttt{margins} après la régression pondérée ; les erreurs types ne tiennent pas compte de l'estimation des poids.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

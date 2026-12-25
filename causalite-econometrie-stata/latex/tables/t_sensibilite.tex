@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering\small
+\caption{Sensibilité de l'effet du crédit à un facteur de confusion omis}\label{tab:sensibilite}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Statistique & Valeur \\
+\midrule
+Coefficient du crédit (MCO avec covariables) & 217{,}1 \\
+Statistique $t$ & 11{,}44 \\
+$R^2$ partiel du traitement avec le résultat & 3{,}17~\% \\
+Valeur de robustesse (effet nul) & 16{,}54~\% \\
+Valeur de robustesse (seuil de 5~\%) & 13{,}91~\% \\
+\midrule
+$R^2$ partiel de l'éducation avec le résultat & 4{,}54~\% \\
+$R^2$ partiel de l'éducation avec le traitement & 0{,}83~\% \\
+Coefficient si le facteur omis égale l'éducation & 193{,}8 \\
+Coefficient si le facteur omis vaut trois fois l'éducation & 146{,}6 \\
+\midrule
+Coefficient de proportionnalité $\delta$ d'Oster ($R_{max}=1{,}3R^2$) & 4{,}75 \\
+\bottomrule
+\multicolumn{2}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{sensemakr} et \texttt{psacalc}.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

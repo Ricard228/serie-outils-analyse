@@ -1,0 +1,29 @@
+\begin{table}[H]
+\centering\small
+\caption{Contrôle synthétique de la Californie : poids, ajustement et effets estimés (ventes de cigarettes, paquets par habitant)}\label{tab:synth}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Élément & Valeur \\
+\midrule
+Poids de l'Utah & 34{,}2~\% \\
+Poids du Nevada & 24{,}0~\% \\
+Poids du Montana & 21{,}8~\% \\
+Poids du Colorado & 14{,}1~\% \\
+Poids du Connecticut & 5{,}9~\% \\
+Poids des 33 autres États & 0{,}0~\% \\
+\midrule
+Erreur quadratique moyenne avant 1989 & 1{,}77 \\
+Ventes en 1988 : Californie ; contrôle synthétique & 90{,}1 ; 91{,}4 \\
+\midrule
+Écart en 1989 ; 1994 ; 2000 (\texttt{synth\_runner}) & $-$7{,}9 ; $-$20{,}9 ; $-$24{,}3 \\
+Probabilité critique standardisée, par année & 0{,}000 à 0{,}026 \\
+\midrule
+Contrôle synthétique (\texttt{sdid, method(sc)}), effet moyen & $-$19{,}6 (erreur type 11{,}3 ; $p$ = 0{,}082) \\
+Différence de différences synthétique & $-$15{,}6 (erreur type 10{,}3 ; $p$ = 0{,}129) \\
+Différence de différences simple & $-$27{,}3 (erreur type 17{,}2 ; $p$ = 0{,}111) \\
+\bottomrule
+\multicolumn{2}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{synth}, \texttt{synth\_runner} et \texttt{sdid} (variance par placebos, 200 tirages).}
+\end{tabular}
+\end{adjustbox}
+\end{table}

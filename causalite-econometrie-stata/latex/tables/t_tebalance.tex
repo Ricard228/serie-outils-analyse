@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering\small
+\caption{Équilibre des covariables avant et après pondération par le score de propension}\label{tab:tebalance}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Différence standardisée} & \multicolumn{2}{c}{Rapport de variances} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Covariable & Brute & Pondérée & Brut & Pondéré \\
+\midrule
+Éducation & 0{,}175 & 0{,}001 & 1{,}132 & 1{,}028 \\
+Superficie (logarithme) & 0{,}206 & 0{,}001 & 0{,}993 & 0{,}978 \\
+Distance au marché & $-$0{,}246 & $-$0{,}000 & 0{,}998 & 1{,}000 \\
+Chef de ménage femme & 0{,}020 & $-$0{,}006 & 1{,}024 & 0{,}992 \\
+\midrule
+Test de suridentification de l'équilibre & \multicolumn{4}{c}{$\chi^2(5)$ = 7{,}57 ; $p$ = 0{,}181} \\
+\bottomrule
+\multicolumn{5}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{tebalance summarize} et \texttt{tebalance overid}.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

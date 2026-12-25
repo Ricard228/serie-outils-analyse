@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Extrait de \cmd{smoking.dta} : Californie (\cmd{state} = 3) autour de 1989 et un État témoin (\cmd{state} = 1)}\label{tab:xsmoking}
+\begin{adjustbox}{max width=\textwidth}
+\ttfamily\begin{tabular}{@{}r|rrrrrrr@{}}
+\toprule
+ & state & year & cigsale & lnincome & beer & age15to24 & retprice \\
+\midrule
+79 & 3 & 1986 & 99.7 & 10.127 & 24.7 & 0.166 & 104.4 \\
+80 & 3 & 1987 & 97.5 & 10.134 & 24.1 & 0.162 & 103.9 \\
+81 & 3 & 1988 & 90.1 & 10.142 & 23.6 & 0.158 & 117.4 \\
+82 & 3 & 1989 & 82.4 & 10.142 & 23.7 & 0.154 & 126.4 \\
+83 & 3 & 1990 & 77.8 & 10.142 & 23.8 & 0.150 & 163.8 \\
+19 & 1 & 1988 & 112.1 & 9.782 & 19.4 & 0.160 & 114.4 \\
+20 & 1 & 1989 & 105.6 & 9.803 & 19.4 & 0.156 & 122.3 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip{\rmfamily\footnotesize Lecture : format long, une ligne par État et par année ; le panel est déclaré par \cmd{tsset state year}. Un point désigne une valeur manquante. Le traitement n'est pas une variable du fichier : il est désigné par les options \cmd{trunit(3)} et \cmd{trperiod(1989)}.}
+\end{table}

@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering\scriptsize
+\caption{Extrait de \cmd{panel\_sim.dta} : une unité jamais traitée (\cmd{id} = 1) et une unité traitée à partir de 2019 (\cmd{id} = 121)}\label{tab:xpanel}
+\begin{adjustbox}{max width=\textwidth}
+\ttfamily\begin{tabular}{@{}r|rrrrrr@{}}
+\toprule
+ & id & annee & cohorte & traite & alpha & y \\
+\midrule
+1 & 1 & 2015 & 0 & 0 & 91.43 & 1065.7 \\
+2 & 1 & 2016 & 0 & 0 & 91.43 & 1060.2 \\
+3 & 1 & 2017 & 0 & 0 & 91.43 & 1177.9 \\
+1203 & 121 & 2017 & 2019 & 0 & 67.60 & 1133.8 \\
+1204 & 121 & 2018 & 2019 & 0 & 67.60 & 1098.0 \\
+1205 & 121 & 2019 & 2019 & 1 & 67.60 & 1124.7 \\
+1206 & 121 & 2020 & 2019 & 1 & 67.60 & 1120.0 \\
+1207 & 121 & 2021 & 2019 & 1 & 67.60 & 1121.4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip{\rmfamily\footnotesize Lecture : format long, une ligne par unité et par année ; le panel est déclaré par \cmd{xtset id annee}. \cmd{traite} passe de 0 à 1 l'année de la cohorte et ne revient jamais à 0 (traitement absorbant).}
+\end{table}

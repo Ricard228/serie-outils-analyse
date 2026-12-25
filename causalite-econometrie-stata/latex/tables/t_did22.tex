@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Différence de différences à date commune : cohorte traitée en 2019 et unités jamais traitées}\label{tab:didsimple}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Estimation & Coefficient & Erreur type & IC à 95~\% & $p$ & Valeur vraie \\
+\midrule
+Effet moyen sur les traités (ATET), 2019 à 2024 & 70{,}2 & 3{,}9 & [62{,}5 ; 77{,}8] & $<$ 0{,}001 & 77{,}5 \\
+\midrule
+Test de tendances parallèles avant 2019 & \multicolumn{5}{c}{$F(1{,}179)$ = 2{,}18 ; $p$ = 0{,}142} \\
+Unités témoins ; traitées ; observations & \multicolumn{5}{c}{120 ; 60 ; 1\,800} \\
+\bottomrule
+\multicolumn{6}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{didregress} et \texttt{estat ptrends}.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,22 @@
+\begin{table}[H]
+\centering\small
+\caption{Résultat binaire : différence de différences linéaire et logistique, effets sur la probabilité}\label{tab:didnl}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{DID linéaire} & \multicolumn{2}{c}{DID logistique} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Périodes depuis le traitement & ATET & Erreur type & ATET & Erreur type & Valeur vraie \\
+\midrule
+0 & $-$0{,}009 & 0{,}008 & 0{,}061 & 0{,}005 & 0{,}063 \\
+1 & $-$0{,}059 & 0{,}008 & 0{,}055 & 0{,}004 & 0{,}055 \\
+2 & $-$0{,}125 & 0{,}009 & 0{,}047 & 0{,}003 & 0{,}046 \\
+3 & $-$0{,}119 & 0{,}013 & 0{,}049 & 0{,}005 & 0{,}054 \\
+4 & $-$0{,}156 & 0{,}012 & 0{,}045 & 0{,}004 & 0{,}043 \\
+\midrule
+Test de tendances parallèles (modèle logistique) & \multicolumn{5}{c}{$\chi^2(6)$ = 3{,}39 ; $p$ = 0{,}759} \\
+\bottomrule
+\multicolumn{6}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{xthdidregress twfe} et \texttt{xthdidlogit}, puis \texttt{estat aggregation, dynamic}. Panel de 6\,000 unités sur 8 périodes.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

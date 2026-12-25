@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering\small
+\caption{Effet de l'adoption sur la probabilité de dépasser 1\,600~kg/ha : estimations ponctuelles et bornes}\label{tab:bornes}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Borne inférieure & Borne supérieure & Largeur \\
+\midrule
+Bornes sans hypothèse & $-$0{,}232 & 0{,}768 & 1{,}000 \\
+Bornes avec instrument & $-$0{,}064 & 0{,}682 & 0{,}746 \\
+\midrule
+Comparaison naïve & \multicolumn{2}{c}{0{,}560} & \\
+Estimateur de Wald (LATE) & \multicolumn{2}{c}{0{,}326} & \\
+Effet moyen vrai (ATE) & \multicolumn{2}{c}{0{,}367} & \\
+\bottomrule
+\multicolumn{4}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. La comparaison naïve, l'estimateur de Wald et l'effet vrai sont calculés sur la base \texttt{menages\_sim.dta} produite par cette exécution.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

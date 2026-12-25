@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Régression sur discontinuité : estimations locales linéaires (noyau triangulaire)}\label{tab:rdd}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Quantité estimée au seuil & Coefficient & Erreur type & IC à 95~\% & IC robuste & Valeur vraie \\
+\midrule
+Saut de la probabilité de transfert & 0{,}760 & 0{,}031 & [0{,}699 ; 0{,}821] & [0{,}699 ; 0{,}842] & 0{,}750 \\
+Saut de la consommation (plan net) & 0{,}242 & 0{,}036 & [0{,}172 ; 0{,}312] & [0{,}169 ; 0{,}333] & 0{,}188 \\
+Effet du transfert (plan flou) & 0{,}316 & 0{,}049 & [0{,}221 ; 0{,}411] & [0{,}211 ; 0{,}433] & 0{,}250 \\
+Placebo : taille du ménage & 0{,}036 & & & [$-$0{,}225 ; 0{,}325] & 0{,}000 \\
+\midrule
+Fenêtre de part et d'autre du seuil (plan flou) & 0{,}564 & & & & \\
+Observations dans la fenêtre (gauche ; droite) & 979 ; 1\,134 & & & & \\
+\bottomrule
+\multicolumn{6}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commande \texttt{rdrobust} ; l'intervalle robuste est celui de la ligne \texttt{Robust}, corrigé du biais de lissage.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,18 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Effet de l'accès au crédit sur le rendement (kg/ha)}\label{tab:credit}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Estimateur & Coefficient & Erreur type & IC à 95~\% & $p$ & Valeur vraie \\
+\midrule
+Comparaison naïve & 267{,}3 & 19{,}4 & [229{,}2 ; 305{,}3] & $<$ 0{,}001 & 198{,}6 \\
+Ajustement par régression (ATE) & 216{,}5 & 19{,}1 & [179{,}1 ; 253{,}8] & $<$ 0{,}001 & 198{,}6 \\
+Pondération inverse (ATE) & 217{,}0 & 19{,}1 & [179{,}6 ; 254{,}5] & $<$ 0{,}001 & 198{,}6 \\
+Doublement robuste (ATE) & 216{,}6 & 19{,}1 & [179{,}2 ; 254{,}1] & $<$ 0{,}001 & 198{,}6 \\
+Pondération et régression (ATET) & 219{,}8 & 19{,}5 & [181{,}6 ; 257{,}9] & $<$ 0{,}001 & 202{,}7 \\
+\bottomrule
+\multicolumn{6}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

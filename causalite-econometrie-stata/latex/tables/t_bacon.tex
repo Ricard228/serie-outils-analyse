@@ -1,0 +1,19 @@
+\begin{table}[H]
+\centering\small
+\caption{Décomposition de Goodman-Bacon de l'estimateur à doubles effets fixes (panel simulé)}\label{tab:bacon}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Type de comparaison & Poids & Estimation moyenne \\
+\midrule
+Traitées contre jamais traitées & 75{,}3~\% & 62{,}2 \\
+Traitées tôt contre traitées plus tard (pas encore traitées) & 14{,}0~\% & 45{,}0 \\
+Traitées tard contre traitées plus tôt (déjà traitées) & 10{,}8~\% & 14{,}3 \\
+\midrule
+Estimateur à doubles effets fixes (somme pondérée) & 100~\% & 54{,}6 \\
+Effet moyen vrai sur les observations traitées & & 70{,}0 \\
+\bottomrule
+\multicolumn{3}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{xtdidregress} et \texttt{estat bdecomp}.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Traitement réversible : effets normalisés par durée d'exposition}\label{tab:switch}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Horizon & Effet normalisé & Erreur type & IC à 95~\% & $p$ & Valeur attendue \\
+\midrule
+Placebo, $-$3 & 0{,}04 & 0{,}50 & [$-$0{,}95 ; 1{,}02] & 0{,}943 & 0{,}0 \\
+Placebo, $-$2 & $-$0{,}04 & 0{,}48 & [$-$0{,}97 ; 0{,}89] & 0{,}929 & 0{,}0 \\
+Placebo, $-$1 & 1{,}67 & 0{,}79 & [0{,}13 ; 3{,}21] & 0{,}033 & 0{,}0 \\
+\midrule
+Exposition 1 & 31{,}31 & 0{,}78 & [29{,}79 ; 32{,}83] & $<$ 0{,}001 & 30{,}0 \\
+Exposition 2 & 23{,}15 & 0{,}42 & [22{,}33 ; 23{,}98] & $<$ 0{,}001 & 22{,}5 \\
+Exposition 3 & 12{,}88 & 0{,}44 & [12{,}02 ; 13{,}73] & $<$ 0{,}001 & 12{,}3 \\
+Exposition 4 & 8{,}17 & 0{,}50 & [7{,}20 ; 9{,}15] & $<$ 0{,}001 & 7{,}9 \\
+\midrule
+Effet total par unité de traitement & 43{,}79 & 1{,}03 & [41{,}77 ; 45{,}81] & $<$ 0{,}001 & 45{,}0 \\
+Régression statique à doubles effets fixes & 36{,}56 & 0{,}47 & [35{,}64 ; 37{,}48] & $<$ 0{,}001 & \\
+\midrule
+Test conjoint des placebos & \multicolumn{5}{c}{$\chi^2(3)$ = 5{,}07 ; $p$ = 0{,}167} \\
+\bottomrule
+\multicolumn{6}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{xtswitchdid}, \texttt{estat ptrends} et \texttt{estat total}. Les valeurs attendues sont déduites du processus générateur : effet cumulé sur le résultat rapporté au nombre de campagnes de subvention reçues.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

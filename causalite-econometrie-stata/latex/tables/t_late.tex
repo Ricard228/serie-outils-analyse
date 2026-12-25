@@ -1,0 +1,23 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Effet local de l'adoption : estimateurs par pondération sur le score de l'instrument (kg/ha)}\label{tab:late}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Estimateur & Coefficient & Erreur type & IC à 95~\% & Valeur vraie \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{A. Bon tiré au sort avec une probabilité uniforme}} \\
+Pondération kappa normalisée & 441{,}0 & 63{,}7 & [316{,}1 ; 565{,}9] & 405{,}0 \\
+Équilibrage des covariables & 441{,}1 & 63{,}7 & [316{,}1 ; 566{,}0] & 405{,}0 \\
+Pondération et régression (doublement robuste) & 440{,}8 & 63{,}7 & [315{,}9 ; 565{,}6] & 405{,}0 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{B. Probabilité de recevoir le bon dépendant de l'éducation (0{,}75 ou 0{,}25)}} \\
+Estimateur de Wald sans covariables & 824{,}5 & 57{,}7 & [711{,}5 ; 937{,}5] & 405{,}0 \\
+Pondération kappa, score fonction de l'éducation & 490{,}7 & 66{,}9 & [359{,}6 ; 621{,}8] & 405{,}0 \\
+\midrule
+Différence standardisée de l'éducation, brute puis pondérée & \multicolumn{4}{c}{0{,}839 puis $-$0{,}000} \\
+\bottomrule
+\multicolumn{5}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : sorties de Stata 19.5, exécution du 13 novembre 2026. Commandes \texttt{lateffects} et \texttt{latebalance summarize}.}
+\end{tabular}
+\end{adjustbox}
+\end{table}

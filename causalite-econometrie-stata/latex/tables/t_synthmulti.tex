@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering\footnotesize
+\caption{Contrôle synthétique à plusieurs unités traitées : valeurs lues sur les graphiques de Stata (approximatives)}\label{tab:synthmulti}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Élément & Même date & Dates échelonnées \\
+\midrule
+Unités traitées & Californie, Géorgie, Illinois (1989) & Californie (1989), Géorgie (1988) \\
+Unité de mesure de l'écart & paquets par habitant & indice (1 la dernière année avant traitement) \\
+Témoins disponibles & 36 & 37, moins les États limitrophes exclus \\
+\midrule
+Écart moyen, 1\textsuperscript{re} année & $\approx$ $-$3 & $\approx$ $-$0{,}04 \\
+Écart moyen, 6\textsuperscript{e} année & $\approx$ $-$11 & $\approx$ $-$0{,}15 \\
+Écart moyen, 12\textsuperscript{e} année & $\approx$ $-$18 & $\approx$ $-$0{,}19 \\
+\midrule
+Probabilités critiques, années 1 à 5 & $\approx$ 0{,}22 à 0{,}35 & $\approx$ 0{,}15 puis moins de 0{,}04 \\
+Probabilités critiques, années 6 à 12 & $\approx$ 0{,}07 à 0{,}16 & moins de 0{,}03 \\
+\midrule
+Rang de l'ajustement avant traitement & non relevé & $\approx$ 0{,}60 \\
+Rang de l'ajustement sur la période de validation & sans objet & $\approx$ 0{,}67 \\
+\bottomrule
+\multicolumn{3}{@{}p{0.94\textwidth}@{}}{\footnotesize Source : graphiques exportés par Stata 19.5 le 13 novembre 2026 (\texttt{effect\_graphs}, \texttt{pval\_graphs}) et commentaires du do-file pour les rangs d'ajustement. Le journal de cette exécution n'ayant pas été transmis, les valeurs sont lues sur les figures~\ref{fig:synthmd} et~\ref{fig:synthech} et ne sont qu'approximatives. Les traitements de la Géorgie et de l'Illinois sont fictifs.}
+\end{tabular}
+\end{adjustbox}
+\end{table}
