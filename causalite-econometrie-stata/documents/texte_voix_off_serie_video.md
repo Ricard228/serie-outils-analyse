@@ -28,7 +28,15 @@ Reichenbach en tire une définition probabiliste de la causalité. Une cause aug
 
 Toute l'évaluation d'impact est déjà là. Les variables de contrôle, l'appariement, les effets fixes neutralisent les causes communes que l'on observe. Le tirage au sort, les instruments et les seuils contournent celles que l'on n'observe pas.
 
-### 3. Seconde idée : les résultats potentiels (Rubin, 1974)
+### 3. En image : la cause commune fait écran (scène dessinée et animée)
+
+Dessinons-le. Deux variables : l'adoption des semences, et le rendement. On les voit varier ensemble.
+
+Ajoutons la qualité du sol. Elle pousse à adopter, et elle augmente le rendement. C'est la cause commune.
+
+Comparons maintenant des ménages qui ont le même sol. Ce chemin se ferme : la cause commune fait écran. S'il n'existe aucune autre cause commune, le lien qui reste entre adoption et rendement est l'effet causal.
+
+### 4. Seconde idée : les résultats potentiels (Rubin, 1974)
 
 La seconde idée donne à la causalité une définition opérationnelle. En 1974, Donald Rubin généralise une notation que Neyman avait introduite en 1923 pour les expériences agricoles.
 
@@ -40,7 +48,15 @@ On renonce donc à l'effet individuel, pour viser un effet moyen. Et tout dépen
 
 Les deux idées se rejoignent. Si le traitement est tiré au sort, aucune cause commune ne le relie aux résultats potentiels, et la simple différence de moyennes mesure l'effet. Sinon, il faut une méthode. C'est l'objet des trente-deux épisodes.
 
-### 4. Les fondations : des années 1920 à 1983
+### 5. En image : deux résultats potentiels, un seul observé (scène dessinée et animée)
+
+Voici un ménage, et ses deux mondes possibles. Avec le programme, son maïs monte jusqu'ici. Sans le programme, il s'arrête là.
+
+L'effet causal, pour ce ménage, est l'écart entre les deux hauteurs.
+
+Mais un ménage ne vit qu'un seul de ces deux mondes. S'il reçoit le programme, l'autre résultat reste caché pour toujours. C'est le contrefactuel.
+
+### 6. Les fondations : des années 1920 à 1983
 
 Tout commence dans les champs. Dans les années 1920, à la station agronomique de Rothamsted, Ronald Fisher tire au sort les parcelles qui recevront un engrais. Avec Neyman, il fonde l'expérimentation randomisée. C'est l'épisode 1.
 
@@ -54,7 +70,7 @@ En 1979, Heckman montre comment corriger un échantillon sélectionné. Épisode
 
 Entre-temps, les deux idées que nous venons de voir ont donné un cadre à l'ensemble : la cause commune de Reichenbach, en 1956, et les résultats potentiels de Rubin, en 1974.
 
-### 5. La révolution de la crédibilité : de 1985 à 2010 (1)
+### 7. La révolution de la crédibilité : de 1985 à 2010 (1)
 
 En 1986, un article de LaLonde fait l'effet d'un choc. Il compare une vraie expérience aux méthodes statistiques de l'époque : celles-ci ne retrouvent pas le bon résultat. Les économistes exigent alors des stratégies d'identification plus crédibles.
 
@@ -68,7 +84,7 @@ Manski, lui, propose de renoncer au chiffre unique quand les hypothèses sont fr
 
 Deux modèles prolongent les travaux de Heckman : le changement de régime endogène, épisode 12, et les effets marginaux du traitement, épisode 13.
 
-### 6. La révolution de la crédibilité : de 1985 à 2010 (2)
+### 8. La révolution de la crédibilité : de 1985 à 2010 (2)
 
 En 2003, Abadie et Gardeazabal veulent mesurer le coût économique d'un conflit dans une seule région. Ils inventent le contrôle synthétique. Épisode 14.
 
@@ -82,7 +98,7 @@ Deux questions complètent le tableau. Que faire quand le traitement d'un ménag
 
 En 2010, Angrist et Pischke donnent un nom à ce mouvement : la révolution de la crédibilité.
 
-### 7. La frontière récente : de 2018 à aujourd'hui (1)
+### 9. La frontière récente : de 2018 à aujourd'hui (1)
 
 La période récente est marquée par deux mouvements. Le premier est la rencontre avec l'apprentissage automatique. En 2018, Chernozhukov et ses coauteurs montrent comment l'employer sans biaiser l'effet estimé. Épisode 20.
 
@@ -94,7 +110,7 @@ Le second mouvement est une remise en cause. En 2021, Goodman-Bacon montre que l
 
 Quatre réponses suivent, presque en même temps. Chacune a son épisode, du numéro 25 au numéro 28.
 
-### 8. La frontière récente : de 2018 à aujourd'hui (2)
+### 10. La frontière récente : de 2018 à aujourd'hui (2)
 
 Le contrôle synthétique se renouvelle lui aussi : il se combine à la différence de différences, épisode 29, il se corrige de son biais, épisode 30, et il se généralise par la complétion de matrices, épisode 31.
 
@@ -102,7 +118,7 @@ Enfin, en 2023, Rambachan et Roth apprennent à mesurer ce qu'il advient d'un r�
 
 Cette histoire a été reconnue par trois prix Nobel d'économie : Heckman en 2000 ; Banerjee, Duflo et Kremer en 2019, pour l'approche expérimentale ; Card, Angrist et Imbens en 2021.
 
-### 9. Comment suivre la série
+### 11. Comment suivre la série
 
 Tous les épisodes suivent le même chemin : la question, l'hypothèse, la forme des données, le code Stata, la lecture de la sortie, puis les pièges.
 
@@ -130,7 +146,15 @@ Le problème, c'est qu'on n'observe jamais les deux à la fois. Il faut donc un 
 
 Le tirage au sort règle ce problème. Si le hasard décide qui reçoit le programme, les deux groupes se ressemblent en moyenne, sur tout : ce qu'on observe, et ce qu'on n'observe pas.
 
-### 2. La base, et le contrôle de l'équilibre
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. Au départ, une population de ménages, tous différents. Certains sont plus habiles que d'autres, et cela ne se voit pas dans les données.
+
+Une pièce décide pour chacun. Pile, le programme. Face, le groupe témoin. Le hasard ne regarde pas l'habileté : en moyenne, il en place autant de chaque côté.
+
+Les deux groupes se ressemblent donc, sur ce qu'on voit comme sur ce qu'on ne voit pas. La différence entre leurs rendements moyens mesure l'effet du programme.
+
+### 3. La base, et le contrôle de l'équilibre
 
 Notre base contient 4 000 ménages, une ligne par ménage. Le résultat est le rendement, rdt. Le traitement est le bon de subvention, tiré au sort.
 
@@ -140,7 +164,7 @@ L'âge et la superficie sont équilibrés. L'éducation diffère un peu : 3,86 a
 
 Faut-il s'inquiéter ? Non. Avec cinq tests, il est fréquent qu'un écart apparaisse par hasard. Mais nous en tiendrons compte par un ajustement.
 
-### 3. Estimer l'effet
+### 4. Estimer l'effet
 
 L'estimation tient en une commande. On régresse le rendement sur le bon, avec une variance robuste.
 
@@ -150,7 +174,7 @@ L'intervalle de confiance va de 81 à 157. Il exclut zéro, et il contient la va
 
 La constante, 1 678, est le rendement moyen sans bon. L'effet représente donc environ 7 % de ce rendement.
 
-### 4. Gagner en précision avec les covariables
+### 5. Gagner en précision avec les covariables
 
 On peut faire mieux en utilisant les caractéristiques des ménages. La méthode de Lin consiste à centrer chaque covariable, puis à l'interagir avec le traitement.
 
@@ -158,7 +182,7 @@ Le coefficient du bon devient 112, plus proche de la valeur vraie, et son erreur
 
 L'ajustement corrige le petit déséquilibre de l'éducation, et il réduit la variance. Dans une expérience, il ne peut pas introduire de biais.
 
-### 5. Permutation, puissance, et pièges
+### 6. Permutation, puissance, et pièges
 
 Pour vérifier le résultat sans aucune hypothèse, on redistribue le bon au hasard 2 000 fois. Aucun tirage n'atteint l'écart observé.
 
@@ -180,7 +204,15 @@ Résultat : la régression ordinaire donne 694 kilos, alors que l'effet vrai est
 
 La solution est une variable instrumentale : une variable qui pousse à adopter, mais qui n'agit pas autrement sur le rendement. Nous en avons une : le bon de subvention, tiré au sort.
 
-### 2. Les trois conditions
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. L'aptitude, que l'on n'observe pas, agit sur l'adoption et sur le rendement. Elle brouille le lien entre les deux.
+
+Le bon de subvention, lui, est tiré au sort. Il pousse à adopter. Il n'a aucun lien avec l'aptitude, et il n'agit sur le rendement qu'à travers l'adoption.
+
+On ne retient donc que la part de l'adoption déclenchée par le bon. L'effet se lit comme un rapport : ce que le bon change au rendement, divisé par ce qu'il change à l'adoption.
+
+### 3. Les trois conditions
 
 Un instrument doit remplir trois conditions. La première, la pertinence : il doit réellement modifier le traitement. Celle-ci se vérifie dans les données.
 
@@ -190,7 +222,7 @@ La troisième, la monotonie : l'instrument ne doit décourager personne d'adopte
 
 Ici, l'exclusion est plausible, car le bon ne peut servir qu'à acheter des semences.
 
-### 3. Deux étapes, une commande
+### 4. Deux étapes, une commande
 
 Première étape. Le bon fait-il vraiment adopter ? On régresse l'adoption sur le bon.
 
@@ -200,7 +232,7 @@ Seconde étape. On estime l'effet de l'adoption, avec le bon pour instrument. Le
 
 Le coefficient vaut 470 kilos. C'est l'effet du bon sur le rendement, 119, divisé par son effet sur l'adoption, 0,25.
 
-### 4. Pour qui cet effet vaut-il ?
+### 5. Pour qui cet effet vaut-il ?
 
 Cet effet ne vaut pas pour tout le monde. Il existe trois types de ménages. Les toujours preneurs adoptent avec ou sans bon. Les jamais preneurs n'adoptent pas, même avec le bon.
 
@@ -208,7 +240,7 @@ Les conformistes adoptent seulement s'ils reçoivent le bon. Eux seuls changent 
 
 Leur effet vrai est de 405. Sur ce graphique, les estimations par instrument, en bleu, encadrent cette valeur. La régression ordinaire, en rouge, en est très loin.
 
-### 5. L'instrument est-il assez fort ?
+### 6. L'instrument est-il assez fort ?
 
 Un instrument faible donne des résultats trompeurs. Après l'estimation, cette commande mesure sa force.
 
@@ -232,7 +264,15 @@ Si ces caractéristiques influencent à la fois le traitement et le résultat, l
 
 La solution : suivre les mêmes unités dans le temps, et comparer chaque unité à elle-même.
 
-### 2. La base et les commandes
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Trois exploitations, suivies dans le temps. Chacune a son niveau propre, lié à son sol et à son savoir-faire.
+
+L'effet fixe retire à chaque exploitation sa propre moyenne. Les écarts de niveau disparaissent.
+
+Il ne reste que les variations dans le temps, à l'intérieur de chaque exploitation. C'est avec elles seules que l'on estime l'effet. Tout ce qui est fixe, observé ou non, est éliminé.
+
+### 3. La base et les commandes
 
 Il faut un panel en format long : une ligne par unité et par année. Le terme alpha absorbe tout ce qui est propre à l'unité, le terme lambda tout ce qui est commun à une année.
 
@@ -240,7 +280,7 @@ Stata offre une commande native. On déclare le panel, puis on demande l'estimat
 
 Une commande communautaire très répandue fait la même chose, plus vite, et accepte plusieurs dimensions d'effets fixes : unité, année, mais aussi village ou filière.
 
-### 3. Lire le résultat
+### 4. Lire le résultat
 
 Sur ces mêmes données, la différence de différences, présentée dans l'épisode 7, donne un effet de 70.
 
@@ -250,7 +290,7 @@ Les versions récentes de Stata acceptent aussi une option qui absorbe des effet
 
 Deux cents effets de village sont absorbés, sans être affichés, et l'effet de l'adoption vaut 433.
 
-### 4. Les limites
+### 5. Les limites
 
 Trois limites à connaître. Les effets fixes n'éliminent que ce qui est constant dans le temps. Un facteur qui évolue, comme la santé du producteur, reste une source de biais.
 
@@ -272,7 +312,15 @@ Voici nos données. Chaque point est une moyenne de consommation, selon la dista
 
 L'hypothèse est simple : sans le programme, la consommation aurait évolué sans rupture au passage du seuil.
 
-### 2. La base et le plan flou
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. Sur l'axe, le score. Au milieu, le seuil. Deux ménages voisins : l'un juste en dessous, éligible ; l'autre juste au-dessus, non éligible.
+
+De chaque côté, on ajuste une droite sur les ménages proches du seuil.
+
+L'écart vertical entre les deux droites, exactement au seuil, est l'effet du programme. Il vaut pour les ménages proches du seuil, et pas forcément pour les autres.
+
+### 3. La base et le plan flou
 
 La base compte 5 000 ménages. Trois variables suffisent : le résultat, ici le logarithme de la consommation ; le score, centré sur le seuil ; et le transfert reçu.
 
@@ -282,7 +330,7 @@ Attention : la règle n'est pas appliquée à la lettre. 85 % des éligibles re�
 
 On parle alors de plan flou. L'éligibilité sert d'instrument pour le transfert, exactement comme dans l'épisode sur les variables instrumentales.
 
-### 3. Estimer et lire
+### 4. Estimer et lire
 
 Première commande, le graphique que nous venons de voir. Seconde commande, l'estimation, avec l'option fuzzy qui désigne le traitement réellement reçu.
 
@@ -294,7 +342,7 @@ Effet du transfert : 0,32 en logarithme. La consommation augmente donc d'un bon 
 
 Pour l'inférence, lisez la ligne Robust : l'intervalle va de 0,21 à 0,43. Il contient la valeur vraie, 0,25.
 
-### 4. Trois contrôles de validité
+### 5. Trois contrôles de validité
 
 Premier contrôle : les ménages ont-ils pu manipuler leur score pour passer du bon côté ? Si oui, on verrait un amas juste après le seuil.
 
@@ -304,7 +352,7 @@ Deuxième contrôle : une caractéristique fixée d'avance, comme la taille du m
 
 Troisième contrôle : faire varier la fenêtre. Avec 0,2, puis 0,4, puis 0,6, l'effet passe de 0,45 à 0,34, puis 0,32. Plus la fenêtre est étroite, plus l'estimation est imprécise.
 
-### 5. Ce qu'il faut retenir
+### 6. Ce qu'il faut retenir
 
 Trois points. L'effet est local : il vaut pour les ménages proches du seuil, et, dans un plan flou, pour ceux que l'éligibilité fait changer de statut.
 
@@ -326,7 +374,15 @@ Second cas : le traitement endogène. Le résultat est observé pour tous, mais 
 
 Le danger du premier cas se voit ici. Les points bleus sont les seuls observés. La droite rouge, ajustée sur eux, s'écarte de la relation vraie, en vert.
 
-### 2. Le principe de la correction
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons le premier cas sur un dessin. Parmi tous les producteurs, seuls ceux qui ont vendu livrent un prix. Les autres restent dans l'ombre.
+
+Or ce qui pousse à vendre influence aussi le prix obtenu. Les deux équations partagent une part d'inobservé. C'est la corrélation rho.
+
+La correction ajoute à l'équation du résultat un terme qui mesure cette sélection. Pour l'identifier solidement, il faut une variable qui agit sur la sélection, mais pas sur le résultat.
+
+### 3. Le principe de la correction
 
 Le modèle comporte deux équations. Une équation de sélection, de type probit, explique qui est observé, ou qui est traité.
 
@@ -336,7 +392,7 @@ Le coefficient rho mesure le lien entre les facteurs inobservés des deux équat
 
 Une condition est essentielle : une variable qui explique la sélection, mais pas le résultat. Sans elle, la correction ne repose que sur la forme de la loi normale.
 
-### 3. Les deux commandes
+### 4. Les deux commandes
 
 Pour la sélection de l'échantillon : le prix n'est observé que si le producteur vend. Le passage d'un collecteur dans le village explique la vente, et il est supposé sans effet sur le prix.
 
@@ -344,7 +400,7 @@ Pour le traitement endogène, on reprend l'adoption des semences. Le bon de subv
 
 Dans la sortie, on lit trois choses : le coefficient du traitement, le coefficient rho, et le test d'indépendance des deux équations, en bas du tableau.
 
-### 4. Ce que nos données disent déjà
+### 5. Ce que nos données disent déjà
 
 La commande voisine, la fonction de contrôle, est présentée dans l'épisode 10. Elle repose sur la même idée : un probit pour l'adoption, puis un terme de correction dans l'équation du rendement.
 
@@ -366,7 +422,15 @@ L'idée de l'appariement est très intuitive : pour chaque bénéficiaire, trouv
 
 Mais avec quatre ou cinq caractéristiques, les sosies parfaits deviennent rares. En 1983, Rosenbaum et Rubin montrent qu'il suffit d'apparier sur un seul nombre : la probabilité de recevoir le traitement, compte tenu des caractéristiques.
 
-### 2. Deux hypothèses, quatre étapes
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. On range chaque ménage sur un axe, selon son score de propension : sa probabilité d'obtenir le crédit, entre zéro et un. En haut, les bénéficiaires. En bas, les autres.
+
+Pour chaque bénéficiaire, on cherche le non-bénéficiaire dont le score est le plus proche, et on les relie. On compare ensuite les rendements à l'intérieur de chaque paire.
+
+À droite, des bénéficiaires au score très élevé ne trouvent aucun voisin. Ils sortent du support commun, et l'effet estimé ne les concerne pas.
+
+### 3. Deux hypothèses, quatre étapes
 
 La méthode repose sur deux hypothèses. La première : une fois les caractéristiques observées prises en compte, le crédit est comme tiré au sort. Aucun facteur caché n'intervient.
 
@@ -376,7 +440,7 @@ La démarche tient en quatre étapes. Estimer le score, par un modèle logit. V�
 
 Voici le recouvrement sur nos données. Les deux distributions du score, en bleu et en rouge, se superposent largement, entre 0,2 et 0,7. La condition est remplie.
 
-### 3. La commande et sa lecture
+### 4. La commande et sa lecture
 
 Une seule commande réalise les quatre étapes. La première parenthèse contient le résultat. La seconde, le traitement, suivi des variables du score.
 
@@ -388,7 +452,7 @@ L'effet moyen du crédit est estimé à 226 kilos par hectare. L'intervalle de c
 
 Remarquez la mention au-dessus des erreurs types. Elles suivent la méthode d'Abadie et Imbens, qui tient compte du fait que le score est lui-même estimé.
 
-### 4. Variantes et vérifications
+### 5. Variantes et vérifications
 
 On peut aussi apparier directement sur les caractéristiques, avec une correction du biais. Sur nos données, l'effet vaut alors 217.
 
@@ -396,7 +460,7 @@ Pour obtenir l'effet sur les seuls bénéficiaires, on ajoute l'option atet. Et 
 
 Beaucoup d'études utilisent un module communautaire plus ancien. Attention : ses erreurs types ne tiennent pas compte de l'estimation du score.
 
-### 5. Ce qu'il faut retenir
+### 6. Ce qu'il faut retenir
 
 Quatre points à retenir. L'appariement n'équilibre que les caractéristiques observées. Un facteur caché, comme l'aptitude du producteur, reste une source de biais.
 
@@ -420,7 +484,15 @@ La solution : faire les deux différences. On retire de l'évolution des traité
 
 L'hypothèse clé : sans le programme, les deux groupes auraient suivi des tendances parallèles.
 
-### 2. La base : un panel en format long
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. Deux groupes suivis dans le temps. Avant le programme, les témoins et les traités évoluent du même pas.
+
+Après, les traités décrochent vers le haut. En pointillé, la trajectoire qu'ils auraient suivie sans le programme : la même pente que les témoins.
+
+L'effet est l'écart entre la trajectoire observée et cette trajectoire en pointillé. Tout repose sur le parallélisme des tendances.
+
+### 3. La base : un panel en format long
 
 La base est un panel : 300 unités suivies pendant dix ans. Une ligne par unité et par année.
 
@@ -430,7 +502,7 @@ Commençons par le cas simple : une seule date d'entrée. On garde la cohorte de
 
 La première parenthèse contient le résultat, la seconde le traitement. L'option group indique le niveau auquel les erreurs types sont groupées.
 
-### 3. Lire l'effet et tester l'hypothèse
+### 4. Lire l'effet et tester l'hypothèse
 
 Voici le résultat. L'effet moyen sur les traités vaut 70. L'intervalle va de 63 à 78, et contient la valeur vraie, 77,5.
 
@@ -440,7 +512,7 @@ La probabilité vaut 0,14. On ne rejette pas le parallélisme.
 
 Et le graphique confirme : avant le trait vertical, les deux courbes évoluent ensemble. Après, celle des traités décroche vers le haut.
 
-### 4. Quand les entrées sont échelonnées
+### 5. Quand les entrées sont échelonnées
 
 En pratique, les unités entrent rarement toutes en même temps. Ici, trois cohortes : 2019, 2020 et 2022. Et l'effet grandit avec les années.
 
@@ -450,7 +522,7 @@ Elle estime un effet par cohorte et par année, puis les regroupe selon la duré
 
 À droite de zéro, l'effet monte de 33 la première année à 98 après cinq ans. À gauche, les coefficients restent proches de zéro. Un seul sur six s'en écarte, ce qui peut arriver par hasard.
 
-### 5. Ce qu'il faut retenir
+### 6. Ce qu'il faut retenir
 
 Trois points à retenir. L'hypothèse de tendances parallèles ne se prouve pas. Le test porte sur le passé, pas sur ce qui se serait produit ensuite.
 
@@ -472,7 +544,15 @@ Ici, c'est la même logique. Un bénéficiaire qui avait peu de chances d'obteni
 
 Une fois pondérés, les deux groupes ont les mêmes caractéristiques. Tout se passe comme si le crédit avait été tiré au sort.
 
-### 2. La commande IPW et sa lecture
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. Chez les bénéficiaires, les profils modestes sont rares. Chez les non-bénéficiaires, ce sont les profils favorisés qui sont rares. Les deux groupes ne se ressemblent pas.
+
+La pondération grossit, dans chaque groupe, les profils rares. Le bénéficiaire modeste compte davantage. Le non-bénéficiaire favorisé aussi.
+
+Une fois pondérés, les deux groupes ont la même composition, et l'on peut comparer leurs rendements moyens. La version doublement robuste ajoute un modèle du rendement : il suffit que l'un des deux modèles soit juste.
+
+### 3. La commande IPW et sa lecture
 
 La commande reprend la syntaxe de l'épisode précédent. La première parenthèse contient seulement le résultat. La seconde, le traitement et les variables du score.
 
@@ -480,7 +560,7 @@ L'effet moyen du crédit vaut 217 kilos par hectare. L'intervalle, de 180 à 254
 
 La seconde ligne donne le rendement moyen que la population obtiendrait sans crédit : 1 647 kilos. Le crédit apporte donc environ 13 % de plus.
 
-### 3. Vérifier que les poids font leur travail
+### 4. Vérifier que les poids font leur travail
 
 Une pondération ne vaut que si elle équilibre réellement les deux groupes. Cette commande compare les écarts avant et après.
 
@@ -490,7 +570,7 @@ Un test global confirme cette lecture : la probabilité vaut 0,18, on ne rejette
 
 Le graphique résume le tout : en rouge avant, en bleu après.
 
-### 4. Le danger des poids extrêmes
+### 5. Le danger des poids extrêmes
 
 La pondération a un point faible. Si un score est très proche de zéro ou de un, son inverse devient énorme. Quelques ménages peuvent alors dominer toute l'estimation.
 
@@ -498,7 +578,7 @@ Une règle courante consiste à ne garder que les ménages dont le score est com
 
 Sur nos données, cette règle n'écarte personne : les 4 000 ménages sont conservés. Les scores sont loin des extrêmes, et les poids restent raisonnables.
 
-### 5. IPWRA : la pondération et la régression ensemble
+### 6. IPWRA : la pondération et la régression ensemble
 
 L'estimateur IPWRA, que l'on trouve parfois écrit IPWRE, ajoute une précaution. Il combine la pondération avec une régression du rendement sur les caractéristiques, estimée dans chaque groupe.
 
@@ -508,7 +588,7 @@ La première parenthèse contient maintenant le rendement et ses déterminants. 
 
 L'effet du crédit sur les bénéficiaires vaut 220 kilos. Sans crédit, ces mêmes ménages auraient obtenu 1 674 kilos en moyenne.
 
-### 6. Ce qu'il faut retenir
+### 7. Ce qu'il faut retenir
 
 Trois points à retenir. La pondération simple repose entièrement sur le modèle du score. Vérifiez toujours l'équilibre et la distribution des poids.
 
@@ -530,7 +610,15 @@ La méthode repose sur deux hypothèses. La première : une fois les caractéris
 
 La seconde s'appelle le recouvrement : pour chaque profil de ménage, on doit trouver des bénéficiaires et des non-bénéficiaires.
 
-### 2. Trois façons d'ajuster
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. L'éducation, la terre et la distance au marché agissent sur l'accès au crédit, et sur le rendement. Elles ouvrent un chemin détourné entre les deux.
+
+Ajuster sur ces caractéristiques ferme ce chemin. À profil égal, le crédit est comme tiré au sort.
+
+Pour ajuster, deux modèles sont possibles : celui du rendement, et celui de l'accès au crédit. L'estimateur doublement robuste combine les deux, et reste valable si un seul est correct.
+
+### 3. Trois façons d'ajuster
 
 Stata propose trois estimateurs, dans la même famille de commandes. Le premier modélise le rendement : on prédit, pour chaque ménage, son rendement avec et sans crédit.
 
@@ -540,7 +628,7 @@ Le troisième combine les deux. Il est doublement robuste : il reste valable si 
 
 Ici, les trois donnent presque le même résultat : 216,5, puis 217,0, puis 216,6. Cet accord est rassurant.
 
-### 3. Lire la sortie
+### 4. Lire la sortie
 
 Voici la sortie de l'estimateur doublement robuste. La première ligne est l'effet moyen du crédit dans la population.
 
@@ -550,7 +638,7 @@ La seconde ligne est le rendement moyen qu'aurait la population sans crédit : 1
 
 Pour obtenir l'effet sur les seuls bénéficiaires, on ajoute une option à la commande. Ici, il vaut 220.
 
-### 4. Contrôler l'équilibre
+### 5. Contrôler l'équilibre
 
 Une estimation ne vaut que si la pondération a rendu les deux groupes comparables. Cette commande le vérifie.
 
@@ -560,7 +648,7 @@ La colonne Weighted donne les écarts après pondération. Ils sont tous inféri
 
 Le graphique résume cette lecture : en rouge avant, en bleu après.
 
-### 5. Recouvrement, appariement, et pièges
+### 6. Recouvrement, appariement, et pièges
 
 Second contrôle, le recouvrement. À gauche, les deux distributions du score de propension se superposent largement : chaque profil compte des traités et des non-traités.
 
@@ -582,7 +670,15 @@ Résultat : les conformistes ont en moyenne 4,2 années d'éducation, contre 3,9
 
 C'est important pour la portée du résultat : ici, l'effet local ne concerne pas un groupe atypique.
 
-### 2. Quand l'instrument dépend de caractéristiques
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Face au bon, la population se partage en trois types. Ceux qui adoptent toujours. Ceux qui n'adoptent jamais. Et les conformistes, qui adoptent seulement s'ils reçoivent le bon.
+
+Sans bon, seuls les premiers adoptent. Avec bon, les conformistes les rejoignent.
+
+La différence entre les deux lignes isole donc les conformistes. C'est pour eux, et pour eux seuls, que l'instrument mesure l'effet.
+
+### 3. Quand l'instrument dépend de caractéristiques
 
 Jusqu'ici, le bon était tiré au sort avec la même probabilité pour tous. Supposons maintenant qu'il soit attribué trois fois plus souvent aux ménages éduqués.
 
@@ -592,7 +688,7 @@ Une commande récente corrige ce défaut. Dans la troisième parenthèse, on ind
 
 Chaque ménage est pondéré selon sa probabilité de recevoir le bon. L'estimation redescend à 491, et son intervalle, de 360 à 622, contient de nouveau la valeur vraie.
 
-### 3. Vérifier, puis tester l'endogénéité
+### 4. Vérifier, puis tester l'endogénéité
 
 Comme pour le score de propension, on vérifie l'équilibre. Avant pondération, l'écart d'éducation entre ménages avec et sans bon est de 0,84 écart type. Après, il est nul.
 
@@ -602,7 +698,7 @@ La première ligne donne l'effet de l'adoption : 427 kilos, proche des estimatio
 
 La seconde est la plus intéressante. Le coefficient de la fonction de contrôle, 174, est nettement significatif. C'est un test direct : l'adoption est bien endogène.
 
-### 4. Ce qu'il faut retenir
+### 5. Ce qu'il faut retenir
 
 Trois idées à retenir. Après toute estimation par instrument, décrivez les conformistes : c'est à eux que le résultat s'applique.
 
@@ -624,7 +720,15 @@ En remplaçant l'inconnu par zéro, puis par un, on obtient deux bornes. Sans au
 
 C'est large : la largeur vaut toujours un. Mais c'est certain. Avec l'instrument, l'intervalle se resserre : de moins 0,06 à plus 0,68.
 
-### 2. L'attrition : un cas très fréquent
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Sur cet axe, l'effet possible. Sans aucune hypothèse, on ne sait qu'une chose : il se trouve quelque part dans ce large intervalle.
+
+Chaque hypothèse supplémentaire, si elle est crédible, resserre l'intervalle.
+
+C'est un arbitrage. Plus on suppose, plus la réponse est précise, mais moins elle est sûre. Un chiffre unique n'est que le cas limite : celui où l'on suppose le plus.
+
+### 3. L'attrition : un cas très fréquent
 
 Voici une situation que tout enquêteur connaît. Entre l'enquête de base et l'enquête finale, des ménages disparaissent. Et ceux qui ont reçu le bon répondent davantage.
 
@@ -632,7 +736,7 @@ Pourquoi est-ce grave ? Le bon retient dans l'échantillon des ménages peu perf
 
 Dans notre base, la variable repond vaut 1 si le ménage a répondu, et le rendement n'est observé que dans ce cas.
 
-### 3. Les bornes de Lee
+### 4. Les bornes de Lee
 
 La méthode de Lee part d'un constat : le groupe avec bon compte trop de répondants. Elle en retire l'excédent, de deux façons.
 
@@ -640,7 +744,7 @@ Si l'on retire les meilleurs rendements, on obtient la borne basse. Si l'on reti
 
 L'effet est donc compris entre moins 53 et plus 219 kilos. L'intervalle contient zéro : avec cette attrition, on ne peut même plus affirmer le signe de l'effet.
 
-### 4. Ce qu'il faut retenir
+### 5. Ce qu'il faut retenir
 
 Trois leçons. D'abord, un intervalle large n'est pas un échec. C'est une information honnête sur ce que les données permettent de conclure.
 
@@ -662,7 +766,15 @@ Le modèle de traitement endogène de l'épisode 5 corrige ce biais, mais il sup
 
 On retrouve les deux résultats potentiels de Rubin : le rendement avec adoption, et le rendement sans. Chacun reçoit sa propre équation. Ce sont les deux régimes.
 
-### 2. Trois équations, estimées ensemble
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Chaque ménage arrive à un aiguillage : adopter, ou non. Selon son choix, son rendement suit l'une de deux équations.
+
+L'aiguillage n'est pas neutre. L'aptitude inobservée oriente le choix, et pèse aussi sur le rendement dans chaque régime. Ce sont les deux corrélations du modèle.
+
+Une fois les trois équations estimées ensemble, on peut placer chaque ménage sur l'autre voie : calculer ce qu'un adoptant aurait obtenu sans adopter, et l'inverse.
+
+### 3. Trois équations, estimées ensemble
 
 Une troisième équation décrit le choix du régime. Elle contient au moins une variable qui influence l'adoption sans agir directement sur le rendement : ici, le bon de subvention.
 
@@ -672,7 +784,7 @@ Sur ce schéma, chaque régime a sa pente. Les traits pleins sont observés. Les
 
 Les trois équations sont estimées ensemble, par maximum de vraisemblance. Ce modèle est très utilisé dans les études d'adoption en agriculture.
 
-### 3. La commande
+### 4. La commande
 
 La commande est communautaire. Elle est ancienne : elle n'accepte pas la notation des variables catégorielles. Il faut donc fournir des indicatrices déjà construites.
 
@@ -682,7 +794,7 @@ La sortie présente trois blocs de coefficients : un par régime, puis la sélec
 
 Si une corrélation est significative, la sélection est bien endogène : estimer une régression séparée dans chaque groupe serait biaisé. Si aucune ne l'est, le modèle se ramène à deux régressions ordinaires.
 
-### 4. Quatre espérances, deux effets
+### 5. Quatre espérances, deux effets
 
 Le modèle permet de calculer quatre rendements attendus. Deux sont observés : celui des adoptants dans leur régime, et celui des non-adoptants dans le leur.
 
@@ -694,7 +806,7 @@ Après l'estimation, une commande fournit ces espérances pour chaque ménage. I
 
 Comparer les deux effets est instructif. Si les adoptants gagnent plus que ne gagneraient les autres, ils se sont sélectionnés sur leur avantage.
 
-### 5. Précautions
+### 6. Précautions
 
 Quatre précautions. Le modèle suppose des erreurs normales dans les trois équations. C'est une hypothèse forte, qui ne se teste pas facilement.
 
@@ -718,7 +830,15 @@ Sur ce schéma, la courbe descend : ceux qui adoptent facilement gagnent le plus
 
 Tous les effets usuels sont des moyennes de cette courbe. L'effet sur les traités donne plus de poids à gauche, l'effet sur les non-traités à droite, et l'effet local à un intervalle.
 
-### 2. Ce qu'il faut dans les données
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. On aligne les ménages selon leur résistance à adopter, de zéro à un. À gauche, ceux qui adoptent sans se faire prier. À droite, les plus réticents.
+
+Un instrument plus généreux fait basculer des ménages de plus en plus réticents. Chaque cran supplémentaire révèle l'effet pour ceux qui viennent de basculer.
+
+En relevant cet effet, cran après cran, on trace la courbe des effets marginaux. Sur ce schéma, elle descend : les premiers à adopter sont ceux qui y gagnent le plus.
+
+### 3. Ce qu'il faut dans les données
 
 Pour tracer la courbe, il faut un instrument qui fasse varier la probabilité d'adopter sur une large plage. Un instrument continu est l'idéal : par exemple, la distance au conseiller agricole.
 
@@ -726,7 +846,7 @@ Avec un instrument binaire seul, comme notre bon, on n'identifie qu'un point : l
 
 La commande reprend la syntaxe de l'estimation par instrument. Sans option, elle suppose des erreurs normales. Une option demande une courbe polynomiale, plus souple.
 
-### 3. Une correction, et la lecture de la sortie
+### 4. Une correction, et la lecture de la sortie
 
 Attention à une erreur fréquente. L'option splines ne reçoit pas un degré : elle reçoit des points de rupture, compris entre zéro et un, et elle exige un polynôme de degré deux au moins.
 
@@ -734,7 +854,7 @@ La sortie donne les coefficients, puis les effets usuels : effet moyen, effet su
 
 Deux graphiques accompagnent l'estimation : la courbe elle-même, avec son intervalle de confiance, et la répartition des probabilités d'adopter chez les traités et les non-traités.
 
-### 4. Précautions
+### 5. Précautions
 
 Trois précautions. La courbe n'est identifiée que sur la plage où l'on observe à la fois des adoptants et des non-adoptants. Au-delà, c'est une extrapolation.
 
@@ -756,7 +876,15 @@ Aucun autre État ne ressemble assez à la Californie. L'idée est alors de fabr
 
 Si ce témoin synthétique suit bien la Californie pendant vingt ans avant la loi, on peut croire qu'il indique ce qu'elle serait devenue sans la loi.
 
-### 2. La base et la commande
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. En trait épais, l'unité traitée. En gris, les unités témoins disponibles : aucune ne lui ressemble vraiment.
+
+On cherche des poids, positifs et de somme un, tels que la moyenne pondérée des témoins colle à l'unité traitée avant le traitement. C'est le témoin synthétique, en pointillé.
+
+Après le traitement, le témoin synthétique prolonge la trajectoire sans le programme. L'écart entre les deux courbes est l'effet.
+
+### 3. La base et la commande
 
 La base est un panel d'États américains, de 1970 à 2000. Une ligne par État et par année : les ventes de cigarettes par habitant, et quelques déterminants, comme le prix.
 
@@ -764,7 +892,7 @@ La commande demande le résultat, puis les variables à reproduire avant le trai
 
 Deux options sont essentielles : l'unité traitée, ici la Californie, qui porte le numéro 3, et l'année du traitement, 1989.
 
-### 3. Les poids et l'effet
+### 4. Les poids et l'effet
 
 La commande renvoie les poids. Sur 38 États disponibles, cinq seulement sont utilisés.
 
@@ -774,7 +902,7 @@ L'Utah pèse 34 %, le Nevada 24 %, le Montana 22 %, le Colorado 14 % et le Conne
 
 Après 1989, les deux courbes se séparent. En 2000, la Californie consomme 24 paquets de moins par habitant que son témoin.
 
-### 4. Est-ce significatif ? Les placebos
+### 5. Est-ce significatif ? Les placebos
 
 Avec une seule unité traitée, pas d'erreur type classique. On procède autrement : on applique la même méthode à chaque État témoin, comme si c'était lui qui avait adopté la loi.
 
@@ -782,7 +910,7 @@ Si l'écart de la Californie est plus grand que presque tous ces écarts fictifs
 
 Le graphique donne, année après année, la proportion d'États fictifs qui font aussi bien que la Californie. Elle reste entre 0 et 3 %.
 
-### 5. Plusieurs unités traitées
+### 6. Plusieurs unités traitées
 
 Et si plusieurs unités sont traitées ? La même commande accepte une autre syntaxe. On crée une variable qui vaut un pour chaque unité traitée, à partir de sa date de traitement.
 
@@ -790,7 +918,7 @@ Chaque unité traitée reçoit son propre témoin synthétique. Les effets sont 
 
 Précision importante : dans cette illustration, seule la Californie a réellement adopté une loi. Les deux autres traitements sont fictifs. L'exemple montre la mécanique, pas un effet réel.
 
-### 6. Variante et précautions
+### 7. Variante et précautions
 
 Une variante récente combine le contrôle synthétique et la différence de différences. Elle pondère à la fois les États et les années.
 
@@ -812,7 +940,15 @@ Le piège est le même qu'avant. Les ménages qui mettent beaucoup d'engrais son
 
 Dans nos données simulées, nous connaissons la réponse : chaque kilo d'engrais ajoute 2,5 kilos de maïs.
 
-### 2. Construire les poids
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. En abscisse, la dose d'engrais. En ordonnée, le rendement. Chaque point est un ménage.
+
+Mais les ménages qui dosent fort sont aussi les mieux dotés. La pente du nuage brut est trop raide : elle mêle l'effet de l'engrais et leur avantage de départ.
+
+Après pondération, on obtient la fonction dose-réponse : le rendement moyen que l'on aurait à chaque dose, si tous les ménages la recevaient. Sa pente est l'effet d'un kilo de plus.
+
+### 3. Construire les poids
 
 La solution généralise le score de propension. On modélise la dose en fonction des caractéristiques du ménage. Ici, on travaille sur le logarithme de la dose.
 
@@ -822,7 +958,7 @@ Ces poids sont dits stabilisés. Ils donnent plus d'importance aux ménages dont
 
 Examinez toujours leur distribution. Ici, leur moyenne vaut 1 et leur maximum 9 : aucun ménage ne domine l'estimation.
 
-### 3. Estimer et lire la courbe
+### 4. Estimer et lire la courbe
 
 On estime ensuite une relation souple entre le rendement et la dose, avec ces poids. Puis on demande le rendement prédit à quatre doses.
 
@@ -830,7 +966,7 @@ La première ligne correspond à 15 kilos d'engrais : le rendement prédit est d
 
 La dernière correspond à 60 kilos : 1 804 kilos par hectare. Le gain est de 114 kilos pour 45 kilos d'engrais en plus, soit environ 2,5 kilos de maïs par kilo d'engrais.
 
-### 4. La courbe, et les précautions
+### 5. La courbe, et les précautions
 
 Une dernière commande trace la courbe, avec ses intervalles de confiance.
 
@@ -854,7 +990,15 @@ Si la subvention agit sur le résultat, la courbe du résultat doit présenter, 
 
 L'effet est le rapport des deux changements de pente.
 
-### 2. La commande
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. D'abord la règle : la subvention augmente avec la superficie, puis elle plafonne. Au seuil, pas de saut, mais un coude.
+
+Ensuite le résultat. Si la subvention agit, sa courbe doit se casser au même endroit.
+
+On mesure l'angle de chaque coude. L'effet est un rapport : le changement de pente du résultat, divisé par le changement de pente de la subvention.
+
+### 3. La commande
 
 La commande est celle de la régression sur discontinuité. Une seule option change : on demande la dérivée première au lieu du niveau, avec un polynôme local de degré deux.
 
@@ -862,7 +1006,7 @@ Si la règle est appliquée à la lettre, le résultat est le changement de pent
 
 Si la subvention réellement reçue s'écarte de la règle, on l'indique avec l'option fuzzy. La commande calcule alors directement le rapport.
 
-### 3. Lire la sortie
+### 4. Lire la sortie
 
 La sortie a exactement la forme de celle de l'épisode 4, que voici pour rappel. Une ligne conventionnelle pour l'estimation, une ligne robuste pour l'inférence.
 
@@ -870,7 +1014,7 @@ La seule différence tient à l'interprétation : le coefficient n'est plus un s
 
 Les contrôles restent les mêmes : pas d'amas d'observations au seuil, et pas de cassure pour les caractéristiques fixées d'avance.
 
-### 4. Précautions
+### 5. Précautions
 
 Une précaution domine toutes les autres. Estimer une pente demande beaucoup plus de données qu'estimer un niveau. Avec le même échantillon, l'intervalle de confiance sera bien plus large.
 
@@ -892,7 +1036,15 @@ Le modèle des changements dans les changements, proposé par Athey et Imbens en
 
 Son hypothèse : sans traitement, le résultat dépend d'un facteur inobservé, de façon croissante, et la répartition de ce facteur dans chaque groupe reste stable dans le temps.
 
-### 2. Reconstruire le contrefactuel
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Voici la distribution du résultat chez les témoins, avant puis après. Entre les deux dates, elle s'est déplacée, et pas de la même façon à chaque rang.
+
+On retient ce déplacement rang par rang. Sur ce schéma, le ménage du bas de la distribution avance un peu, celui du haut avance davantage.
+
+On applique ensuite le même déplacement aux traités, selon leur rang. On obtient leur distribution sans programme, en pointillé. L'écart avec leur distribution observée donne l'effet, à chaque niveau de la distribution.
+
+### 3. Reconstruire le contrefactuel
 
 Voici la mécanique. On prend un ménage traité, avant le programme. On cherche son rang parmi les témoins de la même période.
 
@@ -902,7 +1054,7 @@ En répétant l'opération, on obtient toute la distribution contrefactuelle des
 
 L'effet se lit alors à chaque niveau : sur la moyenne, sur la médiane, sur le premier ou le dernier décile.
 
-### 3. La commande
+### 4. La commande
 
 Les données sont simples : le résultat, une indicatrice de groupe traité, une indicatrice de période. Deux groupes, deux périodes.
 
@@ -912,7 +1064,7 @@ Une précision sur la liste des commandes : la différence de différences par q
 
 La sortie donne l'effet moyen, puis l'effet à chaque quantile demandé. Avec l'option did, elle ajoute l'estimation classique, pour comparaison.
 
-### 4. Précautions
+### 5. Précautions
 
 Trois précautions. Les résultats des traités, avant le programme, doivent se situer dans la plage de ceux des témoins. Sinon, le rang n'a pas de correspondant.
 
@@ -934,7 +1086,15 @@ La conséquence est grave. Si les témoins profitent eux aussi du programme, la 
 
 La solution se prépare avant la collecte, par un plan d'expérience à deux niveaux.
 
-### 2. Le plan à deux niveaux
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. Un village, et ses ménages. Certains reçoivent le programme : ils sont en bleu.
+
+Mais les traités parlent à leurs voisins. Le savoir circule, les prix du village changent. Les témoins du même village sont touchés à leur tour.
+
+Il faut donc un témoin pur : un village où personne n'est traité. Comparer les trois situations sépare l'effet direct de l'effet de débordement.
+
+### 3. Le plan à deux niveaux
 
 Premier niveau : on tire au sort, pour chaque village, une intensité de traitement. Zéro, 25 %, ou 75 % des ménages.
 
@@ -944,7 +1104,7 @@ Voici le code qui construit ces données : 300 villages de 20 ménages.
 
 On obtient trois types de ménages : les traités ; les témoins exposés, non traités mais voisins de traités ; et les témoins purs, dans les villages sans aucun traité.
 
-### 3. Mesurer le débordement
+### 4. Mesurer le débordement
 
 La première régression compare ces trois groupes. La référence, c'est le témoin pur.
 
@@ -952,7 +1112,7 @@ Les témoins purs produisent 1 486 kilos par hectare. Les témoins exposés, 96 
 
 Les traités gagnent 269 kilos par rapport aux témoins purs. Mais si on les avait comparés à leurs voisins, on n'aurait trouvé que 173. Plus d'un tiers de l'effet aurait disparu.
 
-### 4. L'effet dépend de la saturation
+### 5. L'effet dépend de la saturation
 
 La seconde régression distingue les deux intensités.
 
@@ -960,7 +1120,7 @@ Les deux premières lignes donnent le débordement sur les non-traités : 64 kil
 
 Les deux suivantes donnent l'écart entre traités et non-traités d'un même village : 181, puis seulement 86. Plus le village est saturé, plus les voisins rattrapent les traités.
 
-### 5. Vue d'ensemble et précautions
+### 6. Vue d'ensemble et précautions
 
 Ce graphique résume tout, par rapport aux témoins purs. En rouge, les non-traités. En bleu, les traités. Les losanges noirs sont les valeurs vraies.
 
@@ -982,7 +1142,15 @@ Il peut aussi agir par d'autres voies. C'est le chemin direct.
 
 L'analyse de médiation décompose l'effet total en ces deux parts.
 
-### 2. La commande, et un résultat troublant
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. À gauche, le bon de subvention. À droite, le rendement.
+
+Premier chemin : le bon fait adopter les semences améliorées, et les semences augmentent le rendement. C'est l'effet indirect, qui passe par le médiateur.
+
+Second chemin : tout ce que le bon change sans passer par les semences. C'est l'effet direct. La somme des deux donne l'effet total. Attention : le médiateur, lui, n'est pas tiré au sort.
+
+### 3. La commande, et un résultat troublant
 
 La commande prend trois parenthèses : le modèle du résultat, le modèle du médiateur, puis le traitement.
 
@@ -992,7 +1160,7 @@ Mais regardez la décomposition. L'effet indirect vaut 189, et l'effet direct, m
 
 Que s'est-il passé ? Le bon est tiré au sort, mais pas l'adoption. Ce sont les ménages les plus habiles qui adoptent. Le médiateur est choisi, et la décomposition est biaisée.
 
-### 3. L'hypothèse qui fait tout
+### 4. L'hypothèse qui fait tout
 
 C'est la leçon centrale de cet épisode. La médiation exige deux hypothèses. La première porte sur le traitement : il doit être comme tiré au sort.
 
@@ -1002,7 +1170,7 @@ Une expérience garantit la première, jamais la seconde. Il faut donc mesurer t
 
 Voyons maintenant un cas où cette hypothèse est vérifiée.
 
-### 4. Deux médiateurs en parallèle
+### 5. Deux médiateurs en parallèle
 
 Une formation agricole peut agir par deux canaux : de meilleures pratiques culturales, et un usage accru d'engrais. On ajoute simplement une parenthèse par médiateur.
 
@@ -1010,7 +1178,7 @@ L'effet direct vaut 95 kilos. Le premier effet indirect, celui de l'engrais, 30 
 
 L'effet total, 197, est bien la somme des trois. Et chaque part est proche de sa valeur vraie : 100, 32 et 75.
 
-### 5. Vue d'ensemble
+### 6. Vue d'ensemble
 
 Ce graphique oppose les deux cas. À gauche, le médiateur choisi : l'estimation, en bleu, s'écarte de la valeur vraie, en vert. À droite, l'hypothèse est vérifiée : les deux coïncident.
 
@@ -1032,7 +1200,15 @@ L'apprentissage automatique sait sélectionner et prédire. Mais employé naïve
 
 La première : prédire séparément le résultat et le traitement, puis régresser un résidu sur l'autre. La seconde : estimer les prédictions sur une partie de l'échantillon, et l'effet sur l'autre.
 
-### 2. Les commandes natives, exécutées
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. On coupe l'échantillon en blocs. Les algorithmes apprennent sur certains blocs, et prédisent sur le bloc restant. Puis on tourne.
+
+Deux prédictions sont faites : celle du résultat, et celle du traitement. On ne garde que ce que les contrôles n'expliquent pas : les deux résidus.
+
+On régresse enfin un résidu sur l'autre. La pente de cette droite est l'effet du traitement, nettoyé de l'influence des contrôles.
+
+### 3. Les commandes natives, exécutées
 
 On propose seize contrôles : quatre caractéristiques, leurs carrés, leurs interactions, et le sexe. La première commande laisse le lasso choisir.
 
@@ -1040,7 +1216,7 @@ Sur seize contrôles, six sont retenus. L'effet du crédit vaut 217, tout près 
 
 La seconde commande ajoute le découpage croisé, en cinq parts. L'effet vaut 214.
 
-### 3. Avec un instrument, et avec d'autres algorithmes
+### 4. Avec un instrument, et avec d'autres algorithmes
 
 La même logique s'applique à l'estimation par instrument. L'effet de l'adoption vaut alors 436, proche des 441 obtenus avec les contrôles choisis à la main.
 
@@ -1048,7 +1224,7 @@ Pour utiliser d'autres algorithmes, comme les forêts aléatoires, un module com
 
 Ce module s'appuie sur Python. Il faut donc que Stata soit relié à une installation de Python disposant de la bibliothèque scikit-learn.
 
-### 4. Ce que la méthode ne fait pas
+### 5. Ce que la méthode ne fait pas
 
 Une mise en garde essentielle. Ces méthodes choisissent mieux parmi les variables observées. Elles ne font rien contre une variable non observée.
 
@@ -1070,7 +1246,15 @@ On cherche donc l'effet moyen conditionnel : l'effet du crédit pour les ménage
 
 Stata 19 l'estime avec des outils d'apprentissage automatique : le lasso pour les modèles de base, et une forêt aléatoire pour les effets individuels.
 
-### 2. Estimer des effets par groupe
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. L'effet moyen est une seule ligne horizontale : le même gain supposé pour tous.
+
+L'effet conditionnel, lui, varie avec le profil. Sur ce schéma, il monte : certains ménages gagnent beaucoup, d'autres presque rien.
+
+Ajoutons le coût du crédit par ménage. La règle de ciblage s'en déduit : servir d'abord les profils dont le gain dépasse le coût.
+
+### 3. Estimer des effets par groupe
 
 On forme d'abord trois groupes d'éducation. Puis on demande l'effet du crédit dans chacun.
 
@@ -1078,7 +1262,7 @@ Dans les deux premiers groupes, les moins éduqués, l'effet est de 188 et 180 k
 
 Dans le troisième, les plus éduqués, il atteint 273. L'effet moyen d'ensemble, 215, masquait donc un écart d'environ 90 kilos.
 
-### 3. Cette différence est-elle réelle ?
+### 4. Cette différence est-elle réelle ?
 
 Prudence. En découpant un échantillon, on trouve toujours des différences. Il faut les tester.
 
@@ -1086,7 +1270,7 @@ Le test d'égalité des trois effets donne une probabilité de 0,083. L'indicati
 
 Sur le graphique, les intervalles de confiance se chevauchent largement. C'est le même message.
 
-### 4. Des effets individuels à la règle de ciblage
+### 5. Des effets individuels à la règle de ciblage
 
 On peut aussi projeter les effets individuels sur les caractéristiques. Chaque année d'éducation ajoute environ 20 kilos à l'effet du crédit.
 
@@ -1094,7 +1278,7 @@ Dernière étape, la plus utile pour un décideur : évaluer une règle d'attrib
 
 Avec cette règle, le rendement moyen attendu dans la population serait de 1 744 kilos, contre 1 647 si personne ne recevait de crédit.
 
-### 5. Ce qu'il faut retenir
+### 6. Ce qu'il faut retenir
 
 Trois précautions. L'analyse de l'hétérogénéité est exploratoire. Annoncez vos groupes avant de regarder les résultats.
 
@@ -1116,7 +1300,15 @@ Pour rester honnête, chaque arbre utilise une moitié des données pour se cons
 
 Une correction s'impose ici. Le module communautaire de forêt aléatoire prédit un résultat : ce n'est pas une forêt causale. Depuis Stata 19, la commande native cate en fournit une.
 
-### 2. La commande, exécutée
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Un arbre pose des questions successives. Éducation élevée, ou non ? Grande exploitation, ou petite ? Chaque réponse sépare l'échantillon.
+
+Au bout de chaque branche, une feuille : un groupe de ménages semblables, avec son propre effet estimé.
+
+Un seul arbre est instable. La forêt en construit des centaines, sur des sous-échantillons différents, et fait la moyenne. Chaque ménage reçoit ainsi son effet individuel estimé.
+
+### 3. La commande, exécutée
 
 La commande estime un effet pour chaque ménage. On lui demande ici de former quatre groupes, selon l'effet prédit.
 
@@ -1124,7 +1316,7 @@ Premier graphique : la répartition des effets individuels prédits. Second grap
 
 La courbe monte légèrement avec l'éducation, mais la bande de confiance est très large. Prudence.
 
-### 3. La forêt a-t-elle trouvé quelque chose ?
+### 4. La forêt a-t-elle trouvé quelque chose ?
 
 Voici les effets moyens des quatre groupes. Si la forêt avait repéré une vraie hétérogénéité, ces effets seraient nettement ordonnés.
 
@@ -1132,7 +1324,7 @@ Ce n'est pas le cas : 266, 200, 182, puis 217. Aucun ordre net. Et le test d'ég
 
 La conclusion honnête : sur ces données, les effets individuels prédits sont surtout du bruit. L'effet moyen, 216, reste le résultat solide.
 
-### 4. Décrire les groupes, et rester prudent
+### 5. Décrire les groupes, et rester prudent
 
 Une dernière commande compare les caractéristiques des groupes extrêmes. Ici, ils diffèrent d'une année d'éducation en moyenne.
 
@@ -1154,7 +1346,15 @@ Un facteur omis ne biaise l'estimation que s'il est lié à la fois au traitemen
 
 Si le facteur nécessaire est invraisemblablement puissant, le résultat est solide. Sinon, il faut rester prudent.
 
-### 2. La valeur de robustesse
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. Notre estimation suppose qu'aucun facteur caché ne relie le traitement au résultat.
+
+Imaginons-en un. Plus ses deux liens sont forts, avec le traitement et avec le résultat, plus il ronge l'effet estimé.
+
+On cherche le point de rupture : la force qu'il lui faudrait pour ramener l'effet à zéro. On la compare ensuite à celle d'une variable connue, comme l'éducation.
+
+### 3. La valeur de robustesse
 
 La commande demande le modèle, la variable de traitement, et une variable de référence pour la comparaison. Nous prenons l'éducation.
 
@@ -1164,7 +1364,7 @@ Lecture : un facteur omis devrait expliquer 16,5 % de la variance résiduelle du
 
 La dernière colonne indique ce qu'il faudrait pour rendre l'effet non significatif : 13,9 %.
 
-### 3. Comparer à une variable connue
+### 4. Comparer à une variable connue
 
 16,5 %, est-ce beaucoup ? Pour en juger, on compare à l'éducation, qui est un déterminant majeur du rendement.
 
@@ -1172,7 +1372,7 @@ L'éducation n'explique que 4,5 % de la variance du rendement, et 0,8 % de celle
 
 Un facteur omis aussi puissant que l'éducation laisserait l'effet à 194. Trois fois plus puissant, à 147. On reste loin de la courbe rouge, qui marque un effet nul.
 
-### 4. Deux vérifications complémentaires
+### 5. Deux vérifications complémentaires
 
 Autre mesure, celle d'Oster. Elle compare le coefficient sans variables de contrôle, 267, au coefficient avec contrôles, 217.
 
@@ -1182,7 +1382,7 @@ Dernière vérification : un test de falsification. On estime l'effet du crédit
 
 On trouve 0,25 année, non significatif. Si l'on avait trouvé un effet, cela aurait signalé un problème de comparabilité.
 
-### 5. Ce qu'il faut retenir
+### 6. Ce qu'il faut retenir
 
 Retenons trois choses. Une analyse de sensibilité ne prouve pas l'absence de biais. Elle dit ce qu'il faudrait pour renverser la conclusion.
 
@@ -1204,7 +1404,15 @@ Cette régression est une moyenne de nombreuses comparaisons deux à deux. Certa
 
 Une commande décompose l'estimation, comparaison par comparaison.
 
-### 2. La décomposition de Goodman-Bacon
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Trois groupes : une cohorte entrée tôt, une cohorte entrée tard, et des unités jamais traitées.
+
+Deux comparaisons sont saines. Chaque cohorte contre les jamais traités. Et la cohorte précoce contre la cohorte tardive, tant que celle-ci n'est pas encore traitée.
+
+La troisième est le piège. Après l'entrée de la cohorte tardive, c'est la cohorte précoce qui sert de témoin, alors que son effet continue de grandir. Cette croissance est retranchée à tort, et l'estimation est tirée vers le bas.
+
+### 3. La décomposition de Goodman-Bacon
 
 Le tableau donne, pour chaque type de comparaison, son estimation et son poids.
 
@@ -1214,7 +1422,7 @@ Regardez la dernière ligne : les unités traitées tard, comparées aux unités
 
 Sur le graphique, ce sont les triangles gris, en bas à gauche. Si ces comparaisons pèsent lourd, changez d'estimateur.
 
-### 3. Peu de grappes : attention à l'inférence
+### 4. Peu de grappes : attention à l'inférence
 
 Deuxième difficulté, très fréquente : le programme touche peu de zones. Dans cet exemple du manuel, six comtés seulement, dont deux traités.
 
@@ -1224,7 +1432,7 @@ L'effet vaut moins 0,94, avec une probabilité de 0,02.
 
 Les deux autres agrègent les données par comté et par période. Les trois méthodes s'accordent sur l'effet, mais pas sur la précision. Présentez-en au moins deux.
 
-### 4. Quand le résultat est binaire
+### 5. Quand le résultat est binaire
 
 Troisième situation : le résultat est une variable oui ou non, par exemple adopter une technologie. Le modèle linéaire suppose des tendances parallèles sur les probabilités.
 
@@ -1232,7 +1440,7 @@ Mais une probabilité est bornée entre zéro et un. Si un groupe part de plus h
 
 La version logistique suppose des tendances parallèles sur l'indice, et non sur la probabilité. Elle retrouve l'effet vrai, autour de plus 0,05.
 
-### 5. Quand le traitement s'allume et s'éteint
+### 6. Quand le traitement s'allume et s'éteint
 
 Dernière situation : le traitement n'est pas définitif. Une subvention peut être accordée, puis retirée. Et son effet peut persister une année de plus.
 
@@ -1256,7 +1464,15 @@ La référence est toujours la dernière année avant l'entrée de la cohorte. E
 
 Aucune unité déjà traitée ne sert de témoin. Ensuite seulement, on agrège ces briques, selon la question posée.
 
-### 2. La base et la commande
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. Un tableau : une ligne par cohorte, une colonne par année. Les cases bleues sont les années traitées.
+
+Prenons une cohorte, et une date. On compare son évolution, depuis sa dernière année sans traitement, à celle des unités encore non traitées à cette date. C'est une brique.
+
+On répète pour chaque cohorte et chaque date. Puis on assemble les briques : par durée d'exposition, par cohorte, ou en un seul effet moyen.
+
+### 3. La base et la commande
 
 Nous utilisons un jeu de données d'exemple, fictif, fourni avec Stata : 141 races de chiens suivies dix ans, et l'effet de la sortie d'un film sur les enregistrements de chiots.
 
@@ -1264,7 +1480,7 @@ La commande communautaire demande une variable qui donne, pour chaque unité, so
 
 Stata propose aussi une commande native, depuis la version 18, qui n'a pas besoin de cette variable : elle la déduit de l'indicatrice de traitement.
 
-### 3. Lire les briques, puis l'étude d'événement
+### 4. Lire les briques, puis l'étude d'événement
 
 Voici un extrait de la sortie, pour la cohorte entrée en 2034. Chaque ligne compare deux années.
 
@@ -1274,7 +1490,7 @@ Une commande regroupe ensuite toutes les cohortes selon le temps écoulé depuis
 
 Avant l'entrée, la moyenne des écarts est proche de zéro : moins 29, non significatif. Après, l'effet moyen est de 2 309, et il passe de 1 434 la première année à 3 111 la septième.
 
-### 4. Commande native, et précautions
+### 5. Commande native, et précautions
 
 La commande native donne exactement les mêmes estimations : 1 434 la première année, 3 111 la septième. Les deux outils se valident mutuellement.
 
@@ -1296,7 +1512,15 @@ Cette simulation l'illustre. Trois cohortes aux effets très différents. Les ca
 
 Un lecteur conclurait, à tort, que les tendances n'étaient pas parallèles. Les ronds bleus, eux, suivent la courbe vraie.
 
-### 2. La correction en trois étapes
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons la correction sur un dessin. On réaligne les cohortes sur leur date d'entrée : zéro, c'est l'année du traitement.
+
+Chaque cohorte a sa propre courbe d'effets. Sur ce schéma, la première réagit fortement, la deuxième modérément, la troisième à peine.
+
+L'estimateur de Sun et Abraham estime ces courbes séparément, puis en fait la moyenne, pondérée par la taille des cohortes. Aucune période ne déborde plus sur une autre.
+
+### 3. La correction en trois étapes
 
 La correction tient en trois étapes. D'abord, estimer un effet pour chaque cohorte et chaque période relative, en interagissant les deux.
 
@@ -1306,7 +1530,7 @@ Enfin, faire la moyenne des effets, pondérée par ces parts. Les poids sont alo
 
 Les témoins sont les unités jamais traitées ou, à défaut, la dernière cohorte traitée, à condition d'écarter les années où elle l'est.
 
-### 3. Préparer les variables et lancer la commande
+### 4. Préparer les variables et lancer la commande
 
 Il faut construire soi-même les indicatrices de période relative. On omet la période qui précède l'entrée : c'est la référence. Et l'on regroupe les périodes lointaines dans une seule indicatrice.
 
@@ -1314,7 +1538,7 @@ Il faut aussi une variable de cohorte, manquante pour les jamais traités, et un
 
 La commande ressemble alors à une régression à effets fixes : le résultat, les indicatrices, les effets fixes à absorber, et les deux variables de cohorte.
 
-### 4. Lecture et précautions
+### 5. Lecture et précautions
 
 La sortie se lit comme une étude d'événement. Les coefficients d'avant l'entrée testent les tendances. Ceux d'après donnent l'effet, période par période.
 
@@ -1338,7 +1562,15 @@ Les travaux de de Chaisemartin et D'Haultfœuille traitent ce cas. L'idée : com
 
 On mesure alors l'effet d'avoir quitté son traitement de départ depuis une, deux, trois périodes. Les effets retardés sont pris en compte.
 
-### 2. Les données et les deux commandes
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Chaque ligne est une unité, chaque colonne une période. Une case pleine : la subvention est active. Elle s'allume, et parfois s'éteint.
+
+À une date donnée, on repère les unités dont le traitement change.
+
+On les compare aux unités qui avaient le même traitement au départ, et qui le conservent. Puis on suit l'écart, une, deux, trois périodes plus tard.
+
+### 3. Les données et les deux commandes
 
 Nos données : 600 unités suivies huit périodes. La subvention commence à des dates variées et, pour la moitié des unités, s'arrête après deux périodes. Son effet dure une période de plus.
 
@@ -1346,7 +1578,7 @@ La commande communautaire attend quatre variables, dans cet ordre : le résultat
 
 StataNow propose désormais une commande native pour le même estimateur. C'est elle que nous avons exécutée.
 
-### 3. Lire la sortie
+### 4. Lire la sortie
 
 Voici les effets par durée d'exposition. Ils sont normalisés : rapportés à une unité de traitement.
 
@@ -1356,7 +1588,7 @@ L'effet total par unité de traitement, effets retardés compris, vaut 43,8. La 
 
 La régression classique à effets fixes donnait 36,6. Elle ignore l'effet retardé, et sous-estime donc l'effet total.
 
-### 4. Vérifications et précautions
+### 5. Vérifications et précautions
 
 Le graphique résume les effets par durée. La commande teste aussi les tendances avant le changement : ici, la probabilité vaut 0,17, on ne rejette pas le parallélisme.
 
@@ -1378,7 +1610,15 @@ Deuxième étape. Avec ce modèle, on prédit, pour chaque observation traitée,
 
 Troisième étape. L'effet de chaque observation est la différence entre le résultat observé et le résultat imputé. Il ne reste qu'à faire les moyennes voulues.
 
-### 2. La commande
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons ces trois étapes en image. Le tableau du panel : les unités en lignes, les années en colonnes. En gris, les observations non traitées. En bleu, les observations traitées.
+
+On apprend le modèle sur les seules cases grises : un niveau propre à chaque unité, un niveau propre à chaque année.
+
+Puis on remplit chaque case bleue avec le résultat qu'elle aurait eu sans traitement. L'effet est la différence entre l'observé et l'imputé, case par case.
+
+### 3. La commande
 
 Il faut une variable qui donne l'année d'entrée de chaque unité, et qui reste manquante pour les unités jamais traitées.
 
@@ -1386,7 +1626,7 @@ La commande attend, dans l'ordre : le résultat, l'unité, la période, et cette
 
 Un module complémentaire trace l'étude d'événement à partir des résultats.
 
-### 3. Lire les résultats
+### 4. Lire les résultats
 
 La sortie liste un coefficient par horizon : l'effet l'année de l'entrée, un an après, et ainsi de suite. Puis les coefficients d'avant l'entrée.
 
@@ -1394,7 +1634,7 @@ Dans cette simulation, les triangles verts sont l'estimation par imputation. Ils
 
 Un point technique utile : les coefficients d'avant l'entrée sont estimés à part, sur les seules observations non traitées. Le test des tendances n'est donc pas pollué par les effets du traitement.
 
-### 4. Précautions
+### 5. Précautions
 
 Trois précautions. Pour imputer, il faut des observations non traitées à la même période. Quand toutes les unités sont traitées, l'effet n'est plus identifié.
 
@@ -1416,7 +1656,15 @@ La différence de différences synthétique combine les deux. Elle pondère les 
 
 Et elle pondère aussi les années, pour donner plus d'importance à celles qui ressemblent à la période traitée.
 
-### 2. La commande, exécutée
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Le tableau du panel : les témoins en haut, l'unité traitée en bas ; les années d'avant à gauche, les années d'après à droite.
+
+Premiers poids, sur les lignes. On privilégie les témoins dont la tendance ressemble à celle de l'unité traitée.
+
+Seconds poids, sur les colonnes. On privilégie les années d'avant qui ressemblent à la période traitée. On calcule alors une différence de différences pondérée.
+
+### 3. La commande, exécutée
 
 On reprend la loi antitabac de Californie. Il faut un panel complet, sans valeur manquante, et une indicatrice qui vaut un pour l'unité traitée, à partir de la date du traitement.
 
@@ -1424,7 +1672,7 @@ La commande attend le résultat, l'unité, la période et le traitement. Avec un
 
 Le graphique montre les deux trajectoires. En bas, la zone grise indique les années qui reçoivent du poids : ce sont les dernières avant la loi.
 
-### 3. Lire et comparer
+### 4. Lire et comparer
 
 La même commande estime aussi les deux méthodes d'origine. Les trois résultats, exécutés, sont réunis ici.
 
@@ -1434,7 +1682,7 @@ L'écart entre les trois vient des tendances : avant la loi, les ventes baissaie
 
 Regardez aussi l'incertitude. L'erreur type est de 10, et l'intervalle va de moins 36 à plus 5. Avec une seule unité traitée, la prudence s'impose.
 
-### 4. Précautions
+### 5. Précautions
 
 Trois précautions. Avec une seule unité traitée, seule l'inférence par placebos est possible. Elle suppose que les témoins ont la même variabilité que l'unité traitée.
 
@@ -1456,7 +1704,15 @@ Cette simulation le montre. Le témoin classique, en rouge, décroche avant mêm
 
 La version augmentée, en bleu, reste proche de cette trajectoire. Voyons comment.
 
-### 2. Le principe de la correction
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. L'unité traitée, en trait épais, est au-dessus de tous les témoins. Le témoin synthétique classique, en pointillé rouge, reste sous elle avant même le traitement.
+
+Cet écart d'avant est un biais visible. Un modèle du résultat l'estime, à partir des trajectoires passées.
+
+La version augmentée remonte le témoin de ce biais estimé. Le prix à payer : des poids qui peuvent devenir négatifs, donc une part d'extrapolation.
+
+### 3. Le principe de la correction
 
 L'idée, due à Ben-Michael, Feller et Rothstein : estimer le biais du témoin classique à l'aide d'un modèle de prédiction, puis le retrancher.
 
@@ -1464,7 +1720,7 @@ Le premier terme est le contrôle synthétique habituel. Le second corrige l'éc
 
 Le modèle de prédiction est en général une régression pénalisée. La correction revient à autoriser des poids légèrement négatifs, donc une extrapolation, mais de façon contrôlée.
 
-### 3. Les outils
+### 4. Les outils
 
 La référence est un module du logiciel R. On peut l'appeler depuis Stata, à condition d'avoir installé R et le module de liaison.
 
@@ -1472,7 +1728,7 @@ Sous Stata, un module communautaire reprend la commande de l'épisode 14 et lui 
 
 Ce module a besoin de trois autres : la commande de contrôle synthétique, et deux utilitaires. L'installation avec l'option all les signale.
 
-### 4. Lecture et précautions
+### 5. Lecture et précautions
 
 Le résultat se lit en comparant deux courbes d'écart : la classique, et la corrigée. Si elles se superposent, le contrôle synthétique simple suffisait.
 
@@ -1494,7 +1750,15 @@ Estimer l'effet du programme revient alors à remplir ces cases. C'est un probl�
 
 Cette idée, proposée par Athey et ses coauteurs, vient des systèmes de recommandation : prédire la note qu'un spectateur donnerait à un film qu'il n'a pas vu.
 
-### 2. L'hypothèse : peu de facteurs cachés
+### 2. L'idée en image (scène dessinée et animée)
+
+Reprenons l'idée en image. Le tableau des résultats sans traitement. Les cases marquées d'un point sont connues. Les points d'interrogation sont les observations traitées : leur résultat sans traitement est inconnu.
+
+On suppose que le tableau obéit à quelques facteurs seulement : des tendances communes, que chaque unité suit avec sa propre intensité.
+
+Ces facteurs, appris sur les cases connues, permettent de remplir les cases manquantes. L'effet est la différence entre le résultat observé et la valeur ainsi complétée.
+
+### 3. L'hypothèse : peu de facteurs cachés
 
 Pour remplir le tableau, on suppose qu'il a une structure simple : quelques facteurs communs dans le temps, auxquels chaque unité réagit plus ou moins.
 
@@ -1502,7 +1766,7 @@ Les effets fixes habituels en sont un cas particulier. Le contrôle synthétique
 
 Le nombre de facteurs n'est pas fixé à l'avance. Une pénalité limite la complexité du tableau, et son intensité est choisie par validation croisée.
 
-### 3. La commande
+### 4. La commande
 
 Le module s'installe depuis le dépôt de ses auteurs, et non depuis l'archive habituelle. Il s'appuie sur un autre module, qu'il faut installer d'abord.
 
@@ -1510,7 +1774,7 @@ On indique le résultat, le traitement, l'unité, la période, et la méthode. E
 
 La sortie donne l'effet moyen sur les traités, et un graphique des effets selon le temps écoulé depuis le traitement, avec le nombre d'unités traitées à chaque période.
 
-### 4. Tests et précautions
+### 5. Tests et précautions
 
 La commande propose deux tests. Un test placebo : on fait comme si le traitement commençait quelques périodes plus tôt, et on vérifie qu'aucun effet n'apparaît.
 
@@ -1532,7 +1796,15 @@ Et ne publier que les études qui passent le test introduit lui-même un biais.
 
 Rambachan et Roth proposent de changer de question. Non plus : les tendances sont-elles parallèles ? Mais : de combien peuvent-elles s'écarter avant que ma conclusion ne tombe ?
 
-### 2. Deux façons de borner l'écart
+### 2. L'idée en image (scène dessinée et animée)
+
+Voyons-le sur un dessin. Une étude d'événement : avant le traitement, des coefficients proches de zéro ; après, un effet positif.
+
+Mais une légère dérive a pu exister avant, sans être détectée. Si elle se prolonge après, une partie de l'effet apparent lui revient.
+
+On autorise donc un écart, borné par un paramètre. Plus ce paramètre est grand, plus l'intervalle robuste s'élargit. La valeur de rupture est celle à partir de laquelle il contient zéro.
+
+### 3. Deux façons de borner l'écart
 
 Il faut dire ce qu'est un écart plausible. Première façon, la plus intuitive : l'écart après le traitement ne dépasse pas un certain multiple du plus grand écart observé avant.
 
@@ -1542,7 +1814,7 @@ Seconde façon : on suppose que la différence de tendance évolue régulièreme
 
 Pour chaque valeur de la borne, la méthode calcule un intervalle de confiance qui reste valide malgré l'écart.
 
-### 3. La commande
+### 4. La commande
 
 La commande s'emploie après une étude d'événement. Reprenons celle de l'épisode 25. On enregistre d'abord ses résultats.
 
@@ -1550,7 +1822,7 @@ Point délicat : on désigne les coefficients par leur position, et non par leur
 
 On indique ces positions, puis les valeurs du multiple à examiner.
 
-### 4. Lecture, précautions, et fin de la série
+### 5. Lecture, précautions, et fin de la série
 
 La sortie donne, pour chaque valeur du multiple, les bornes de l'intervalle robuste. On cherche la valeur de rupture : le plus grand multiple pour lequel l'intervalle exclut encore zéro.
 

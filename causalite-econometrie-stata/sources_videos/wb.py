@@ -280,35 +280,56 @@ def render_scene(sc, ep_title, out_mp4, out_wav, preview=None):
             buf = np.zeros(n * SPF, dtype='float32'); buf[:len(a)] = a; a_beat.append(buf)
             sched.append((f0, f0 + n, band(s_))); f0 += n
         N = f0 + 9
-        # plan de revelation
+        # plan de revelation : ('w' volet | 's' trait | 'c' pastilles | 'p' pause, duree, ...)
         plan = []
         for e in els:
-            before = np.asarray(work).copy()
             if isinstance(e, Hl): e.draw(work, tags)
             else:
                 e.draw(work)
                 if getattr(e, 'tag', None): tags[e.tag] = e
+            if hasattr(e, 'ops'): plan.extend(e.ops); continue
             after = np.asarray(work)
             for (x0, y0, x1, y1, dur) in e.strips():
                 x0, y0, x1, y1 = max(0, int(x0)), max(0, int(y0)), min(W, int(x1)), min(BAND_Y, int(y1))
-                plan.append((x0, y0, x1, y1, dur, after[y0:y1, x0:x1].copy(), e.pen))
-        tot = sum(p[4] for p in plan); start = 5
+                plan.append(('w', dur, x0, y0, x1, y1, after[y0:y1, x0:x1].copy(), e.pen))
+        tot = sum(p[1] for p in plan); start = 5
         budget = max(1.0, (N - start) / FPS * 0.82)
         scale = min(1.0, budget / tot) if tot > 0 else 1.0
-        if tot * scale * FPS + start > N: N = int(tot * scale * FPS) + start + 6
+        MINF = {'w': 2, 's': 2, 'c': 1, 'p': 1}
+        ns = [max(MINF[p[0]], int(round(p[1] * scale * FPS))) for p in plan]
+        if start + sum(ns) + 6 > N: N = start + sum(ns) + 6
         a_beat.append(np.zeros((N - f0) * SPF, dtype='float32')); audio.append(np.concatenate(a_beat))
         def bandat(f):
             for a_, b_, bb in sched:
                 if a_ <= f < b_: return bb
             return sched[-1][2] if sched and f < N - 4 else empty
+        def penpos(x, y): return (int(min(max(x, 14), W - 14)), int(min(max(y, 14), BAND_Y - 14)))
         f = 0
         while f < start: emit(bandat(f)); f += 1
-        for (x0, y0, x1, y1, dur, patch, pen) in plan:
-            n = max(2, int(round(dur * scale * FPS))); xp = x0
-            for i in range(1, n + 1):
-                xe = x0 + int((x1 - x0) * ease(i / n))
-                if xe > xp: cur[y0:y1, xp:xe] = patch[:, xp - x0:xe - x0]; state['dirty'] = True; xp = xe
-                emit(bandat(f), (min(xe, W - 14), (y0 + y1) // 2) if pen and i < n else None); f += 1
+        for p, n in zip(plan, ns):
+            if p[0] == 'w':
+                _, dur, x0, y0, x1, y1, patch, pen = p; xp = x0
+                for i in range(1, n + 1):
+                    xe = x0 + int((x1 - x0) * ease(i / n))
+                    if xe > xp: cur[y0:y1, xp:xe] = patch[:, xp - x0:xe - x0]; state['dirty'] = True; xp = xe
+                    emit(bandat(f), penpos(xe, (y0 + y1) // 2) if pen and i < n else None); f += 1
+            elif p[0] == 's':
+                _, dur, P, mask, col, wd = p; m = len(P) - 1; kp = 0
+                for i in range(1, n + 1):
+                    k = int(round(m * i / n))
+                    for j in range(kp, k):
+                        if mask[j]: cv2.line(cur, (int(P[j][0]), int(P[j][1])), (int(P[j + 1][0]), int(P[j + 1][1])), col, wd, cv2.LINE_AA)
+                    if k > kp: state['dirty'] = True; kp = k
+                    emit(bandat(f), penpos(P[k][0], P[k][1]) if i < n else None); f += 1
+            elif p[0] == 'c':
+                _, dur, discs = p; kp = 0
+                for i in range(1, n + 1):
+                    k = int(round(len(discs) * i / n))
+                    for (cx, cy, r, col) in discs[kp:k]: cv2.circle(cur, (int(cx), int(cy)), int(r), col, -1, cv2.LINE_AA)
+                    if k > kp: state['dirty'] = True; kp = k
+                    emit(bandat(f)); f += 1
+            else:
+                for i in range(n): emit(bandat(f)); f += 1
         while f < N: emit(bandat(f)); f += 1
     # tenue puis fondu vers le tableau propre
     hold = getattr(sc, 'hold', 14)
