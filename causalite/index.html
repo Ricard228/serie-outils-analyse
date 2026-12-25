@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Causalité en économétrie : du hasard au choix (série vidéo, Stata 19.5)</title>
+<meta name="description" content="Trente-trois vidéos sur tableau blanc consacrées aux méthodes d'évaluation d'impact, de l'expérimentation randomisée aux méthodes quasi expérimentales récentes, avec codes Stata 19.5, article et didacticiel.">
+<style>
+  :root { --navy:#1B2A63; --lime:#A6CE39; --ink:#1F2937; --grey:#6B7280; --bg:#F5F7FB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:20px 16px; border-bottom:5px solid var(--lime); }
+  header p { margin:0; color:var(--lime); font-weight:700; font-size:14px; }
+  header h1 { margin:6px 0 0; font-size:clamp(20px,3.2vw,30px); line-height:1.25; }
+  main { max-width:1000px; margin:0 auto; padding:20px 16px 40px; }
+  video { width:100%; aspect-ratio:16/9; border-radius:10px; background:#000; box-shadow:0 6px 24px rgba(0,0,0,.15); }
+  h2 { font-size:clamp(18px,2.6vw,24px); margin:16px 0 4px; color:var(--navy); }
+  h3 { font-size:15px; color:var(--grey); text-transform:uppercase; letter-spacing:.04em; margin:22px 0 8px; }
+  .meta { color:var(--grey); font-size:14px; margin:0 0 14px; }
+  a { color:var(--navy); font-weight:600; }
+  .nav, .links { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 6px; }
+  .nav a, .links a { padding:8px 14px; background:#fff; border:2px solid var(--lime); border-radius:8px; text-decoration:none; }
+  .nav a.off { visibility:hidden; }
+  a.ep { display:flex; gap:12px; align-items:center; background:#fff; border-left:6px solid #E5E7EB; border-radius:8px; padding:10px 14px; margin:6px 0; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+  a.ep b { font-size:18px; color:var(--grey); min-width:28px; }
+  a.ep span { display:block; } a.ep small { display:block; font-weight:400; color:var(--grey); margin-top:2px; }
+  a.ep.on { border-left-color:var(--lime); background:#F3F9E3; } a.ep.on b { color:var(--navy); }
+  footer { font-size:13px; color:var(--grey); border-top:1px solid #E5E7EB; padding-top:14px; margin-top:28px; }
+</style>
+</head>
+<body>
+<header>
+  <p>Série vidéo · Outils d'analyse quantitative en économie agricole</p>
+  <h1>Causalité en économétrie : du hasard au choix. Méthodes d'évaluation d'impact et codes Stata 19.5</h1>
+</header>
+<main>
+  <video id="lecteur" controls preload="metadata" playsinline></video>
+  <h2 id="titre"></h2>
+  <p class="meta" id="meta"></p>
+  <div class="nav"><a id="prec" href="#">← Vidéo précédente</a><a id="suiv" href="#">Vidéo suivante →</a><a id="direct" href="#">Ouvrir le fichier vidéo</a></div>
+  <div class="links">
+    <a href="article.pdf">📄 Article (PDF, 79 pages)</a>
+    <a href="didacticiel.pdf">📘 Didacticiel (PDF, 33 pages)</a>
+    <a href="https://github.com/Ricard228/serie-outils-analyse/tree/main/causalite-econometrie-stata/dofiles">💻 Do-files Stata et journal d'exécution</a>
+    <a href="https://github.com/Ricard228/serie-outils-analyse/tree/main/causalite-econometrie-stata">📂 Dossier complet sur GitHub</a>
+  </div>
+  <h2>Les 33 vidéos, dans l'ordre chronologique des méthodes</h2>
+  <p class="meta">Durée totale : 109 minutes · voix off de synthèse en français · sous-titres incrustés · données simulées à des fins pédagogiques</p>
+<h3>Ouverture</h3>
+<a class="ep" id="ep00" href="?v=00"><b>00</b><span>Histoire de l&#x27;inférence causale et plan de la série<small>Ouverture · 9 min 35 s</small></span></a>
+<h3>I. Les fondations (années 1920 à 1983)</h3>
+<a class="ep" id="ep01" href="?v=01"><b>01</b><span>Expérimentation randomisée<small>Épisode 1 · 3 min 34 s</small></span></a>
+<a class="ep" id="ep02" href="?v=02"><b>02</b><span>Variable instrumentale et effet local<small>Épisode 2 · 3 min 28 s</small></span></a>
+<a class="ep" id="ep03" href="?v=03"><b>03</b><span>Effets fixes sur données de panel<small>Épisode 3 · 2 min 56 s</small></span></a>
+<a class="ep" id="ep04" href="?v=04"><b>04</b><span>Régression sur discontinuité<small>Épisode 4 · 3 min 39 s</small></span></a>
+<a class="ep" id="ep05" href="?v=05"><b>05</b><span>Sélection de Heckman et traitement endogène<small>Épisode 5 · 2 min 53 s</small></span></a>
+<a class="ep" id="ep06" href="?v=06"><b>06</b><span>Appariement sur score de propension<small>Épisode 6 · 3 min 58 s</small></span></a>
+<h3>II. La révolution de la crédibilité (1985 à 2010)</h3>
+<a class="ep" id="ep07" href="?v=07"><b>07</b><span>Différence de différences<small>Épisode 7 · 3 min 10 s</small></span></a>
+<a class="ep" id="ep08" href="?v=08"><b>08</b><span>Pondération par l&#x27;inverse de la probabilité : IPW et IPWRA<small>Épisode 8 · 4 min 00 s</small></span></a>
+<a class="ep" id="ep09" href="?v=09"><b>09</b><span>Sélection sur observables et double robustesse<small>Épisode 9 · 3 min 32 s</small></span></a>
+<a class="ep" id="ep10" href="?v=10"><b>10</b><span>Conformistes, pondération et fonction de contrôle<small>Épisode 10 · 3 min 03 s</small></span></a>
+<a class="ep" id="ep11" href="?v=11"><b>11</b><span>Identification partielle : les bornes<small>Épisode 11 · 2 min 40 s</small></span></a>
+<a class="ep" id="ep12" href="?v=12"><b>12</b><span>Régression à changement de régime endogène (ESR)<small>Épisode 12 · 4 min 03 s</small></span></a>
+<a class="ep" id="ep13" href="?v=13"><b>13</b><span>Effets marginaux du traitement<small>Épisode 13 · 2 min 47 s</small></span></a>
+<a class="ep" id="ep14" href="?v=14"><b>14</b><span>Contrôle synthétique<small>Épisode 14 · 3 min 53 s</small></span></a>
+<a class="ep" id="ep15" href="?v=15"><b>15</b><span>Traitement continu : la fonction dose-réponse<small>Épisode 15 · 2 min 53 s</small></span></a>
+<a class="ep" id="ep16" href="?v=16"><b>16</b><span>Discontinuité dans la pente<small>Épisode 16 · 2 min 34 s</small></span></a>
+<a class="ep" id="ep17" href="?v=17"><b>17</b><span>Changements dans les changements<small>Épisode 17 · 2 min 57 s</small></span></a>
+<a class="ep" id="ep18" href="?v=18"><b>18</b><span>Interférences et effets de débordement<small>Épisode 18 · 3 min 00 s</small></span></a>
+<a class="ep" id="ep19" href="?v=19"><b>19</b><span>Médiation causale<small>Épisode 19 · 3 min 10 s</small></span></a>
+<h3>III. La frontière récente (2018 à aujourd&#x27;hui)</h3>
+<a class="ep" id="ep20" href="?v=20"><b>20</b><span>Double apprentissage automatique<small>Épisode 20 · 2 min 38 s</small></span></a>
+<a class="ep" id="ep21" href="?v=21"><b>21</b><span>Effets hétérogènes et ciblage<small>Épisode 21 · 2 min 51 s</small></span></a>
+<a class="ep" id="ep22" href="?v=22"><b>22</b><span>Forêts causales<small>Épisode 22 · 2 min 39 s</small></span></a>
+<a class="ep" id="ep23" href="?v=23"><b>23</b><span>Analyse de sensibilité<small>Épisode 23 · 3 min 17 s</small></span></a>
+<a class="ep" id="ep24" href="?v=24"><b>24</b><span>Diagnostics et extensions de la différence de différences<small>Épisode 24 · 3 min 36 s</small></span></a>
+<a class="ep" id="ep25" href="?v=25"><b>25</b><span>Différence de différences échelonnée : Callaway et Sant&#x27;Anna<small>Épisode 25 · 2 min 54 s</small></span></a>
+<a class="ep" id="ep26" href="?v=26"><b>26</b><span>Différence de différences échelonnée : Sun et Abraham<small>Épisode 26 · 2 min 51 s</small></span></a>
+<a class="ep" id="ep27" href="?v=27"><b>27</b><span>Traitements réversibles : de Chaisemartin et D&#x27;Haultfœuille<small>Épisode 27 · 2 min 43 s</small></span></a>
+<a class="ep" id="ep28" href="?v=28"><b>28</b><span>Différence de différences par imputation : Borusyak, Jaravel et Spiess<small>Épisode 28 · 2 min 36 s</small></span></a>
+<a class="ep" id="ep29" href="?v=29"><b>29</b><span>Différence de différences synthétique<small>Épisode 29 · 2 min 42 s</small></span></a>
+<a class="ep" id="ep30" href="?v=30"><b>30</b><span>Contrôle synthétique augmenté<small>Épisode 30 · 2 min 40 s</small></span></a>
+<a class="ep" id="ep31" href="?v=31"><b>31</b><span>Complétion de matrices<small>Épisode 31 · 2 min 38 s</small></span></a>
+<a class="ep" id="ep32" href="?v=32"><b>32</b><span>Sensibilité aux tendances parallèles<small>Épisode 32 · 3 min 04 s</small></span></a>
+
+  <noscript><p>Sans JavaScript, ouvrez directement les fichiers du dossier <a href="videos/">videos/</a> depuis <a href="https://github.com/Ricard228/serie-outils-analyse/tree/main/causalite-econometrie-stata/videos">GitHub</a>.</p></noscript>
+  <footer>
+    Kossi Nevame AGBENU · Ing. Agronome (UL) · MSc Économiste (UTS) · MSc Data Scientist (HEC Rabat) ·
+    <a href="https://orcid.org/0009-0008-9729-619X">ORCID</a> ·
+    <a href="https://www.linkedin.com/in/kossi-nevame-agbenu">LinkedIn</a><br>
+    Synthèse méthodologique originale, inspirée de la conférence Nobel de Guido Imbens (2021). Les commandes signalées « à valider » dans le dossier GitHub n'ont pas encore été exécutées sous Stata. Les scènes « L'idée en image » sont des schémas de principe.
+  </footer>
+</main>
+<script>
+const V = [{"n": "00", "t": "Histoire de l'inférence causale et plan de la série", "f": "videos/00_histoire_et_plan_de_la_serie.mp4", "d": "9 min 35 s", "p": "Ouverture", "s": ""}, {"n": "01", "t": "Expérimentation randomisée", "f": "videos/01_experimentation_randomisee.mp4", "d": "3 min 34 s", "p": "I. Les fondations (années 1920 à 1983)", "s": ""}, {"n": "02", "t": "Variable instrumentale et effet local", "f": "videos/02_variables_instrumentales.mp4", "d": "3 min 28 s", "p": "", "s": ""}, {"n": "03", "t": "Effets fixes sur données de panel", "f": "videos/03_effets_fixes_panel.mp4", "d": "2 min 56 s", "p": "", "s": ""}, {"n": "04", "t": "Régression sur discontinuité", "f": "videos/04_regression_discontinuite.mp4", "d": "3 min 39 s", "p": "", "s": ""}, {"n": "05", "t": "Sélection de Heckman et traitement endogène", "f": "videos/05_selection_heckman_traitement_endogene.mp4", "d": "2 min 53 s", "p": "", "s": ""}, {"n": "06", "t": "Appariement sur score de propension", "f": "videos/06_appariement_score_propension_psm.mp4", "d": "3 min 58 s", "p": "", "s": ""}, {"n": "07", "t": "Différence de différences", "f": "videos/07_difference_de_differences.mp4", "d": "3 min 10 s", "p": "II. La révolution de la crédibilité (1985 à 2010)", "s": ""}, {"n": "08", "t": "Pondération par l'inverse de la probabilité : IPW et IPWRA", "f": "videos/08_ponderation_ipw_ipwra.mp4", "d": "4 min 00 s", "p": "", "s": ""}, {"n": "09", "t": "Sélection sur observables et double robustesse", "f": "videos/09_selection_observables_double_robustesse.mp4", "d": "3 min 32 s", "p": "", "s": ""}, {"n": "10", "t": "Conformistes, pondération et fonction de contrôle", "f": "videos/10_conformistes_kappa_fonction_controle.mp4", "d": "3 min 03 s", "p": "", "s": ""}, {"n": "11", "t": "Identification partielle : les bornes", "f": "videos/11_identification_partielle_bornes.mp4", "d": "2 min 40 s", "p": "", "s": ""}, {"n": "12", "t": "Régression à changement de régime endogène (ESR)", "f": "videos/12_regression_changement_regime_endogene_esr.mp4", "d": "4 min 03 s", "p": "", "s": ""}, {"n": "13", "t": "Effets marginaux du traitement", "f": "videos/13_effets_marginaux_traitement.mp4", "d": "2 min 47 s", "p": "", "s": ""}, {"n": "14", "t": "Contrôle synthétique", "f": "videos/14_controle_synthetique.mp4", "d": "3 min 53 s", "p": "", "s": ""}, {"n": "15", "t": "Traitement continu : la fonction dose-réponse", "f": "videos/15_traitement_continu_dose_reponse.mp4", "d": "2 min 53 s", "p": "", "s": ""}, {"n": "16", "t": "Discontinuité dans la pente", "f": "videos/16_discontinuite_dans_la_pente.mp4", "d": "2 min 34 s", "p": "", "s": ""}, {"n": "17", "t": "Changements dans les changements", "f": "videos/17_changements_dans_les_changements.mp4", "d": "2 min 57 s", "p": "", "s": ""}, {"n": "18", "t": "Interférences et effets de débordement", "f": "videos/18_interferences_debordement.mp4", "d": "3 min 00 s", "p": "", "s": ""}, {"n": "19", "t": "Médiation causale", "f": "videos/19_mediation_causale.mp4", "d": "3 min 10 s", "p": "", "s": ""}, {"n": "20", "t": "Double apprentissage automatique", "f": "videos/20_double_apprentissage_automatique.mp4", "d": "2 min 38 s", "p": "III. La frontière récente (2018 à aujourd'hui)", "s": ""}, {"n": "21", "t": "Effets hétérogènes et ciblage", "f": "videos/21_effets_heterogenes_ciblage.mp4", "d": "2 min 51 s", "p": "", "s": ""}, {"n": "22", "t": "Forêts causales", "f": "videos/22_forets_causales.mp4", "d": "2 min 39 s", "p": "", "s": ""}, {"n": "23", "t": "Analyse de sensibilité", "f": "videos/23_analyse_de_sensibilite.mp4", "d": "3 min 17 s", "p": "", "s": ""}, {"n": "24", "t": "Diagnostics et extensions de la différence de différences", "f": "videos/24_did_diagnostics_extensions.mp4", "d": "3 min 36 s", "p": "", "s": ""}, {"n": "25", "t": "Différence de différences échelonnée : Callaway et Sant'Anna", "f": "videos/25_did_callaway_santanna.mp4", "d": "2 min 54 s", "p": "", "s": ""}, {"n": "26", "t": "Différence de différences échelonnée : Sun et Abraham", "f": "videos/26_did_sun_abraham.mp4", "d": "2 min 51 s", "p": "", "s": ""}, {"n": "27", "t": "Traitements réversibles : de Chaisemartin et D'Haultfœuille", "f": "videos/27_did_chaisemartin_dhaultfoeuille.mp4", "d": "2 min 43 s", "p": "", "s": ""}, {"n": "28", "t": "Différence de différences par imputation : Borusyak, Jaravel et Spiess", "f": "videos/28_did_imputation_borusyak_jaravel_spiess.mp4", "d": "2 min 36 s", "p": "", "s": ""}, {"n": "29", "t": "Différence de différences synthétique", "f": "videos/29_did_synthetique.mp4", "d": "2 min 42 s", "p": "", "s": ""}, {"n": "30", "t": "Contrôle synthétique augmenté", "f": "videos/30_controle_synthetique_augmente.mp4", "d": "2 min 40 s", "p": "", "s": ""}, {"n": "31", "t": "Complétion de matrices", "f": "videos/31_completion_de_matrices.mp4", "d": "2 min 38 s", "p": "", "s": ""}, {"n": "32", "t": "Sensibilité aux tendances parallèles", "f": "videos/32_sensibilite_tendances_paralleles.mp4", "d": "3 min 04 s", "p": "", "s": ""}];
+const q = new URLSearchParams(location.search).get('v') || '00';
+let i = V.findIndex(x => x.n === String(q).padStart(2, '0')); if (i < 0) i = 0;
+const v = V[i], L = document.getElementById('lecteur');
+L.src = v.f;
+document.getElementById('titre').textContent = (v.n === '00' ? 'Ouverture · ' : 'Épisode ' + parseInt(v.n, 10) + ' · ') + v.t;
+document.getElementById('meta').textContent = v.d + (v.s ? ' · lien court : ' + v.s : '');
+document.title = v.n + ' · ' + v.t + ' · Causalité en économétrie';
+const P = document.getElementById('prec'), S = document.getElementById('suiv');
+if (i > 0) P.href = '?v=' + V[i - 1].n; else P.className = 'off';
+if (i < V.length - 1) S.href = '?v=' + V[i + 1].n; else S.className = 'off';
+document.getElementById('direct').href = v.f;
+const E = document.getElementById('ep' + v.n); if (E) E.className = 'ep on';
+</script>
+</body>
+</html>
