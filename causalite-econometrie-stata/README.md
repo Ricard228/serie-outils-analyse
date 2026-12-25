@@ -18,47 +18,49 @@ L'article est une synthèse méthodologique originale en français, inspirée de
 
 ## Les vidéos, dans l'ordre chronologique
 
+**Lecture en ligne, directement dans le navigateur : <https://ricard228.github.io/serie-outils-analyse/causalite/>.** Chaque titre du tableau ouvre la vidéo correspondante dans ce lecteur (adresse de la forme `…/causalite/?v=07`) ; les fichiers eux-mêmes sont dans [`videos/`](videos/).
+
 Le numéro de chaque vidéo suit la chronologie des méthodes. La vidéo 00 pose les fondements (principe de la cause commune et causalité probabiliste de Reichenbach, 1956 ; résultats potentiels de Rubin, 1974), raconte l'histoire des méthodes et annonce les épisodes. Chaque vidéo s'ouvre sur une carte de titre portant le nom de l'auteur.
 
 | N° | Vidéo | Référence fondatrice | Commandes Stata | État d'exécution | Durée |
 |----|-------|----------------------|-----------------|------------------|-------|
 | | **Ouverture** | | | | |
-| 00 | [Histoire de l'inférence causale et plan de la série](videos/00_histoire_et_plan_de_la_serie.mp4) | Reichenbach (1956), Rubin (1974) |  |  | 9 min 35 s |
+| 00 | [Histoire de l'inférence causale et plan de la série](https://ricard228.github.io/serie-outils-analyse/causalite/?v=00) | Reichenbach (1956), Rubin (1974) |  |  | 9 min 35 s |
 | | **I. Les fondations (années 1920 à 1983)** | | | | |
-| 01 | [Expérimentation randomisée](videos/01_experimentation_randomisee.mp4) | Neyman (1923), Fisher (1935) | `regress`, `dtable`, `permute`, `power` | Exécuté | 3 min 34 s |
-| 02 | [Variable instrumentale et effet local](videos/02_variables_instrumentales.mp4) | Wright (1928) | `ivregress`, `estat firststage`, `estat weakrobust` | Exécuté | 3 min 28 s |
-| 03 | [Effets fixes sur données de panel](videos/03_effets_fixes_panel.mp4) | Mundlak (1961) | `xtreg, fe`, option `absorb()`, `reghdfe` | Exécuté ; `reghdfe` à valider | 2 min 56 s |
-| 04 | [Régression sur discontinuité](videos/04_regression_discontinuite.mp4) | Thistlethwaite et Campbell (1960) | `rdrobust`, `rdplot`, `rddensity` | Exécuté | 3 min 39 s |
-| 05 | [Sélection de Heckman et traitement endogène](videos/05_selection_heckman_traitement_endogene.mp4) | Heckman (1976, 1979) | `heckman`, `etregress`, `cfregress` | `cfregress` exécuté ; `heckman`, `etregress` à valider | 2 min 53 s |
-| 06 | [Appariement sur score de propension](videos/06_appariement_score_propension_psm.mp4) | Rosenbaum et Rubin (1983) | `teffects psmatch`, `teffects nnmatch`, `psmatch2` | Exécuté ; `psmatch2` à valider | 3 min 58 s |
+| 01 | [Expérimentation randomisée](https://ricard228.github.io/serie-outils-analyse/causalite/?v=01) | Neyman (1923), Fisher (1935) | `regress`, `dtable`, `permute`, `power` | Exécuté | 3 min 34 s |
+| 02 | [Variable instrumentale et effet local](https://ricard228.github.io/serie-outils-analyse/causalite/?v=02) | Wright (1928) | `ivregress`, `estat firststage`, `estat weakrobust` | Exécuté | 3 min 28 s |
+| 03 | [Effets fixes sur données de panel](https://ricard228.github.io/serie-outils-analyse/causalite/?v=03) | Mundlak (1961) | `xtreg, fe`, option `absorb()`, `reghdfe` | Exécuté ; `reghdfe` à valider | 2 min 56 s |
+| 04 | [Régression sur discontinuité](https://ricard228.github.io/serie-outils-analyse/causalite/?v=04) | Thistlethwaite et Campbell (1960) | `rdrobust`, `rdplot`, `rddensity` | Exécuté | 3 min 39 s |
+| 05 | [Sélection de Heckman et traitement endogène](https://ricard228.github.io/serie-outils-analyse/causalite/?v=05) | Heckman (1976, 1979) | `heckman`, `etregress`, `cfregress` | `cfregress` exécuté ; `heckman`, `etregress` à valider | 2 min 53 s |
+| 06 | [Appariement sur score de propension](https://ricard228.github.io/serie-outils-analyse/causalite/?v=06) | Rosenbaum et Rubin (1983) | `teffects psmatch`, `teffects nnmatch`, `psmatch2` | Exécuté ; `psmatch2` à valider | 3 min 58 s |
 | | **II. La révolution de la crédibilité (1985 à 2010)** | | | | |
-| 07 | [Différence de différences](videos/07_difference_de_differences.mp4) | Ashenfelter et Card (1985), Card et Krueger (1994) | `didregress`, `estat ptrends`, `xthdidregress` | Exécuté | 3 min 10 s |
-| 08 | [Pondération par l'inverse de la probabilité : IPW et IPWRA](videos/08_ponderation_ipw_ipwra.mp4) | Horvitz et Thompson (1952), Robins, Rotnitzky et Zhao (1994), Wooldridge (2007) | `teffects ipw`, `teffects ipwra`, `tebalance` | Exécuté | 4 min 00 s |
-| 09 | [Sélection sur observables et double robustesse](videos/09_selection_observables_double_robustesse.mp4) | Robins, Rotnitzky et Zhao (1994) | `teffects ra`, `teffects aipw`, `tebalance`, `teoverlap` | Exécuté | 3 min 32 s |
-| 10 | [Conformistes, pondération et fonction de contrôle](videos/10_conformistes_kappa_fonction_controle.mp4) | Imbens et Angrist (1994), Abadie (2003) | `lateffects`, `latebalance`, `cfregress` | Exécuté | 3 min 03 s |
-| 11 | [Identification partielle : les bornes](videos/11_identification_partielle_bornes.mp4) | Manski (1990), Lee (2009) | `leebounds` | Exécuté | 2 min 40 s |
-| 12 | [Régression à changement de régime endogène (ESR)](videos/12_regression_changement_regime_endogene_esr.mp4) | Lee (1978), Maddala (1983), Lokshin et Sajaia (2004) | `movestay`, `mspredict` | À valider | 4 min 03 s |
-| 13 | [Effets marginaux du traitement](videos/13_effets_marginaux_traitement.mp4) | Heckman et Vytlacil (1999, 2005) | `mtefe` | À valider | 2 min 47 s |
-| 14 | [Contrôle synthétique](videos/14_controle_synthetique.mp4) | Abadie et Gardeazabal (2003), Abadie, Diamond et Hainmueller (2010) | `synth`, `synth_runner`, `sdid` | Exécuté ; valeurs du cas à plusieurs unités non chiffrées | 3 min 53 s |
-| 15 | [Traitement continu : la fonction dose-réponse](videos/15_traitement_continu_dose_reponse.mp4) | Hirano et Imbens (2004) | `regress` pondérée, `margins`, `marginsplot` | Exécuté | 2 min 53 s |
-| 16 | [Discontinuité dans la pente](videos/16_discontinuite_dans_la_pente.mp4) | Nielsen, Sørensen et Taber (2010), Card, Lee, Pei et Weber (2015) | `rdrobust, deriv(1)` | À valider | 2 min 34 s |
-| 17 | [Changements dans les changements](videos/17_changements_dans_les_changements.mp4) | Athey et Imbens (2006) | `cic` | À valider | 2 min 57 s |
-| 18 | [Interférences et effets de débordement](videos/18_interferences_debordement.mp4) | Hudgens et Halloran (2008) | `regress, vce(cluster)`, `lincom` | Exécuté | 3 min 00 s |
-| 19 | [Médiation causale](videos/19_mediation_causale.mp4) | Imai, Keele et Yamamoto (2010) | `mediate` | Exécuté | 3 min 10 s |
+| 07 | [Différence de différences](https://ricard228.github.io/serie-outils-analyse/causalite/?v=07) | Ashenfelter et Card (1985), Card et Krueger (1994) | `didregress`, `estat ptrends`, `xthdidregress` | Exécuté | 3 min 10 s |
+| 08 | [Pondération par l'inverse de la probabilité : IPW et IPWRA](https://ricard228.github.io/serie-outils-analyse/causalite/?v=08) | Horvitz et Thompson (1952), Robins, Rotnitzky et Zhao (1994), Wooldridge (2007) | `teffects ipw`, `teffects ipwra`, `tebalance` | Exécuté | 4 min 00 s |
+| 09 | [Sélection sur observables et double robustesse](https://ricard228.github.io/serie-outils-analyse/causalite/?v=09) | Robins, Rotnitzky et Zhao (1994) | `teffects ra`, `teffects aipw`, `tebalance`, `teoverlap` | Exécuté | 3 min 32 s |
+| 10 | [Conformistes, pondération et fonction de contrôle](https://ricard228.github.io/serie-outils-analyse/causalite/?v=10) | Imbens et Angrist (1994), Abadie (2003) | `lateffects`, `latebalance`, `cfregress` | Exécuté | 3 min 03 s |
+| 11 | [Identification partielle : les bornes](https://ricard228.github.io/serie-outils-analyse/causalite/?v=11) | Manski (1990), Lee (2009) | `leebounds` | Exécuté | 2 min 40 s |
+| 12 | [Régression à changement de régime endogène (ESR)](https://ricard228.github.io/serie-outils-analyse/causalite/?v=12) | Lee (1978), Maddala (1983), Lokshin et Sajaia (2004) | `movestay`, `mspredict` | À valider | 4 min 03 s |
+| 13 | [Effets marginaux du traitement](https://ricard228.github.io/serie-outils-analyse/causalite/?v=13) | Heckman et Vytlacil (1999, 2005) | `mtefe` | À valider | 2 min 47 s |
+| 14 | [Contrôle synthétique](https://ricard228.github.io/serie-outils-analyse/causalite/?v=14) | Abadie et Gardeazabal (2003), Abadie, Diamond et Hainmueller (2010) | `synth`, `synth_runner`, `sdid` | Exécuté ; valeurs du cas à plusieurs unités non chiffrées | 3 min 53 s |
+| 15 | [Traitement continu : la fonction dose-réponse](https://ricard228.github.io/serie-outils-analyse/causalite/?v=15) | Hirano et Imbens (2004) | `regress` pondérée, `margins`, `marginsplot` | Exécuté | 2 min 53 s |
+| 16 | [Discontinuité dans la pente](https://ricard228.github.io/serie-outils-analyse/causalite/?v=16) | Nielsen, Sørensen et Taber (2010), Card, Lee, Pei et Weber (2015) | `rdrobust, deriv(1)` | À valider | 2 min 34 s |
+| 17 | [Changements dans les changements](https://ricard228.github.io/serie-outils-analyse/causalite/?v=17) | Athey et Imbens (2006) | `cic` | À valider | 2 min 57 s |
+| 18 | [Interférences et effets de débordement](https://ricard228.github.io/serie-outils-analyse/causalite/?v=18) | Hudgens et Halloran (2008) | `regress, vce(cluster)`, `lincom` | Exécuté | 3 min 00 s |
+| 19 | [Médiation causale](https://ricard228.github.io/serie-outils-analyse/causalite/?v=19) | Imai, Keele et Yamamoto (2010) | `mediate` | Exécuté | 3 min 10 s |
 | | **III. La frontière récente (2018 à aujourd'hui)** | | | | |
-| 20 | [Double apprentissage automatique](videos/20_double_apprentissage_automatique.mp4) | Chernozhukov et coauteurs (2018) | `dsregress`, `xporegress`, `poivregress`, `ddml` | Exécuté ; `ddml` à valider | 2 min 38 s |
-| 21 | [Effets hétérogènes et ciblage](videos/21_effets_heterogenes_ciblage.mp4) | Chernozhukov et coauteurs (2018), Athey, Tibshirani et Wager (2019) | `cate`, `estat gatetest`, `estat policyeval` | Exécuté | 2 min 51 s |
-| 22 | [Forêts causales](videos/22_forets_causales.mp4) | Wager et Athey (2018), Athey, Tibshirani et Wager (2019) | `cate`, `categraph`, `estat classification` | Exécuté | 2 min 39 s |
-| 23 | [Analyse de sensibilité](videos/23_analyse_de_sensibilite.mp4) | Oster (2019), Cinelli et Hazlett (2020) | `sensemakr`, `psacalc` | Exécuté | 3 min 17 s |
-| 24 | [Diagnostics et extensions de la différence de différences](videos/24_did_diagnostics_extensions.mp4) | Goodman-Bacon (2021) | `estat bdecomp`, `wildbootstrap()`, `xthdidlogit`, `xtswitchdid` | Exécuté | 3 min 36 s |
-| 25 | [Différence de différences échelonnée : Callaway et Sant'Anna](videos/25_did_callaway_santanna.mp4) | Callaway et Sant'Anna (2021) | `csdid`, `xthdidregress` | Exécuté | 2 min 54 s |
-| 26 | [Différence de différences échelonnée : Sun et Abraham](videos/26_did_sun_abraham.mp4) | Sun et Abraham (2021) | `eventstudyinteract` | À valider | 2 min 51 s |
-| 27 | [Traitements réversibles : de Chaisemartin et D'Haultfœuille](videos/27_did_chaisemartin_dhaultfoeuille.mp4) | de Chaisemartin et D'Haultfœuille (2020, 2024) | `xtswitchdid`, `did_multiplegt_dyn` | Exécuté ; `did_multiplegt_dyn` à valider | 2 min 43 s |
-| 28 | [Différence de différences par imputation : Borusyak, Jaravel et Spiess](videos/28_did_imputation_borusyak_jaravel_spiess.mp4) | Borusyak, Jaravel et Spiess (2024) | `did_imputation`, `event_plot` | À valider | 2 min 36 s |
-| 29 | [Différence de différences synthétique](videos/29_did_synthetique.mp4) | Arkhangelsky et coauteurs (2021) | `sdid` | Exécuté | 2 min 42 s |
-| 30 | [Contrôle synthétique augmenté](videos/30_controle_synthetique_augmente.mp4) | Ben-Michael, Feller et Rothstein (2021) | `allsynth`, `augsynth` (R) | À valider | 2 min 40 s |
-| 31 | [Complétion de matrices](videos/31_completion_de_matrices.mp4) | Athey et coauteurs (2021), Liu, Wang et Xu (2024) | `fect` | À valider | 2 min 38 s |
-| 32 | [Sensibilité aux tendances parallèles](videos/32_sensibilite_tendances_paralleles.mp4) | Rambachan et Roth (2023) | `honestdid` | À valider | 3 min 04 s |
+| 20 | [Double apprentissage automatique](https://ricard228.github.io/serie-outils-analyse/causalite/?v=20) | Chernozhukov et coauteurs (2018) | `dsregress`, `xporegress`, `poivregress`, `ddml` | Exécuté ; `ddml` à valider | 2 min 38 s |
+| 21 | [Effets hétérogènes et ciblage](https://ricard228.github.io/serie-outils-analyse/causalite/?v=21) | Chernozhukov et coauteurs (2018), Athey, Tibshirani et Wager (2019) | `cate`, `estat gatetest`, `estat policyeval` | Exécuté | 2 min 51 s |
+| 22 | [Forêts causales](https://ricard228.github.io/serie-outils-analyse/causalite/?v=22) | Wager et Athey (2018), Athey, Tibshirani et Wager (2019) | `cate`, `categraph`, `estat classification` | Exécuté | 2 min 39 s |
+| 23 | [Analyse de sensibilité](https://ricard228.github.io/serie-outils-analyse/causalite/?v=23) | Oster (2019), Cinelli et Hazlett (2020) | `sensemakr`, `psacalc` | Exécuté | 3 min 17 s |
+| 24 | [Diagnostics et extensions de la différence de différences](https://ricard228.github.io/serie-outils-analyse/causalite/?v=24) | Goodman-Bacon (2021) | `estat bdecomp`, `wildbootstrap()`, `xthdidlogit`, `xtswitchdid` | Exécuté | 3 min 36 s |
+| 25 | [Différence de différences échelonnée : Callaway et Sant'Anna](https://ricard228.github.io/serie-outils-analyse/causalite/?v=25) | Callaway et Sant'Anna (2021) | `csdid`, `xthdidregress` | Exécuté | 2 min 54 s |
+| 26 | [Différence de différences échelonnée : Sun et Abraham](https://ricard228.github.io/serie-outils-analyse/causalite/?v=26) | Sun et Abraham (2021) | `eventstudyinteract` | À valider | 2 min 51 s |
+| 27 | [Traitements réversibles : de Chaisemartin et D'Haultfœuille](https://ricard228.github.io/serie-outils-analyse/causalite/?v=27) | de Chaisemartin et D'Haultfœuille (2020, 2024) | `xtswitchdid`, `did_multiplegt_dyn` | Exécuté ; `did_multiplegt_dyn` à valider | 2 min 43 s |
+| 28 | [Différence de différences par imputation : Borusyak, Jaravel et Spiess](https://ricard228.github.io/serie-outils-analyse/causalite/?v=28) | Borusyak, Jaravel et Spiess (2024) | `did_imputation`, `event_plot` | À valider | 2 min 36 s |
+| 29 | [Différence de différences synthétique](https://ricard228.github.io/serie-outils-analyse/causalite/?v=29) | Arkhangelsky et coauteurs (2021) | `sdid` | Exécuté | 2 min 42 s |
+| 30 | [Contrôle synthétique augmenté](https://ricard228.github.io/serie-outils-analyse/causalite/?v=30) | Ben-Michael, Feller et Rothstein (2021) | `allsynth`, `augsynth` (R) | À valider | 2 min 40 s |
+| 31 | [Complétion de matrices](https://ricard228.github.io/serie-outils-analyse/causalite/?v=31) | Athey et coauteurs (2021), Liu, Wang et Xu (2024) | `fect` | À valider | 2 min 38 s |
+| 32 | [Sensibilité aux tendances parallèles](https://ricard228.github.io/serie-outils-analyse/causalite/?v=32) | Rambachan et Roth (2023) | `honestdid` | À valider | 3 min 04 s |
 
 Chaque épisode suit la même progression : question, hypothèse, forme des données, code Stata, lecture de la sortie, pièges à éviter. Après la scène d'introduction, une scène dessinée et animée, intitulée « L'idée en image », construit trait par trait le schéma de la méthode (graphe causal, pictogrammes, courbes, tableaux de panel) au rythme de la narration ; la vidéo d'ouverture en contient deux, consacrées à la cause commune et aux résultats potentiels.
 

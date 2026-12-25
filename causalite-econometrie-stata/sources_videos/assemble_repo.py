@@ -56,7 +56,7 @@ for n, key, titre, slug in ORDER:
     shutil.copy(src, os.path.join(D, 'videos', f)); s, d = dur(src); tot += s
     if n in PER: rows.append(f"| | **{PER[n]}** | | | | |")
     ref, cmd, etat = META[n]
-    rows.append(f"| {n:02d} | [{titre}](videos/{f}) | {ref} | {cmd} | {etat} | {d} |")
+    rows.append(f"| {n:02d} | [{titre}](https://ricard228.github.io/serie-outils-analyse/causalite/?v={n:02d}) | {ref} | {cmd} | {etat} | {d} |")
     narr += [f"## {n:02d}. {titre}", "", f"Fichier : `videos/{f}`", ""]
     seq = []
     for i, sc in enumerate(SRC[key][2]):
@@ -76,7 +76,7 @@ shutil.copy('/mnt/user-data/uploads/661a4ead-1794591706306_verification_executio
 for f in ('article.tex', 'didacticiel.tex', 'resultats.tex'): shutil.copy(os.path.join(ART, f), os.path.join(D, 'latex'))
 for sub in ('tables', 'figs', 'scripts'): shutil.copytree(os.path.join(ART, sub), os.path.join(D, 'latex', sub), ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
 # sources des videos
-for f in ('wb.py', 'draw.py', 'add_ill.py', 'snips.py', 'mk_chrono.py', 'run_chrono.py', 'cards.py', 'assemble_repo.py', 'serie_a.py', 'serie_b.py', 'serie_c.py', 'serie_d.py', 'scripts2/figs_ill.py'):
+for f in ('wb.py', 'draw.py', 'add_ill.py', 'mk_pages.py', 'snips.py', 'mk_chrono.py', 'run_chrono.py', 'cards.py', 'assemble_repo.py', 'serie_a.py', 'serie_b.py', 'serie_c.py', 'serie_d.py', 'scripts2/figs_ill.py'):
     shutil.copy(os.path.join(VID, f), os.path.join(D, 'sources_videos'))
 os.makedirs(os.path.join(D, 'sources_videos', 'chrono')); os.makedirs(os.path.join(D, 'sources_videos', 'ill'))
 for f in glob.glob(os.path.join(VID, 'ill', 'ill_[abc].py')): shutil.copy(f, os.path.join(D, 'sources_videos', 'ill'))
@@ -100,6 +100,8 @@ L'article est une synthèse méthodologique originale en français, inspirée de
 | [`sources_videos/`](sources_videos/) | Scripts Python qui produisent les vidéos (moteur de tableau blanc, dessins animés, épisodes, figures d'illustration) |
 
 ## Les vidéos, dans l'ordre chronologique
+
+**Lecture en ligne, directement dans le navigateur : <https://ricard228.github.io/serie-outils-analyse/causalite/>.** Chaque titre du tableau ouvre la vidéo correspondante dans ce lecteur (adresse de la forme `…/causalite/?v=07`) ; les fichiers eux-mêmes sont dans [`videos/`](videos/).
 
 Le numéro de chaque vidéo suit la chronologie des méthodes. La vidéo 00 pose les fondements (principe de la cause commune et causalité probabiliste de Reichenbach, 1956 ; résultats potentiels de Rubin, 1974), raconte l'histoire des méthodes et annonce les épisodes. Chaque vidéo s'ouvre sur une carte de titre portant le nom de l'auteur.
 
