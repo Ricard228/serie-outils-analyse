@@ -36,7 +36,7 @@ Légende de l'état d'exécution :
 
 - **Différence de différences 2x2** (`didregress`). Syntaxe collée conforme. Épisode 07. Exécuté.
 - **Estimateurs doublement robustes** (`teffects ipw`, `teffects ipwra`, `teffects aipw`). Syntaxe collée conforme. Épisode 08 (IPW et IPWRA) et épisode 09 (AIPW). Exécuté.
-- **Changement de régime endogène** (`movestay`). Syntaxe collée conforme d'après l'article de Lokshin et Sajaia (2004) ; le fichier d'aide n'a pas pu être consulté directement. Épisode 12. À valider.
+- **Régression à changement de régime endogène, ESR** (`movestay`). Syntaxe collée conforme d'après l'article de Lokshin et Sajaia (2004) ; le fichier d'aide n'a pas pu être consulté directement. Épisode 12. À valider.
 - **Effets marginaux du traitement** (`mtefe`, `margte`). Syntaxe collée corrigée (point 1). Épisode 13. À valider.
 - **Contrôle synthétique** (`synth`, `synth_runner`). Syntaxe collée conforme, à compléter par `tsset` et les périodes des prédicteurs. Épisode 14. Exécuté.
 - **Discontinuité dans la pente** (`rdrobust, deriv(1)`). Syntaxe collée conforme, précisée (point 8). Épisode 16. À valider.

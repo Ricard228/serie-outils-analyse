@@ -311,11 +311,12 @@ def render_scene(sc, ep_title, out_mp4, out_wav, preview=None):
                 emit(bandat(f), (min(xe, W - 14), (y0 + y1) // 2) if pen and i < n else None); f += 1
         while f < N: emit(bandat(f)); f += 1
     # tenue puis fondu vers le tableau propre
-    for _ in range(14): emit(empty)
+    hold = getattr(sc, 'hold', 14)
+    for _ in range(hold): emit(empty)
     last = cur.copy()
     for i in range(1, 13):
         cv2.addWeighted(last, 1 - i / 12, base, i / 12, 0, dst=cur); state['dirty'] = True; emit(empty)
-    audio.append(np.zeros(26 * SPF, dtype='float32'))
+    audio.append(np.zeros((hold + 12) * SPF, dtype='float32'))
     ff.stdin.close(); assert ff.wait() == 0
     os.replace(out_mp4 + '.tmp.mp4', out_mp4)
     a = np.concatenate(audio); assert len(a) == nframes[0] * SPF, (len(a), nframes[0] * SPF)

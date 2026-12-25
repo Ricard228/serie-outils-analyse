@@ -103,7 +103,7 @@ capture noisily {
 display "EPISODE 06 : code retour " _rc
 
 * =====================================================================
-display _newline "=== EPISODE 12 : changement de regime endogene (movestay) ==="
+display _newline "=== EPISODE 12 : regression a changement de regime endogene, ESR (movestay) ==="
 capture noisily {
     use menages_sim, clear
     * movestay n'accepte pas la notation i. : femme est deja une indicatrice

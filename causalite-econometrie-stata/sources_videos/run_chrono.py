@@ -18,7 +18,7 @@ ORDER = [
  (9, 2, "Sélection sur observables et double robustesse", 'selection_observables_double_robustesse'),
  (10, 6, None, 'conformistes_kappa_fonction_controle'),
  (11, 7, None, 'identification_partielle_bornes'),
- (12, 17, None, 'changement_regime_endogene'),
+ (12, 'ESR', None, 'regression_changement_regime_endogene_esr'),
  (13, 18, None, 'effets_marginaux_traitement'),
  (14, 11, None, 'controle_synthetique'),
  (15, 4, None, 'traitement_continu_dose_reponse'),

@@ -14,9 +14,33 @@ La difficulté est toujours la même. On voit ce qu'un ménage a obtenu avec le 
 
 Chaque méthode de cette série est une réponse à cette difficulté : une façon de construire, de manière crédible, la situation que l'on n'observe pas.
 
-Cette vidéo d'ouverture raconte leur histoire en trois périodes, et annonce les trente-deux épisodes. Leur numéro suit la chronologie.
+Cette vidéo d'ouverture pose d'abord deux idées fondatrices, puis raconte l'histoire des méthodes en trois périodes, et annonce les trente-deux épisodes. Leur numéro suit la chronologie.
 
-### 2. Les fondations : des années 1920 à 1983
+### 2. Première idée : la cause commune (Reichenbach, 1956)
+
+Avant les méthodes, deux idées fondatrices. La première part d'un constat : une corrélation n'est pas une cause. Les ménages qui adoptent des semences améliorées ont de meilleurs rendements. Est-ce l'effet des semences ?
+
+En 1956, le philosophe Hans Reichenbach formule le principe de la cause commune. Si deux phénomènes sont corrélés, et qu'aucun ne cause l'autre, alors ils ont une cause commune.
+
+Cette cause commune a une propriété précise : dès qu'on en tient compte, la corrélation disparaît. À qualité de sol égale, adoption et rendement ne sont plus liés. On dit que la cause commune fait écran.
+
+Reichenbach en tire une définition probabiliste de la causalité. Une cause augmente la probabilité de son effet, à condition qu'aucun autre facteur ne fasse écran entre les deux.
+
+Toute l'évaluation d'impact est déjà là. Les variables de contrôle, l'appariement, les effets fixes neutralisent les causes communes que l'on observe. Le tirage au sort, les instruments et les seuils contournent celles que l'on n'observe pas.
+
+### 3. Seconde idée : les résultats potentiels (Rubin, 1974)
+
+La seconde idée donne à la causalité une définition opérationnelle. En 1974, Donald Rubin généralise une notation que Neyman avait introduite en 1923 pour les expériences agricoles.
+
+Chaque ménage a deux résultats potentiels : son rendement s'il est traité, et son rendement s'il ne l'est pas. L'effet causal, pour ce ménage, est leur différence.
+
+Mais on n'observe jamais que l'un des deux. L'autre, le contrefactuel, manque toujours. C'est le problème fondamental de l'inférence causale.
+
+On renonce donc à l'effet individuel, pour viser un effet moyen. Et tout dépend alors du mécanisme d'affectation : la façon dont le traitement a été attribué.
+
+Les deux idées se rejoignent. Si le traitement est tiré au sort, aucune cause commune ne le relie aux résultats potentiels, et la simple différence de moyennes mesure l'effet. Sinon, il faut une méthode. C'est l'objet des trente-deux épisodes.
+
+### 4. Les fondations : des années 1920 à 1983
 
 Tout commence dans les champs. Dans les années 1920, à la station agronomique de Rothamsted, Ronald Fisher tire au sort les parcelles qui recevront un engrais. Avec Neyman, il fonde l'expérimentation randomisée. C'est l'épisode 1.
 
@@ -28,9 +52,9 @@ Dans les années 1960, Mundlak utilise des données de panel d'exploitations agr
 
 En 1979, Heckman montre comment corriger un échantillon sélectionné. Épisode 5. Et en 1983, Rosenbaum et Rubin introduisent le score de propension, qui permet d'apparier des individus comparables. Épisode 6.
 
-Entre-temps, en 1974, Rubin a donné à toutes ces méthodes un langage commun : celui des résultats potentiels.
+Entre-temps, les deux idées que nous venons de voir ont donné un cadre à l'ensemble : la cause commune de Reichenbach, en 1956, et les résultats potentiels de Rubin, en 1974.
 
-### 3. La révolution de la crédibilité : de 1985 à 2010 (1)
+### 5. La révolution de la crédibilité : de 1985 à 2010 (1)
 
 En 1986, un article de LaLonde fait l'effet d'un choc. Il compare une vraie expérience aux méthodes statistiques de l'époque : celles-ci ne retrouvent pas le bon résultat. Les économistes exigent alors des stratégies d'identification plus crédibles.
 
@@ -44,7 +68,7 @@ Manski, lui, propose de renoncer au chiffre unique quand les hypothèses sont fr
 
 Deux modèles prolongent les travaux de Heckman : le changement de régime endogène, épisode 12, et les effets marginaux du traitement, épisode 13.
 
-### 4. La révolution de la crédibilité : de 1985 à 2010 (2)
+### 6. La révolution de la crédibilité : de 1985 à 2010 (2)
 
 En 2003, Abadie et Gardeazabal veulent mesurer le coût économique d'un conflit dans une seule région. Ils inventent le contrôle synthétique. Épisode 14.
 
@@ -58,7 +82,7 @@ Deux questions complètent le tableau. Que faire quand le traitement d'un ménag
 
 En 2010, Angrist et Pischke donnent un nom à ce mouvement : la révolution de la crédibilité.
 
-### 5. La frontière récente : de 2018 à aujourd'hui (1)
+### 7. La frontière récente : de 2018 à aujourd'hui (1)
 
 La période récente est marquée par deux mouvements. Le premier est la rencontre avec l'apprentissage automatique. En 2018, Chernozhukov et ses coauteurs montrent comment l'employer sans biaiser l'effet estimé. Épisode 20.
 
@@ -70,7 +94,7 @@ Le second mouvement est une remise en cause. En 2021, Goodman-Bacon montre que l
 
 Quatre réponses suivent, presque en même temps. Chacune a son épisode, du numéro 25 au numéro 28.
 
-### 6. La frontière récente : de 2018 à aujourd'hui (2)
+### 8. La frontière récente : de 2018 à aujourd'hui (2)
 
 Le contrôle synthétique se renouvelle lui aussi : il se combine à la différence de différences, épisode 29, il se corrige de son biais, épisode 30, et il se généralise par la complétion de matrices, épisode 31.
 
@@ -78,7 +102,7 @@ Enfin, en 2023, Rambachan et Roth apprennent à mesurer ce qu'il advient d'un r�
 
 Cette histoire a été reconnue par trois prix Nobel d'économie : Heckman en 2000 ; Banerjee, Duflo et Kremer en 2019, pour l'approche expérimentale ; Card, Angrist et Imbens en 2021.
 
-### 7. Comment suivre la série
+### 9. Comment suivre la série
 
 Tous les épisodes suivent le même chemin : la question, l'hypothèse, la forme des données, le code Stata, la lecture de la sortie, puis les pièges.
 
@@ -624,43 +648,61 @@ Ensuite, chaque hypothèse ajoutée resserre l'intervalle. Les bornes montrent d
 
 Enfin, un écart de réponse d'une dizaine de points a suffi à rendre le signe incertain. Il vaut bien mieux prévenir l'attrition que la corriger.
 
-## 12. Régression à changement de régime endogène
+## 12. Régression à changement de régime endogène (ESR)
 
-Fichier : `videos/12_changement_regime_endogene.mp4`
+Fichier : `videos/12_regression_changement_regime_endogene_esr.mp4`
 
-### 1. Deux régimes, deux fonctions de production
+### 1. Deux régimes, deux résultats potentiels
 
-Bonjour. Le modèle de traitement endogène de l'épisode 5 suppose que le traitement ne fait que déplacer le rendement d'une constante. C'est souvent trop simple.
+Bonjour. Cet épisode est consacré à la régression à changement de régime endogène, que la littérature désigne souvent par son sigle anglais : E, S, R.
 
-Un adoptant ne valorise pas son éducation ou sa terre de la même façon qu'un non-adoptant. Il y a deux régimes, chacun avec ses propres coefficients.
+Le point de départ est familier. Les ménages qui adoptent des semences améliorées diffèrent des autres par leur aptitude, que l'on n'observe pas. Elle agit à la fois sur la décision d'adopter et sur le rendement : c'est une cause commune, au sens de Reichenbach.
 
-Et l'appartenance à un régime est choisie. Une troisième équation, de sélection, la décrit. Ses erreurs peuvent être corrélées avec celles des deux régimes.
+Le modèle de traitement endogène de l'épisode 5 corrige ce biais, mais il suppose que l'adoption ne fait que déplacer le rendement d'une constante. Or un adoptant ne valorise pas son éducation ou sa terre comme un non-adoptant.
+
+On retrouve les deux résultats potentiels de Rubin : le rendement avec adoption, et le rendement sans. Chacun reçoit sa propre équation. Ce sont les deux régimes.
+
+### 2. Trois équations, estimées ensemble
+
+Une troisième équation décrit le choix du régime. Elle contient au moins une variable qui influence l'adoption sans agir directement sur le rendement : ici, le bon de subvention.
+
+Les erreurs des trois équations suivent une loi normale, et peuvent être corrélées. C'est par ces deux corrélations que passe la cause commune.
+
+Sur ce schéma, chaque régime a sa pente. Les traits pleins sont observés. Les pointillés sont les contrefactuels : ce que chaque groupe obtiendrait dans l'autre régime.
 
 Les trois équations sont estimées ensemble, par maximum de vraisemblance. Ce modèle est très utilisé dans les études d'adoption en agriculture.
 
-### 2. La commande
+### 3. La commande
 
 La commande est communautaire. Elle est ancienne : elle n'accepte pas la notation des variables catégorielles. Il faut donc fournir des indicatrices déjà construites.
 
-L'option select contient l'équation de sélection. Elle doit inclure au moins une variable absente des équations de rendement : ici, le bon.
+L'option select contient l'équation de sélection, avec la variable exclue du rendement.
 
-La sortie présente trois blocs de coefficients, puis les corrélations entre la sélection et chaque régime, et un test d'indépendance des équations.
+La sortie présente trois blocs de coefficients : un par régime, puis la sélection. Viennent ensuite les deux corrélations, et un test d'indépendance des équations.
 
-### 3. Du modèle aux effets
+Si une corrélation est significative, la sélection est bien endogène : estimer une régression séparée dans chaque groupe serait biaisé. Si aucune ne l'est, le modèle se ramène à deux régressions ordinaires.
 
-L'intérêt du modèle est de construire des contrefactuels. Pour un adoptant, on prédit son rendement attendu avec adoption, puis celui qu'il aurait eu sans.
+### 4. Quatre espérances, deux effets
 
-La moyenne de cette différence est l'effet sur les adoptants. Le même calcul, sur les non-adoptants, donne l'effet qu'ils obtiendraient en adoptant.
+Le modèle permet de calculer quatre rendements attendus. Deux sont observés : celui des adoptants dans leur régime, et celui des non-adoptants dans le leur.
 
-Comparer ces deux effets est instructif : si les adoptants gagnent plus que ne gagneraient les autres, ils se sont sélectionnés sur leur avantage.
+Deux sont contrefactuels : ce que les adoptants auraient obtenu sans adopter, et ce que les non-adoptants obtiendraient en adoptant.
 
-### 4. Précautions
+L'effet sur les adoptants est la différence entre a et c. L'effet sur les non-adoptants, la différence entre d et b.
 
-Trois précautions. Le modèle suppose des erreurs normales dans les trois équations. C'est une hypothèse forte, et elle ne se teste pas facilement.
+Après l'estimation, une commande fournit ces espérances pour chaque ménage. Il reste à faire les différences, puis les moyennes.
 
-La variable d'exclusion doit être défendue, exactement comme un instrument. Vérifiez qu'elle n'explique pas le rendement des non-adoptants.
+Comparer les deux effets est instructif. Si les adoptants gagnent plus que ne gagneraient les autres, ils se sont sélectionnés sur leur avantage.
 
-Enfin, la convergence peut être difficile. En cas d'échec, simplifiez le modèle, ou passez aux effets marginaux du traitement, objet du prochain épisode.
+### 5. Précautions
+
+Quatre précautions. Le modèle suppose des erreurs normales dans les trois équations. C'est une hypothèse forte, qui ne se teste pas facilement.
+
+La variable d'exclusion doit être défendue, exactement comme un instrument. Un contrôle simple : elle ne doit pas expliquer le rendement des non-adoptants.
+
+La convergence peut être difficile. En cas d'échec, simplifiez le modèle.
+
+Enfin, ce modèle compare deux régimes. Pour un effet qui varie continûment avec la résistance au traitement, voyez les effets marginaux du traitement, objet du prochain épisode.
 
 ## 13. Effets marginaux du traitement
 
